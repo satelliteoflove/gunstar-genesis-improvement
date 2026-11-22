@@ -95,7 +95,7 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
-    ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
+    ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--out')
     a = ap.parse_args()
     tag = f'{os.getpid()}'

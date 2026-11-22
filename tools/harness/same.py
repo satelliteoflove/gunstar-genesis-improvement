@@ -48,6 +48,18 @@ much done between two frames of game as it possibly can, and a load takes the sa
 number of frames. The game's own code isn't touched, and nothing of what the loader
 writes is excused.
 
+One case gets past that. The test looks at the game once a video frame, a little before
+the vertical blank. If a frame of game finishes its work after that look but before the
+blank, the next frame of game starts at once, and the test never had the chance to hold
+the game for the loader. That run's load is then a step behind the other's from there
+on, and whatever waits on the load happens a frame later. It takes a frame's work ending
+in that last sliver of a video frame while a load is going, which happened once in some
+hundreds of runs (and happens to the original game merely slowed down just the same).
+The test can't prevent it, so it notices it: a frame of game that was never seen at rest
+while the loader had a job. The two runs are compared up to that frame and no further,
+and the last line says "same game, as far as frame N". tools/harness/prove.py then plays
+that run again with other buttons (--seed), which moves the timing.
+
 --free turns that off and lets loads take the time they take. Then, while either run's
 loader has a job, and for two frames each side, the loader's own memory and the tile
 graphics in video memory are let differ; they have to agree again once it's done, and the
@@ -77,6 +89,8 @@ the original game with a delay added to every frame: timing alone must not look 
 change in the game.
 """
 import argparse
+import contextlib
+import io
 import os
 import random
 import sys
@@ -150,7 +164,7 @@ def starting_state(a, path):
     background loader idle, when the 68000 is in the idle loop at 000434, which no patch
     moves, and nothing on the stack points into code that a patch might have moved.
     """
-    g = bot.begin(a.stage, a.core_a, a.players, bot.WEAPONS.index(a.weapon), rom=a.rom_a,
+    g = bot.begin(a.stage, a.core_a, a.players, bot.weapon_choice(a.weapon), rom=a.rom_a,
                   section=getattr(a, 'section', 0))
     for _ in range(600):
         g.both(1)
@@ -176,6 +190,7 @@ def run(rom, core, a, state):
     seen = {}
     free = getattr(a, 'free', False)
     held = False
+    last_rest, job_before, out_of_step = None, 0, None
     for _ in range(a.frames):
         game_frame = (g.done - start) & 0xFFFF
         rnd = random.Random(a.seed * 100003 + game_frame // 60)
@@ -184,6 +199,14 @@ def run(rom, core, a, state):
         g.both(1, buttons, buttons2)
         if g.screen != PLAYING:
             break
+        if not free and g.byte(FINISHED) == 1:
+            # A frame of game that was never seen at rest, with a load going: the loader
+            # got no time after it, and this run's load is a step behind from here.
+            frame = (g.done - start) & 0xFFFF
+            if last_rest is not None and frame > last_rest + 1 and job_before and out_of_step is None:
+                out_of_step = last_rest + 1
+            last_rest = frame
+        job_before = g.word(LOADER_JOB)
         if not free and g.word(LOADER_JOB) and not g.byte(LOADER_WAITS):
             # Hold the game where it is while the loader is working something out: with
             # the flag clear, the next vertical blank takes the frame for a late one and
@@ -202,6 +225,8 @@ def run(rom, core, a, state):
                                g.sound() if getattr(a, 'sound', False) and not g.late else None)
     late = g.late
     g.close()
+    if getattr(a, 'out_of_step', None) is not None:
+        a.out_of_step.append(out_of_step)
     return seen, late
 
 
@@ -217,7 +242,7 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
-    ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
+    ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--mortal', action='store_true', help='leave the players their ordinary vitality')
     ap.add_argument('--state', help='a BlastEm state to start both runs from')
     ap.add_argument('--free', action='store_true', help="don't hold the game still during loads")
@@ -230,92 +255,111 @@ def main():
     state = a.state or os.path.join(ROOT, 'scratch', 'same', f'start_{os.getpid()}.state')
     if not a.state:
         starting_state(a, state)
+    a.out_of_step = []
     seen_a, late_a = run(a.rom_a, a.core_a, a, state)
     seen_b, late_b = run(a.rom_b, core_b, a, state)
     if not a.state:
         os.remove(state)
-    both = sorted(set(seen_a) & set(seen_b))
-    skip = ignored(a.ignore)
-    first, allowed, video = {}, {}, None
-    # Frames in which either run's graphics loader is at work, and two frames each side.
-    busy = [i for i, frame in enumerate(both)
-            if any(seen[frame][0][LOADER_JOB:LOADER_JOB + 2] != b'\0\0' for seen in (seen_a, seen_b))]
-    loading = {both[j] for i in busy for j in range(max(0, i - 2), min(len(both), i + 3))}
-    # Frames with the split-screen effect on in either run, and the frames it starts in.
-    on = [i for i, frame in enumerate(both)
-          if any(seen[frame][0][SPLIT_HOOK:SPLIT_HOOK + 2] == b'\0\x08' for seen in (seen_a, seen_b))]
-    split = {both[i] for i in on}
-    starting = {both[j] for i in on if i == 0 or both[i - 1] not in split
-                for j in range(max(0, i - 1), min(len(both), i + 4))}
-    sound, heard = None, 0
-    for frame in both:
-        (ram_a, video_a, sound_a), (ram_b, video_b, sound_b) = seen_a[frame], seen_b[frame]
-        if sound_a is not None and sound_b is not None:
-            # No late frame yet in either run, so the sound driver has run once a frame in both.
-            heard += 1
-            if sound is None and sound_a != sound_b:
-                sound = (frame, 'the sound chips: ' + ' '.join(
-                    f'{i:03X}' for i in range(len(sound_a)) if sound_a[i] != sound_b[i]))
-            if sound is None and ram_a[DRIVER[0]:DRIVER[1] + 1] != ram_b[DRIVER[0]:DRIVER[1] + 1]:
-                sound = (frame, "the driver's RAM: " + ' '.join(
-                    f'{i:04X}' for i in range(DRIVER[0], DRIVER[1] + 1) if ram_a[i] != ram_b[i]))
-        if video is None and video_a != video_b:
-            va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
-            installing = ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
-            where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]
-                     and not ((frame in split or installing) and within(i, SPLIT_VIDEO))]
-            if where:
-                video = (frame, where)
-        if ram_a == ram_b:
-            continue
-        for page in range(0x10000 // PAGE):
-            if ram_a[page * PAGE:(page + 1) * PAGE] == ram_b[page * PAGE:(page + 1) * PAGE]:
-                continue
-            where = [page * PAGE + i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
-            wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))
-                     and not (frame in split and within(w, SPLIT))
-                     and not (frame in starting and within(w, SPLIT + SPLIT_START))
-                     and not (ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
-                              and within(w, SPLIT_START))]
-            if wrong:
-                first.setdefault(page, (frame, wrong))
-            else:
-                allowed.setdefault(page, (frame, where))
-    print(f'A: {len(seen_a)} frames seen at rest, {late_a} late.  B: {len(seen_b)} at rest, {late_b} late.  '
-          f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}' if both else '')
-          + (f', the loader at work in {len(busy)}' if busy else '')
-          + (f', the split-screen effect on in {len(split)}' if split else '') + '.')
-    if a.verbose:
-        for page, (frame, where) in sorted(allowed.items()):
-            print(f'  allowed  FF{where[0]:04X} from frame {frame} '
-                  f'({skip.get(where[0], "the loader at work, or the split-screen effect")})')
-    for page, (frame, where) in sorted(first.items()):
-        offsets = ' '.join(f'{w:04X}' for w in where[:12])
-        print(f'  DIFFERS  FF{page * PAGE:04X} first at frame {frame}: {offsets}{" ..." if len(where) > 12 else ""}')
-    if video:
-        frame, where = video
-        names = [f'video memory {w:04X}' if w < 0x10000 else f'palette {w - 0x10000:02X}' if w < 0x10080
-                 else f'vertical scroll {w - 0x10080:02X}' for w in where[:8]]
-        print(f'  DIFFERS  on the video chip first at frame {frame}: {", ".join(names)}'
-              f'{" ..." if len(where) > 8 else ""} ({len(where)} bytes)')
-    wrong = dict(first)
-    if video:
-        wrong['video'] = video
-    if getattr(a, 'sound', False):
-        print(f'  sound compared in the first {heard} frames, up to the first late frame')
-        if sound:
-            wrong['sound'] = sound
-            print(f'  DIFFERS  in sound first at frame {sound[0]}: {sound[1][:120]}')
-        elif not heard:
-            print('  no frames to compare sound in')
-            wrong['sound'] = None
-    if not both:
-        print('nothing to compare')
-        return 1
-    print('same game' if not wrong else f'{len(first)} pages of RAM differ that should not'
-          + (', and the video chip differs' if video else '') + (', and the sound differs' if 'sound' in wrong else ''))
-    return 1 if wrong else 0
+    out_of_step = min((frame for frame in a.out_of_step if frame is not None), default=None)
 
+    def compare(stop):
+        """Compare the frames both runs were seen at rest in, all of them or those before stop."""
+        both = sorted(frame for frame in set(seen_a) & set(seen_b) if stop is None or frame < stop)
+        skip = ignored(a.ignore)
+        first, allowed, video = {}, {}, None
+        # Frames in which either run's graphics loader is at work, and two frames each side.
+        busy = [i for i, frame in enumerate(both)
+                if any(seen[frame][0][LOADER_JOB:LOADER_JOB + 2] != b'\0\0' for seen in (seen_a, seen_b))]
+        loading = {both[j] for i in busy for j in range(max(0, i - 2), min(len(both), i + 3))}
+        # Frames with the split-screen effect on in either run, and the frames it starts in.
+        on = [i for i, frame in enumerate(both)
+              if any(seen[frame][0][SPLIT_HOOK:SPLIT_HOOK + 2] == b'\0\x08' for seen in (seen_a, seen_b))]
+        split = {both[i] for i in on}
+        starting = {both[j] for i in on if i == 0 or both[i - 1] not in split
+                    for j in range(max(0, i - 1), min(len(both), i + 4))}
+        sound, heard = None, 0
+        for frame in both:
+            (ram_a, video_a, sound_a), (ram_b, video_b, sound_b) = seen_a[frame], seen_b[frame]
+            if sound_a is not None and sound_b is not None:
+                # No late frame yet in either run, so the sound driver has run once a frame in both.
+                heard += 1
+                if sound is None and sound_a != sound_b:
+                    sound = (frame, 'the sound chips: ' + ' '.join(
+                        f'{i:03X}' for i in range(len(sound_a)) if sound_a[i] != sound_b[i]))
+                if sound is None and ram_a[DRIVER[0]:DRIVER[1] + 1] != ram_b[DRIVER[0]:DRIVER[1] + 1]:
+                    sound = (frame, "the driver's RAM: " + ' '.join(
+                        f'{i:04X}' for i in range(DRIVER[0], DRIVER[1] + 1) if ram_a[i] != ram_b[i]))
+            if video is None and video_a != video_b:
+                va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
+                installing = ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
+                where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]
+                         and not ((frame in split or installing) and within(i, SPLIT_VIDEO))]
+                if where:
+                    video = (frame, where)
+            if ram_a == ram_b:
+                continue
+            for page in range(0x10000 // PAGE):
+                if ram_a[page * PAGE:(page + 1) * PAGE] == ram_b[page * PAGE:(page + 1) * PAGE]:
+                    continue
+                where = [page * PAGE + i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
+                wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))
+                         and not (frame in split and within(w, SPLIT))
+                         and not (frame in starting and within(w, SPLIT + SPLIT_START))
+                         and not (ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
+                                  and within(w, SPLIT_START))]
+                if wrong:
+                    first.setdefault(page, (frame, wrong))
+                else:
+                    allowed.setdefault(page, (frame, where))
+        print(f'A: {len(seen_a)} frames seen at rest, {late_a} late.  B: {len(seen_b)} at rest, {late_b} late.  '
+              f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}' if both else '')
+              + (f', the loader at work in {len(busy)}' if busy else '')
+              + (f', the split-screen effect on in {len(split)}' if split else '') + '.')
+        if a.verbose:
+            for page, (frame, where) in sorted(allowed.items()):
+                print(f'  allowed  FF{where[0]:04X} from frame {frame} '
+                      f'({skip.get(where[0], "the loader at work, or the split-screen effect")})')
+        for page, (frame, where) in sorted(first.items()):
+            offsets = ' '.join(f'{w:04X}' for w in where[:12])
+            print(f'  DIFFERS  FF{page * PAGE:04X} first at frame {frame}: {offsets}{" ..." if len(where) > 12 else ""}')
+        if video:
+            frame, where = video
+            names = [f'video memory {w:04X}' if w < 0x10000 else f'palette {w - 0x10000:02X}' if w < 0x10080
+                     else f'vertical scroll {w - 0x10080:02X}' for w in where[:8]]
+            print(f'  DIFFERS  on the video chip first at frame {frame}: {", ".join(names)}'
+                  f'{" ..." if len(where) > 8 else ""} ({len(where)} bytes)')
+        wrong = dict(first)
+        if video:
+            wrong['video'] = video
+        if getattr(a, 'sound', False):
+            print(f'  sound compared in the first {heard} frames, up to the first late frame')
+            if sound:
+                wrong['sound'] = sound
+                print(f'  DIFFERS  in sound first at frame {sound[0]}: {sound[1][:120]}')
+            elif not heard:
+                print('  no frames to compare sound in')
+                wrong['sound'] = None
+        if not both:
+            print('nothing to compare')
+            return 1
+        if stop is not None:
+            print(f'  a load fell out of step between the runs at frame {stop} of game (see the notes at the '
+                  f'top of same.py); nothing after it was compared')
+        print(('same game' + (f', as far as frame {stop}' if stop is not None else '')) if not wrong else f'{len(first)} pages of RAM differ that should not'
+              + (', and the video chip differs' if video else '') + (', and the sound differs' if 'sound' in wrong else ''))
+        return 1 if wrong else 0
+
+
+    if out_of_step is None:
+        return compare(None)
+    # A load fell out of step in one run. If the runs agree all the same, that's that;
+    # if not, only the frames before it can be compared.
+    with contextlib.redirect_stdout(io.StringIO()) as whole:
+        code = compare(None)
+    if code == 0:
+        print(whole.getvalue(), end='')
+        return 0
+    return compare(out_of_step)
 
 if __name__ == '__main__':
     sys.exit(main())

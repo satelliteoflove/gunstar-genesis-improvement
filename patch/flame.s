@@ -12,6 +12,9 @@
 | order, so it does the same reads and writes. The owner's record is fetched twice
 | instead of four times. It comes to about 190 cycles less for each segment. The shared
 | routines stay where they are for the other shots.
+|
+| With flame in both weapon slots, or chaser and flame, the segments have other handlers
+| (019852 and 019B3E). They are done the same way further down.
 
 	.include "defs.inc"
 
@@ -24,22 +27,9 @@
 .equ	KIND_BITS,	0xbbae		| the game's table: a tile's kind to its bits
 .equ	ANIMATE,	0x21e8
 
-	replace 0196f4, 8		| the handler's first two instructions
-	jmp	flame
-
-	.text
-flame:	btst	#6,0x22(a5)		| 01A1EA: has it hit something?
-	beq.s	1f
-	jsr	(0x1a1f6).l		| the rest of that routine: start a spark
-1:	move.w	4(a5),d0
-	bne.s	2f
-	jsr	(0x19d88).l		| a new segment is set up, as before
-	move.w	#0x8040,2(a5)
-	clr.b	9(a5)
-	clr.w	0xc(a5)
-	jsr	(0x19f0e).l
-	move.w	#4,4(a5)
-
+| A segment that is set up, from the flicker on. `stopped` is where the game goes when
+| the owner has let go of fire, and `table` names this copy of the animation table.
+.macro segment table, stopped
 | 019E16: with two players, each one's shots are drawn and tested on alternate frames.
 2:	cmpi.b	#3,(PLAYERS).w
 	bne.s	3f
@@ -58,17 +48,17 @@ flame:	btst	#6,0x22(a5)		| 01A1EA: has it hit something?
 6:	movea.w	0x4c(a5),a0		| the owner
 	btst	#5,0x96(a0)
 	bne.s	7f
-	jmp	(0x18ce2).l		| the owner has stopped firing: the game's own exit
+	jmp	(\stopped).l		| the owner has stopped firing: the game's own code for that
 
 | The game's table at 0197DE: the animation for each place in the flame.
-animations:
+\table:
 	.long	0x197fe, 0x197fe, 0x1981a, 0x19836
 	.long	0x19836, 0x19836, 0x19836, 0x19836
 
 | 0197CE: animate, with the table for this segment's place in the flame.
 7:	move.w	0x4a(a5),d0
 	asl.w	#2,d0
-	movea.l	animations(pc,d0.w),a0
+	movea.l	\table(pc,d0.w),a0
 	jsr	(ANIMATE).l
 
 | 019DFA: take the owner's priority bit. It has to follow the animation, which writes
@@ -140,3 +130,128 @@ animations:
 	beq.s	13f
 	clr.w	4(a0,d2.w)
 13:	rts
+.endm
+
+	replace 0196f4, 8		| the handler's first two instructions
+	jmp	flame
+
+	.text
+flame:	btst	#6,0x22(a5)		| 01A1EA: has it hit something?
+	beq.s	1f
+	jsr	(0x1a1f6).l		| the rest of that routine: start a spark
+1:	move.w	4(a5),d0
+	bne.s	2f
+	jsr	(0x19d88).l		| a new segment is set up, as before
+	move.w	#0x8040,2(a5)
+	clr.b	9(a5)
+	clr.w	0xc(a5)
+	jsr	(0x19f0e).l
+	move.w	#4,4(a5)
+	segment	animations, 0x18ce2
+
+
+| ---- flame and flame together ----
+|
+| With flame in both of a player's weapon slots, the segments have another handler
+| (019852). It is the same string of calls as the single flame's from the flicker on, so
+| it gets the same code. Only what it does while being set up, and when the owner lets go
+| of fire, is its own, and both of those go back to the game's code.
+
+	replace 019852, 8		| the call to the spark check, and the state's fetch
+	jmp	double_flame
+
+	.text
+double_flame:
+	btst	#6,0x22(a5)		| 01A1EA
+	beq.s	1f
+	jsr	(0x1a1f6).l
+1:	move.w	4(a5),d0
+	subq.w	#4,d0
+	beq.s	2f
+	jmp	(0x19860).l		| being set up, or dying: the game's code, with these flags
+	segment	double_animations, 0x198d6
+
+| ---- chaser and flame together ----
+|
+| With chaser and flame both held, the flame's segments have another handler (019B3E),
+| put together from small routines the same way: the hit-spark check, the flicker, the animation, the priority
+| bit, the flame's own movement (first segment only), the position kept in or read from
+| the owner's trail, and a last routine that does something only for the first segment.
+| Seven calls for each segment in every frame.
+|
+| Here the usual case is written straight through: a segment that is already set up,
+| whose owner is still firing. For every segment but the first, three of those routines
+| come down to copying the position from the trail. The first segment still calls the
+| game's routines for its movement and what follows, and a segment in any other state
+| goes back to the game's handler. About 270 cycles less for each segment.
+
+	replace 019b3e, 8		| the call to the spark check, and the state's fetch
+	jmp	combined_flame
+
+	.text
+combined_flame:
+	btst	#6,0x22(a5)		| 01A1EA
+	beq.s	1f
+	jsr	(0x1a1f6).l
+1:	move.w	4(a5),d0
+	subq.w	#4,d0
+	beq.s	2f
+	jmp	(0x19b4c).l		| being set up, or dying: the game's code, with these flags
+
+| 019E56: the flicker, as above but with another value for byte 21.
+2:	cmpi.b	#3,(PLAYERS).w
+	bne.s	3f
+	btst	#7,0x23(a5)
+	beq.s	4f
+	btst	#0,(FRAME_BIT).w
+	beq.s	5f
+3:	move.b	#0xc0,0x21(a5)
+	bset	#7,2(a5)
+	bra.s	6f
+4:	btst	#0,(FRAME_BIT).w
+	beq.s	3b
+5:	clr.b	0x21(a5)
+	bclr	#7,2(a5)
+
+6:	movea.w	0x4c(a5),a0		| the owner
+	btst	#5,0x96(a0)
+	bne.s	7f
+	jmp	(0x19ba4).l		| the owner has stopped firing
+
+| The game's table at 019D68.
+combined_animations:
+	.long	0x19836, 0x19836, 0x19836, 0x19836
+	.long	0x1981a, 0x1981a, 0x197fe, 0x197fe
+
+| 019D58: animate.
+7:	move.w	0x4a(a5),d0
+	asl.w	#2,d0
+	movea.l	combined_animations(pc,d0.w),a0
+	jsr	(ANIMATE).l
+
+| 019DFA: the owner's priority bit.
+	movea.w	0x4c(a5),a0
+	tst.w	0xe(a0)
+	bmi.s	8f
+	bclr	#7,0xe(a5)
+	bra.s	9f
+8:	bset	#7,0xe(a5)
+
+9:	tst.w	0x4a(a5)
+	bne.s	10f
+| The first segment: it moves by itself (019CCE, from past its test of 4A), leaves its
+| position in the trail (019D24) and may end the flame (019C60).
+	jsr	(0x19cd6).l
+	jsr	(0x19d24).l
+	jsr	(0x19c60).l
+	bra.s	11f
+| Any other: 019CCE does nothing, 019D24 copies the position from the trail, and 019C60
+| fetches 4A and returns. A0 is still the owner.
+10:	lea	0x100(a0),a1
+	move.w	0x50(a5),d0
+	andi.w	#0xf8,d0
+	move.l	(a1,d0.w),0x10(a5)
+	move.l	4(a1,d0.w),0x14(a5)
+	move.w	0x4a(a5),d0
+11:	addq.w	#8,0x50(a5)
+	rts

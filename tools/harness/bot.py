@@ -64,6 +64,12 @@ def weapon_pair(text):
     return tuple(WEAPONS.index(n) for n in names)
 
 
+def weapon_choice(text):
+    """What begin() takes for a weapon: an index for one name, a pair for two joined by +."""
+    pair = weapon_pair(text)
+    return pair if len(pair) == 2 else pair[0]
+
+
 def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None, section=0):
     """weapon is an index, or a pair (first, second) that both players are given once play starts.
     section is one of the stage's sections (sections.py)."""
@@ -71,6 +77,15 @@ def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None, se
     if isinstance(weapon, tuple):
         weapon = weapon[0]
     g = Gunstar(rom=rom, core=CORES[core])
+    if pair and section:
+        # Getting to a section means playing to it, and the bots can't reach every section
+        # with every weapon. The slots are written below whatever was chosen, so start from
+        # a saved state if one of the pair's weapons has one, or else flame's.
+        import sections
+        for choice in (pair[0], pair[1], WEAPONS.index('flame')):
+            if os.path.exists(sections.state_path(g.core_name, stage, section, players, choice, weapon2, False)):
+                weapon = choice
+                break
     g.start(stage, weapon=weapon, players=players, weapon2=weapon2, section=section)
     if pair:
         # The slots hold 4 force, 8 lightning, 12 chaser, 16 flame; byte 72 = 3 uses both slots.

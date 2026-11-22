@@ -18,13 +18,17 @@ How the numbers are taken:
   allowed to differ are listed with reasons in `tools/harness/same_ignore.txt`.
 - **The whole game** means `tools/harness/prove.py` passed: that test run from the start
   of each of the 66 sections in `tools/harness/sections.py` (every stretch of every stage
-  and every boss), each played two ways for a minute: two players with flame holding
-  right and fire, and one player with force moving about. That's 132 runs and about
-  450,000 frames of game.
+  and every boss), each played five ways for a minute: two players with flame holding
+  right and fire; one player with force moving about; and two players holding right and
+  fire with a pair of weapons each, for the three pairs whose shots the patch has its own
+  code for (flame and flame, flame and chaser, lightning and chaser). That's 330 runs and
+  about 1,100,000 frames of game. Changes 1 to 11 were proven when it was the first two
+  ways only, 132 runs.
 
-Three things about the game itself shape the test. The first two were found by running it
+Four things about the game itself shape the test. The first two were found by running it
 on the original game merely slowed down (`tools/build_rom.py --slow`), which must pass and
-at first didn't; the third turned up in the patched ROM and is the same kind of thing:
+at first didn't; the other two turned up later and are the same kind of thing (the
+slowed original does them too):
 
 - Stage scripts wait for the game's loader, which works in whatever time each frame
   leaves over. A faster or slower ROM gets a load done in a different number of frames,
@@ -42,6 +46,13 @@ at first didn't; the third turned up in the patched ROM and is the same kind of 
   handful of bytes and the scroll values a setup writes are excused for as long as the two
   runs disagree about whether it has happened, which was one frame each time it was seen
   (twice in the final battle).
+- The test holds the game for the loader by looking at it once a video frame, a little
+  before the vertical blank. If a frame of game finishes its work after that look and
+  before the blank, the next frame starts without the loader having had its time, and
+  that run's load is a step behind the other's from there on. It happened in one run of
+  330 (the jungle's pyramid, with flame and flame). The test notices it, compares the
+  two runs up to that frame, and says so; `prove.py` then plays the run again with other
+  buttons, which moves the timing, until one goes the whole minute.
 
 ## 1. The background is only rebuilt and sent when it changes
 
@@ -227,8 +238,16 @@ the same order. The owner's record is fetched twice instead of four times. The s
 routines stay where they are for the other shots.
 
 **What it saved.** By itself, 2,320 cycles a frame on the jungle and 1,380 on the airship,
-with two players using flame. Nothing for other weapons; their handlers could be done the
-same way.
+with two players using flame.
+
+**Flame in a pair.** A player can hold two weapons, and a flame paired with another flame
+or with chaser has segments with handlers of their own (`019852` and `019B3E`), built from
+the same small routines. Both were done the same way later. Flame and flame shares the
+single flame's code from the point where a segment is set up. Chaser and flame has its
+usual case written straight through, where for every segment but the first three of the
+routines come down to copying a position. By itself that saves 2,000 to 2,200 cycles a
+frame with two players holding flame and flame, and 1,900 to 2,600 with chaser and flame
+(the airship and the space shooter). The other pairs' handlers haven't been touched.
 
 ## 8. Pinky Roader's tables
 
@@ -298,10 +317,14 @@ is held, for each player.
 
 **The change.** The patch keeps a copy of what every register of the chip was last given;
 every write the driver makes goes through one of two routines, and each now notes the
-value on its way. A frequency is written only if it differs from the channel's last, and
-an instrument is loaded only if any of its 26 values differs from what the channel holds.
-When nothing is to be written the chip isn't taken from the Z80 either. The copy isn't
-trusted for a channel until the driver has written it since the chip was last reset.
+value on its way. A frequency is written only if it differs from the channel's last. Of an
+instrument's 26 values, only those that differ from what the channel holds are written:
+often none, and when a sound effect has changed its own volume since it last started,
+just the output levels. A track that moves its sound from side to side wrote the
+channel's stereo register on every step, mostly with the value it had, and those writes
+are skipped too. When nothing is to be written the chip isn't taken from the Z80 either.
+The copy isn't trusted for a channel until the driver has loaded an instrument into it in
+full since the chip was last reset.
 
 **What it saved.** By itself, 3,800 cycles a frame on the jungle, 3,900 on the airship and
 4,700 in the mine, with two flame players.
@@ -313,6 +336,41 @@ frame the state of both sound chips and the driver's own RAM are compared. In 19
 and 55 minutes of sound on each ROM they were the same throughout, apart from the five
 times the original was struck by the bug described next. The whole game was also run with
 it in, since it's the 68000's code.
+
+## 12. The space shooter's boss: its chain of pieces
+
+`patch/chain.s`
+
+**What was slow.** The boss at the end of the space shooter is two to three dozen objects
+of one kind, and each one's handler (`027144`) works out where it sits from an angle and a
+distance, through the sine tables and two multiplies: about 580 cycles a piece and 16,000
+in a heavy frame, the costliest routine of that fight.
+
+**The change.** There isn't much to take out, since the multiplies and table reads are the
+work. Three things were trimmed in the part that chooses a piece's picture and flips: the
+attribute word had its flip bits cleared in memory and then put back, where writing the
+finished word once does the same; a word was read twice; and long branches became short.
+
+**What it saved.** About 25 cycles a piece, some hundreds a frame. Too little to measure
+in a fight, where two runs drift apart by more than that.
+
+## 13. Lightning and chaser together
+
+`patch/lightning_chaser.s`
+
+**What was slow.** With lightning and chaser both held, a player fires a stream of shots
+that follow one another, about fourteen on screen with two players. Each one's handler
+(`019206`) ran every frame as calls to five small routines, about 780 cycles a shot. After
+the flame setups this pair was the heaviest left: two players with it still lost 117
+frames a minute at the last boss and 223 at the space shooter's.
+
+**The change.** The usual case written straight through, as the flame's was: a shot that
+is set up and whose owner is still firing. The owner's record is fetched once instead of
+three times. The first shot of a stream still calls the game's code to steer.
+
+**What it saved.** By itself, 1,660 cycles a frame on the airship, 2,380 in the jungle,
+and 3,200 to 3,800 in the last boss's and the shooter boss's fights, with two players
+holding the pair.
 
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
@@ -344,20 +402,21 @@ whole-game test starts from the original's saved states, so it tests the 68000's
 
 ## Where things stand
 
-All of the above together (`tools/build_rom.py` with no arguments), against the original,
-with two players holding right and fire with flame unless it says otherwise.
+All of the above together (`tools/build_rom.py` with no arguments), against the original.
+Late frames are counted over a minute on BlastEm by `tools/harness/work.py`, with two
+players holding right and fire, using flame unless it says otherwise.
 
 One minute from the start of each stage:
 
 | Stage | Late frames, original | Late frames, patched | Work saved per frame |
 |---|---|---|---|
-| 1, jungle | 81 | 5 | 12,370 cycles (9.7% of a frame) |
-| 2, mine | 238 | 1 | 14,440 (11.3%) |
-| 3, airship | 479 | 13 | 17,010 (13.3%) |
-| 4, dice palace | 31 | 3 | 11,160 (8.7%) |
-| 5, Empire's base | 45 | 2 | 12,340 (9.7%) |
-| 6, space shooter | 428 | 12 | 20,820 (16.3%) |
-| 7, final battle | 73 | 8 | 11,670 (9.1%) |
+| 1, jungle | 80 | 3 | 12,470 cycles (9.8% of a frame) |
+| 2, mine | 237 | 1 | 14,490 (11.3%) |
+| 3, airship | 473 | 9 | 17,020 (13.3%) |
+| 4, dice palace | 31 | 1 | 11,380 (8.9%) |
+| 5, Empire's base | 45 | 1 | 12,450 (9.7%) |
+| 6, space shooter | 427 | 12 | 21,020 (16.4%) |
+| 7, final battle | 74 | 3 | 12,010 (9.4%) |
 
 One minute of the heaviest scenes the survey found (`docs/notes/stages.md`), each from its
 section's saved state. The bots can't finish these fights, so this is a minute of the
@@ -365,35 +424,59 @@ fight going on:
 
 | Scene | Late frames, original | Late frames, patched | Work saved per frame |
 |---|---|---|---|
-| The space shooter's boss | 1,214 | 444 | 21,830 cycles (17.1%) |
-| The shooter's hangars | 1,056 | 10 | 27,380 (21.4%) |
-| The boss rush room | 851 | 40 | 15,950 (12.5%) |
-| The last boss | 806 | 34 | 15,730 (12.3%) |
-| Pinky Roader | 765 | 84 | 13,640 (10.7%) |
-| The fight at the top of the airship climb | 656 | 74 | 14,900 (11.7%) |
+| The space shooter's boss | 1,214 | 400 | 22,350 cycles (17.5%) |
+| The shooter's hangars | 1,056 | 7 | 27,670 (21.6%) |
+| The boss rush room | 851 | 38 | 16,150 (12.6%) |
+| The last boss | 806 | 31 | 15,790 (12.3%) |
+| Pinky Roader | 765 | 75 | 13,830 (10.8%) |
+| The fight at the top of the airship climb | 656 | 67 | 14,950 (11.7%) |
 
 In the fights two runs can drift apart where the game waits on its loader, so their
 figures are rougher than the first table's.
 
-The same minute with each weapon, late frames in the original and then patched:
+A player holds one weapon or a pair, which makes fourteen setups. Each of them for the
+same minute in three scenes, late frames in the original and then patched:
 
-| Weapon | Airship, first minute | The space shooter's boss | The last boss |
+| Setup | Airship, first minute | The space shooter's boss | The last boss |
 |---|---|---|---|
-| Force | 2, 0 | 148, 3 | 6, 3 |
-| Lightning | 20, 2 | 552, 27 | 62, 5 |
-| Chaser | 20, 0 | 774, 79 | 91, 9 |
-| Flame | 473, 13 | 1,214, 444 | 806, 34 |
+| Force | 2, 0 | 148, 2 | 6, 3 |
+| Lightning | 20, 2 | 629, 41 | 68, 7 |
+| Chaser | 20, 0 | 774, 45 | 91, 6 |
+| Flame | 473, 9 | 1,214, 400 | 806, 31 |
+| Force and force | 10, 2 | 200, 1 | 8, 4 |
+| Force and lightning | 23, 2 | 286, 37 | 42, 5 |
+| Force and chaser | 36, 1 | 328, 10 | 44, 6 |
+| Force and flame | 1, 0 | 147, 6 | 4, 3 |
+| Lightning and lightning | 26, 2 | 112, 5 | 31, 4 |
+| Lightning and chaser | 10, 0 | 1,179, 220 | 735, 80 |
+| Lightning and flame | 4, 1 | 694, 165 | 35, 5 |
+| Chaser and chaser | 39, 0 | 552, 17 | 73, 6 |
+| Chaser and flame | 597, 22 | 1,320, 493 | 981, 42 |
+| Flame and flame | 742, 59 | 1,495, 626 | 1,413, 197 |
 
-So nearly all of the slowdown is gone. What's left is the space shooter's boss with two
-flame players, which still loses about seven frames a second, and to a much smaller
-degree Pinky Roader and the airship climb. At the shooter's boss a frame of game spends
-about 22,600 cycles on sprites, 21,200 on objects (11,500 of that in the boss's own
-pieces, `027144`), 12,000 on shots and 10,400 on the star field, which is already as
-short as its sums allow.
+(Lightning and lightning at the shooter's boss is from the build before change 13, which
+doesn't touch that pair; the harness couldn't start that one run on the final build.)
 
-**How it was all proven.** The whole game (`tools/harness/prove.py`: 132 runs, about
-458,000 frames of game, all the same game) with everything in the ROM, and before that
-with the first nine changes and the first ten. The first minute of every stage both ways
-with loads left alone. The sound test above. The original slowed down passes the
+So nearly all of the slowdown is gone. What's left:
+
+- The space shooter's boss with any setup that has flame in it other than force and
+  flame, and with lightning and chaser: 165 to 626 late frames a minute, down from 694
+  to 1,495. It is the one fight still plainly slow with those setups. Its time is spread
+  thin: in a heavy frame about 31,000 cycles go on sprites, 25,000 on objects (16,000 of
+  that the boss's own pieces), 13,700 on the sound driver each video frame, 12,600 on
+  collisions, 10,300 on the star field and 20,000 on the players and their shots (measured
+  before changes 12 and 13), and no routine left in it stands out. A late frame there is 1% to 10% over, so each further
+  percent would clear some.
+- Flame and flame at the last boss (197) and lightning and chaser there (80).
+- Everything else measured is under 80 a minute, and most of it under 10.
+
+**How it was all proven.** The whole game (`tools/harness/prove.py`): 330 runs, about
+1,100,000 frames of game, all the same game, with everything in the ROM. One run had a
+load fall out of step and was played again with other buttons, and two of the lightning
+and chaser runs on the airship had to start from flame's saved state because the bots
+couldn't get there with lightning. Before that, the two-way version of the test (132
+runs) passed with the first nine changes, the first ten and the first eleven with the
+bug fix. The first minute of every stage both ways with loads left alone, with those
+eleven. The sound test above, on the final ROM. The original slowed down passes the
 whole-game test too, which is the check that the test doesn't mistake timing for a
 change.

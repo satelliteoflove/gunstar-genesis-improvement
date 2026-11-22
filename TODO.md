@@ -42,14 +42,23 @@ What's been found so far is in `docs/how-the-game-works.md`.
 - [x] Measure the boss fights in `docs/notes/stages.md` with the patch (the table in
       `docs/optimizations.md`). Two flame players still lose 200 to 600 frames a minute in
       them.
-- [ ] Go after what's left: the space shooter's boss with two flame players still loses
-      about 440 frames a minute (of the original's 1,214); every other scene measured is
-      under 90. Profiles of the patched ROM are in
-      `scratch/prof/patched/` (read them with `hot.py --symbols build/gunstar-final.sym`).
-      At the shooter's boss a frame of game spends about 22,600 cycles on sprites, 21,200
-      on objects (11,500 of it the boss's kind `028`, `027144`), 17,200 on sound, 12,000
-      on shots, 10,400 on the stars, 8,900 on collisions and 7,900 on the players (those
-      figures are from before the sound change went in).
+- [x] Go after the space shooter's boss (2026-11-22): the chain pieces, the handlers of the
+      three heavy weapon pairs (flame and flame, chaser and flame, lightning and chaser), and
+      instrument reloads and stereo writes in the sound driver. It went from 444 late frames
+      a minute to 400 with two flame players; the pairs gained more.
+- [ ] What's left is in "Where things stand" in `docs/optimizations.md`: the shooter's boss
+      with flame setups (400 to 626 late frames a minute) and with lightning and chaser
+      (220), and flame and flame at the last boss (197). Nothing stands out in the profiles
+      (`scratch/prof/patched/`, read with `hot.py --symbols build/gunstar-patched.sym`), so
+      it would be many small cuts: the players' sprite pieces (`002010`, the way `001F50`
+      was done), the multi-piece sprite writer joined to the object loop, the collision
+      pair loops' long branches, the sound driver's write routines.
+- [ ] Other pairs' shot handlers haven't been touched (force and force `018D1E`, chaser
+      and chaser `018EAC`, force and chaser `018F5A`, force and lightning `0195B0`,
+      lightning and flame `0194A4`, lightning and lightning `019516`, force and flame
+      `01997C`). None of those setups is slow any more outside the shooter's boss.
+- [ ] `work.py --stage 5 --section 7 --weapon lightning+lightning` fails to start ("the
+      game never came to rest") from the saved lightning state. Not looked into.
 - [ ] Make the single BPS patch for release with `tools/make_bps.py`, and check it with a
       patcher that isn't ours.
 - [x] Move the sound test into `tools/` (`tools/harness/soundtest.py`).
