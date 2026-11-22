@@ -1,0 +1,4 @@
+# RAM that same.py lets differ between two runs: "START END reason", hex, END inclusive,
+# in whole 256-byte pages.
+F800 FBFF the sound driver's state. The driver runs every video frame, late or not, so the music keeps time while the game slows down, and its state follows the clock, not the game
+FD00 FEFF the stack. What's left below the stack pointer depends on what interrupted what

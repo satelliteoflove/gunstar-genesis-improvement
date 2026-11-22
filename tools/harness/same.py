@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Check that two runs play the same game, frame of game by frame of game.
+
+    tools/harness/same.py [--rom-a ROM] [--rom-b ROM] [--core-a NAME] [--core-b NAME]
+                          [--stage N] [--frames N] [--seed N] [--style NAME]
+                          [--players 2] [--weapon NAME] [--ignore FILE] [--verbose]
+
+This is the test an optimized ROM has to pass: given the same buttons for the same frame
+of game, it must leave the same memory behind as the original. The two runs won't keep
+the same time (that's the point of optimizing), so nothing is compared by video frame.
+Instead:
+
+  - both runs start from one saved state, made with the first ROM at a quiet moment early
+    in the stage, so they agree on everything to begin with;
+  - buttons are chosen from the number of frames the game has finished (FFA280), so both
+    runs press the same things in the same frame of game however long each frame took;
+  - memory is only looked at when the game has finished a frame and is waiting for the
+    next (FFF704 is 1), and the two runs are compared where they have both been seen
+    resting after the same frame.
+
+RAM is compared in 256-byte pages. Pages that are allowed to differ are listed in
+tools/harness/same_ignore.txt (or --ignore): sound driver state, the stack, buffers the
+background loader works in, and so on, each with the reason. Anything else that differs
+is reported with the first frame it differed in, and the exit status is 1.
+
+Both runs use BlastEm's core unless told otherwise. PicoDrive and BlastEm's interpreter
+can't be used: their frames end just as the game starts a new one, so the game is never
+seen at rest. The method itself is checked with `tools/build_rom.py --slow N`, which makes
+the original game with a delay added to every frame: timing alone must not look like a
+change in the game.
+"""
+import argparse
+import os
+import random
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gunstar import Gunstar, PLAYING
+import bot
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+FINISHED = 0xF704
+PAGE = 256
+
+
+def ignored(path):
+    """Pages allowed to differ: "START END reason" a line, hex, END inclusive."""
+    pages = {}
+    if os.path.exists(path):
+        for line in open(path):
+            fields = line.split('#')[0].split(None, 2)
+            if len(fields) >= 2:
+                for address in range(int(fields[0], 16) & 0xFF00, (int(fields[1], 16) & 0xFFFF) + 1, PAGE):
+                    pages[address // PAGE] = fields[2].strip() if len(fields) > 2 else ''
+    return pages
+
+
+LOADER_JOB = 0xF720
+
+
+def starting_state(a, path):
+    """Play the first ROM into the stage and save the machine at a quiet moment.
+
+    Both runs start from this one state, so they agree on everything to begin with,
+    the game's frame count included. The state is taken with the game at rest and the
+    background loader idle, when the 68000 is in the idle loop at 000434, which no patch
+    moves, and nothing on the stack points into code that a patch might have moved.
+    """
+    g = bot.begin(a.stage, a.core_a, a.players, bot.WEAPONS.index(a.weapon), rom=a.rom_a)
+    for _ in range(600):
+        g.both(1)
+        if g.byte(FINISHED) == 1 and g.word(LOADER_JOB) == 0:
+            break
+    else:
+        raise RuntimeError('the game never came to rest')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    g.save(path)
+    g.close()
+
+
+def run(rom, core, a, state):
+    """Play on from the saved state, and return {frame of game: RAM} for the frames seen at rest."""
+    g = Gunstar(rom=rom, core=bot.CORES[core])
+    g.step(2)                                   # the core has to have run before it can load
+    g.load(state)
+    g.video = g.finished = 0
+    start = g.done
+    seen = {}
+    for _ in range(a.frames):
+        game_frame = (g.done - start) & 0xFFFF
+        rnd = random.Random(a.seed * 100003 + game_frame // 60)
+        buttons = rnd.choice(bot.STYLES[a.style])
+        buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
+        g.both(1, buttons, buttons2)
+        if g.screen != PLAYING:
+            break
+        if g.byte(FINISHED) == 1:
+            seen.setdefault((g.done - start) & 0xFFFF, g.ram)
+    late = g.late
+    g.close()
+    return seen, late
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--rom-a')
+    ap.add_argument('--rom-b')
+    ap.add_argument('--core-a', default='blastem')
+    ap.add_argument('--core-b')
+    ap.add_argument('--stage', type=int, default=0)
+    ap.add_argument('--frames', type=int, default=1800)
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))
+    ap.add_argument('--players', type=int, default=1, choices=(1, 2))
+    ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
+    ap.add_argument('--ignore', default=os.path.join(HERE, 'same_ignore.txt'))
+    ap.add_argument('--verbose', action='store_true')
+    a = ap.parse_args()
+    core_b = a.core_b or 'blastem'
+    state = os.path.join(ROOT, 'scratch', 'same', f'start_{os.getpid()}.state')
+    starting_state(a, state)
+    seen_a, late_a = run(a.rom_a, a.core_a, a, state)
+    seen_b, late_b = run(a.rom_b, core_b, a, state)
+    os.remove(state)
+    both = sorted(set(seen_a) & set(seen_b))
+    skip = ignored(a.ignore)
+    first = {}
+    for frame in both:
+        ram_a, ram_b = seen_a[frame], seen_b[frame]
+        if ram_a == ram_b:
+            continue
+        for page in range(0x10000 // PAGE):
+            if page not in first and ram_a[page * PAGE:(page + 1) * PAGE] != ram_b[page * PAGE:(page + 1) * PAGE]:
+                where = [i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
+                first[page] = (frame, where)
+    print(f'A: {len(seen_a)} frames seen at rest, {late_a} late.  B: {len(seen_b)} at rest, {late_b} late.  '
+          f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}.' if both else '.'))
+    wrong = {p: v for p, v in first.items() if p not in skip}
+    allowed = {p: v for p, v in first.items() if p in skip}
+    if a.verbose:
+        for page, (frame, where) in sorted(allowed.items()):
+            print(f'  allowed  FF{page * PAGE:04X} from frame {frame} ({skip[page]})')
+    for page, (frame, where) in sorted(wrong.items()):
+        offsets = ' '.join(f'{page * PAGE + i:04X}' for i in where[:12])
+        print(f'  DIFFERS  FF{page * PAGE:04X} first at frame {frame}: {offsets}{" ..." if len(where) > 12 else ""}')
+    if not both:
+        print('nothing to compare')
+        return 1
+    print('same game' if not wrong else f'{len(wrong)} pages differ that should not')
+    return 1 if wrong else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -27,7 +27,9 @@ from gunstar import Gunstar, PLAYING
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORES = {'blastem': os.path.join(ROOT, 'build', 'cores', 'blastem', 'blastem_libretro.so'),
          'trace': os.path.join(ROOT, 'build', 'picodrive_trace_libretro.so'),
-         'picodrive': os.path.join(ROOT, 'build', 'cores', 'picodrive', 'picodrive_libretro.so')}
+         'picodrive': os.path.join(ROOT, 'build', 'cores', 'picodrive', 'picodrive_libretro.so'),
+         # BlastEm's interpreter (build_coverage_core.sh): the same machine with slightly different timing
+         'cov': os.path.join(ROOT, 'build', 'blastem-cov', 'libblastem.so')}
 VITALITY, VITALITY2 = 0xA424, 0xA624
 WEAPONS = ['force', 'lightning', 'chaser', 'flame']
 STYLES = {
@@ -37,8 +39,8 @@ STYLES = {
 }
 
 
-def begin(stage, core='blastem', players=1, weapon=0, weapon2=None):
-    g = Gunstar(core=CORES[core])
+def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None):
+    g = Gunstar(rom=rom, core=CORES[core])
     g.start(stage, weapon=weapon, players=players, weapon2=weapon2)
     g.players = players
     return g
