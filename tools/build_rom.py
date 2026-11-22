@@ -2,12 +2,17 @@
 """Build a changed ROM from the original.
 
     tools/build_rom.py --slow N [-o FILE]
+    tools/build_rom.py --meter [--from ROM] [-o FILE]
 
 There's no patch yet, so for now this only builds test ROMs. --slow N writes
 build/gunstar-slow.md: the original game with a delay of about 10*N cycles added to every
 frame's work. It plays the same game with more late frames, which is what
 tools/harness/same.py is checked against: a change in timing alone must not show up as a
 change in the game.
+
+--meter writes build/gunstar-meter.md: the game (or the ROM given with --from) with a few
+instructions added that record when each frame's work ended. tools/harness/work.py reads
+them to give the work done in every frame of game.
 
 The game adds up the ROM when it starts and stops on a red screen if the sum isn't the one
 in the header (000350-00036E), so every ROM built here gets its header's sum corrected.
@@ -50,17 +55,50 @@ def slow(rom, turns):
     put(rom, spare, code)
 
 
+METER_LINE, METER_LATE = 0xFF30, 0xFF32      # RAM the game never touches (FF30-FFFF stays zero)
+
+
+def meter(rom):
+    """Make the game note when each frame's work ended, for tools/harness/work.py.
+
+    When a frame is finished (000C2A) the VDP's line counter goes into FFFF30, and every
+    vertical blank that lands on unfinished work (000BEA) is counted in the word at FFFF32.
+    Together they say how long the frame's work took, to within a scanline (488 cycles),
+    on any emulator. It costs each frame about 60 cycles.
+    """
+    spare = FREE[1][0]
+    assert all(b == 0xFF for b in rom[spare:spare + 40])
+    end = spare
+    code = bytes.fromhex('11f900c00008') + struct.pack('>H', METER_LINE)     # move.b $c00008.l,(line).w
+    code += bytes.fromhex('11fc0001f704')                                     # move.b #1,$f704.w
+    code += bytes.fromhex('4e75')                                             # rts
+    late = spare + len(code)
+    code += bytes.fromhex('5278') + struct.pack('>H', METER_LATE)             # addq.w #1,(late).w
+    code += bytes.fromhex('46fc2300')                                         # move.w #$2300,sr
+    code += bytes.fromhex('4ef900000c88')                                     # jmp $c88 (it returns to 000BF2)
+    put(rom, spare, code)
+    put(rom, 0x000C2A, bytes.fromhex('4eb9') + struct.pack('>I', end), bytes.fromhex('11fc0001f704'))
+    put(rom, 0x000BEA, bytes.fromhex('4eb9') + struct.pack('>I', late) + bytes.fromhex('4e71'),
+        bytes.fromhex('46fc230061000098'))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--slow', type=int)
+    ap.add_argument('--meter', action='store_true')
+    ap.add_argument('--from', dest='source', help='the ROM to start from, if not the original')
     ap.add_argument('-o', '--out')
     a = ap.parse_args()
-    if a.slow is None:
+    if a.slow is None and not a.meter:
         sys.exit(__doc__)
-    rom = bytearray(open(romcheck.find_rom(), 'rb').read())
-    slow(rom, a.slow)
+    rom = bytearray(open(a.source or romcheck.find_rom(), 'rb').read())
+    if a.slow is not None:
+        slow(rom, a.slow)
+    if a.meter:
+        meter(rom)
     fix_checksum(rom)
-    out = a.out or os.path.join(ROOT, 'build', 'gunstar-slow.md')
+    name = 'gunstar-slow.md' if a.slow is not None else 'gunstar-meter.md'
+    out = a.out or os.path.join(ROOT, 'build', name)
     open(out, 'wb').write(rom)
     print(f'wrote {os.path.relpath(out, ROOT)}')
 
