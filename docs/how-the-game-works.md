@@ -143,19 +143,63 @@ and sends drum samples to a small Z80 program through `A01FFF`. It looks like on
 family of Sega drivers known as SMPS, but that hasn't been confirmed. See
 `docs/notes/sound.md`.
 
+## Stages
+
+`A204` holds the stage number times 4. Values 0 to 12 are the four stages on the stage
+select, left to right (the jungle, the mine, the airship, the dice palace), and 16, 20 and
+24 are the three that follow once those are done (the Empire's base, the space shooter, the
+final battle). `A208` has a bit for each of the first four finished. `A202` is the section
+within a stage, also in steps of 4. The loading screen reads `A204` on its second frame, and
+changing it on the first is how the harness starts any stage.
+
+How bad the slowdown gets, with two bots playing crudely for a minute each (they can't beat
+bosses, so this is only the opening stretch of each stage):
+
+| Stage | Worst second | Notes |
+|---|---|---|
+| 1, jungle | 4 frames late | Bursts when a crowd is blown up together |
+| 2, mine | 22 late | With flame |
+| 3, airship | 24 late | The climb; steady slowdown with only three soldiers on screen |
+| 4, dice palace | 7 late | |
+| 5, Empire's base | 14 late | |
+| 6, space shooter | 31 late | The worst found: half speed for seconds at a time |
+| 7, final battle | 17 late | Only the first room and boss seen |
+
 ## Things found on the way
 
-- **A CPU meter left in the game.** `0013A0` and the routines after it change the border
-  color part of the way down the screen when bit 7 of `F746` is set, which shows how much of
-  the frame the game used. `01F8EC` toggles that bit when the game is paused and a button is
-  pressed, but nothing calls it: the routine the play screen calls, `01F8EA`, is the `rts` just
-  before it. Poking `F746` should bring the meter back; not tried yet.
+- **A CPU meter left in the game.** `0013A0` and the routines after it flick the backdrop
+  color through its 16 values on the scanline where the frame's work ends, when bit 7 of
+  `F746` is set. It shows as a short streak of colors whose height on the screen is how much
+  of the frame the game used. `01F8EC` toggles that bit when the game is paused and a button
+  is pressed, but nothing calls it: the routine the play screen calls, `01F8EA`, is the `rts`
+  just before it. Setting `F746` to `$80` by hand brings the meter back, and it works.
 
 ## Measuring
 
-- `tools/harness/load.py` plays a stage with a bot and prints late frames and work per frame.
+- `tools/harness/load.py` plays a stage with a bot on the profiling core and prints late
+  frames and work per frame.
 - `tools/harness/bot.py --core trace --prof FILE` records a profile, and `calltree.py` and
   `hot.py` read it.
+- `tools/harness/work.py` gives the work in every frame of game on BlastEm, to within a
+  scanline, and compares two ROMs frame for frame.
+- `tools/harness/same.py` checks that two ROMs play the same game.
 - Late frames are counted as video frames less the change in `A280`.
 - PicoDrive, BlastEm and Genesis Plus GX agree on which frames are late in the opening
   demo to within a frame or two in several thousand.
+
+## The game doesn't depend on its own speed
+
+A copy of the game with a delay added to every frame (`tools/build_rom.py --slow`) runs
+late far more often than the original, and still plays exactly the same game: started from
+the same saved state and given the same buttons for the same frame of game, its memory
+matches the original's after every frame, in five scenarios of up to 3,600 frames. The only
+differences are the sound driver's state (`F800`-`FBFF`) and leftovers on the stack. The
+sound driver runs every video frame whether or not the game finished one, which is how the
+music keeps its tempo through slowdown.
+
+This matters twice over. It means speeding the game's code up can't change how it plays,
+only how often it's late. And it gives a strict test for every change: same state in, same
+buttons, same memory out.
+
+The ROM has very little room to spare: about 2.5 KB of unused bytes in five places, the
+largest 1,268 bytes at `07FB0C`.

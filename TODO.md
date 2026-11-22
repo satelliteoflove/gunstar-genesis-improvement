@@ -13,15 +13,23 @@ What's been found so far is in `docs/how-the-game-works.md`.
 - [ ] Read each subsystem and write it up in `docs/notes/`: sound driver, sprites and video
       updates, background and scrolling, players and their shots, objects and collisions.
 - [ ] Identify the screens and object kinds that haven't been named.
-- [ ] Get past the first bosses. The bot can't beat them, so stages 5 to 7 and most bosses
-      haven't been measured at all. Either a better bot, or saved states from someone playing.
+- [x] Reach stages 5 to 7 (by setting the stage variable on the loading screen). The space
+      shooter, stage 6, is the worst so far: 30 frames late in a second.
+- [ ] Get past the bosses. The bot can't beat them, so only the opening stretch of each stage
+      has been measured, and almost no boss. Either find the section variable's use and jump
+      to sections, make the bot's shots kill, or use saved states from someone playing.
 - [ ] Check the measurements on our BlastEm fork build as well as the libretro cores.
 
 ## Performance
 
 - [ ] List the candidate optimizations with what each should save, in `docs/optimization-plan.md`.
-- [ ] Decide how a change is proven not to alter the game (same inputs, same game state,
-      frame by frame, against the original).
+- [x] Decide how a change is proven not to alter the game: `tools/harness/same.py` (same
+      saved state, same buttons for the same frame of game, same memory after every frame).
+      The sound driver's state is left out of it, so changes there need their own test:
+      the stream of writes to the sound chips, compared before and after.
+- [ ] Write that sound test.
+- [ ] The ROM has only about 2.5 KB unused. Decide with Chris whether the patch may grow it
+      past 1 MB if the optimized code doesn't fit in place.
 
 ## Bugs
 
