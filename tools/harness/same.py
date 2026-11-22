@@ -2,9 +2,9 @@
 """Check that two runs play the same game, frame of game by frame of game.
 
     tools/harness/same.py [--rom-a ROM] [--rom-b ROM] [--core-a NAME] [--core-b NAME]
-                          [--stage N] [--frames N] [--seed N] [--style NAME]
+                          [--stage N] [--section N] [--frames N] [--seed N] [--style NAME]
                           [--players 2] [--weapon NAME] [--state FILE] [--ignore FILE]
-                          [--mortal] [--no-video] [--sound] [--verbose]
+                          [--mortal] [--free] [--no-video] [--sound] [--verbose]
 
 This is the test an optimized ROM has to pass: given the same buttons for the same frame
 of game, it must leave the same memory behind as the original. The two runs won't keep
@@ -29,11 +29,31 @@ moments (--no-video leaves them out). They are what the queue of transfers produ
 a change that queues fewer transfers still has to leave the same result there.
 
 The players are given far more vitality than a run can use up, so that the run goes its
-full length (--mortal leaves them as they are). The game unpacks graphics for coming enemies in whatever time each frame leaves over, so
-how far that has got depends on timing and not on the frame of game. While either run's
-loader has a job (FFF720), and for two frames each side, the loader's own memory and the
-tile graphics in video memory are let differ; they have to agree again once it's done,
-and the planes' tile tables are compared throughout.
+full length (--mortal leaves them as they are).
+
+The game unpacks graphics and map data for what's coming in whatever time each frame
+leaves over (the loader, 002506, run from the idle loop), so how many frames of game a
+load takes depends on timing. Stage scripts and some objects wait for a load to end
+before going on, so that feeds back into the game itself: a ROM that leaves more time
+over gets its loads done in fewer frames, and what follows happens a frame or two sooner.
+That is the same game arriving at a different moment, and this test can't tell it from a
+real difference. So the test takes the loader's speed out of it. A load is stretches of
+working something out (unpacking), each followed by a transfer to video memory that the
+loader queues and then waits for the next frame of game to send (FFF754 is set while it
+waits). Whenever the game comes to rest with a load going and the loader not waiting, the
+test clears the "frame finished" flag, which makes the game treat the following vertical
+blanks as late ones and start no new frame, until the loader has either finished or
+queued its next transfer. Both runs are held the same way, so in both the loader gets as
+much done between two frames of game as it possibly can, and a load takes the same
+number of frames. The game's own code isn't touched, and nothing of what the loader
+writes is excused.
+
+--free turns that off and lets loads take the time they take. Then, while either run's
+loader has a job, and for two frames each side, the loader's own memory and the tile
+graphics in video memory are let differ; they have to agree again once it's done, and the
+planes' tile tables are compared throughout. That is good for stretches where nothing
+waits for a load (the first minute of every stage is such a stretch), and it checks the
+game with the loader running as it really does.
 
 --sound compares sound as well: what the YM2612 and the PSG have been told (their
 registers, from BlastEm's state) and the sound driver's own RAM. The driver runs once
@@ -80,6 +100,7 @@ def ignored(path):
 
 
 LOADER_JOB = 0xF720
+LOADER_WAITS = 0xF754   # set while the loader waits for a transfer it queued to be sent
 DRIVER = (0xF800, 0xFB8F)   # the sound driver's own RAM
 TILES = 0xC000          # video memory below this holds tile graphics; the planes' tables are above
 # What the graphics loader works in: its unpacking buffer, its own variables, and a flag.
@@ -98,7 +119,8 @@ def starting_state(a, path):
     background loader idle, when the 68000 is in the idle loop at 000434, which no patch
     moves, and nothing on the stack points into code that a patch might have moved.
     """
-    g = bot.begin(a.stage, a.core_a, a.players, bot.WEAPONS.index(a.weapon), rom=a.rom_a)
+    g = bot.begin(a.stage, a.core_a, a.players, bot.WEAPONS.index(a.weapon), rom=a.rom_a,
+                  section=getattr(a, 'section', 0))
     for _ in range(600):
         g.both(1)
         if g.byte(FINISHED) == 1 and g.word(LOADER_JOB) == 0:
@@ -121,6 +143,8 @@ def run(rom, core, a, state):
     g.video = g.finished = 0
     start = g.done
     seen = {}
+    free = getattr(a, 'free', False)
+    held = False
     for _ in range(a.frames):
         game_frame = (g.done - start) & 0xFFFF
         rnd = random.Random(a.seed * 100003 + game_frame // 60)
@@ -129,6 +153,17 @@ def run(rom, core, a, state):
         g.both(1, buttons, buttons2)
         if g.screen != PLAYING:
             break
+        if not free and g.word(LOADER_JOB) and not g.byte(LOADER_WAITS):
+            # Hold the game where it is while the loader is working something out: with
+            # the flag clear, the next vertical blank takes the frame for a late one and
+            # doesn't start another, and the loader goes on working in the idle loop.
+            if g.byte(FINISHED) == 1:
+                g.poke(FINISHED, 0)
+                held = True
+            continue
+        if held:
+            g.poke(FINISHED, 1)
+            held = False
         if g.byte(FINISHED) == 1:
             frame = (g.done - start) & 0xFFFF
             if frame not in seen:
@@ -146,6 +181,7 @@ def main():
     ap.add_argument('--core-a', default='blastem')
     ap.add_argument('--core-b')
     ap.add_argument('--stage', type=int, default=0)
+    ap.add_argument('--section', type=int, default=0, help='a section of the stage (sections.py)')
     ap.add_argument('--frames', type=int, default=1800)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))
@@ -153,6 +189,7 @@ def main():
     ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
     ap.add_argument('--mortal', action='store_true', help='leave the players their ordinary vitality')
     ap.add_argument('--state', help='a BlastEm state to start both runs from')
+    ap.add_argument('--free', action='store_true', help="don't hold the game still during loads")
     ap.add_argument('--no-video', action='store_true')
     ap.add_argument('--sound', action='store_true', help="compare the sound chips and the driver's RAM too")
     ap.add_argument('--ignore', default=os.path.join(HERE, 'same_ignore.txt'))

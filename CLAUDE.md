@@ -28,7 +28,8 @@ which the test harness came from.
 - `docs/notes/`: one file per subsystem, in more depth.
 - `docs/bugs.md`: bugs and oddities found in the original game.
 - `TODO.md`: what's being worked on and what's left.
-- `tools/disasm.py`: writes `disasm/gunstar.dis` (pass `--prof scratch/prof/*.prof`).
+- `tools/disasm.py`: writes `disasm/gunstar.dis` (pass `--prof scratch/prof/*.prof`; regenerate it with new profiles before replacing code
+  it hasn't reached).
   `tools/entries.txt` lists entry points it can't find itself. `tools/peek.py ADDRESS`
   disassembles any stretch straight through.
 - `patch/`: the patch's own 68000 code, one file for each optimization. `tools/build_rom.py`
@@ -52,6 +53,9 @@ which the test harness came from.
         --style right --frames 3600             # does it still play the same game?
     tools/harness/work.py "Gunstar Heroes (USA).md" build/gunstar-patched.md --stage 2 --players 2 \
         --weapon flame --style right            # work per frame, before and after
+    tools/harness/sections.py                   # the 66 sections; --section N on bot, load, same, work
+    tools/harness/prove.py build/gunstar-patched.md     # same.py on every section, two ways (half an hour)
+    tools/harness/soundtest.py build/gunstar-patched.md # every song and effect: same chip state?
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference
@@ -71,6 +75,9 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
   `0x`, and RAM addresses are written in full (`(0xffffa920).w`). Code that replaces the
   game's own starts with the `replace` macro (`patch/defs.inc`); everything else lands
   after the original megabyte, at `100000`.
-- The game's graphics loader works in whatever time a frame leaves over, so how far it has
-  got depends on timing. `same.py` allows for that and nothing else timing-dependent has
-  been found.
+- The game's loader (graphics and map data, `002506`) works in whatever time a frame leaves
+  over, and stage scripts wait for it, so the frame of game a load ends on depends on
+  timing. `same.py` holds the game still while the loader is working, in both runs, so
+  that doesn't show as a difference (`--free` turns that off).
+- `tools/build_rom.py` leaves out the pieces in its `HELD` list unless `--only` names them.
+- In the patch's assembly, don't write `||` in a `.if`: `|` starts a comment.

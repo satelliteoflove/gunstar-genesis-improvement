@@ -90,6 +90,7 @@ def main():
     ap.add_argument('rom', nargs='?')
     ap.add_argument('rom2', nargs='?')
     ap.add_argument('--stage', type=int, default=0)
+    ap.add_argument('--section', type=int, default=0, help='a section of the stage (sections.py)')
     ap.add_argument('--frames', type=int, default=3600)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))

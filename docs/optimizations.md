@@ -126,3 +126,116 @@ is in RAM and is compared after every frame.
 **What isn't covered yet.** The stage's boss section, which the test can't reach yet. If
 something there writes plane A's scroll lines between two fills, the skip would leave them
 alone where the original would write over them, and the test would show it.
+
+## 4. The object pool is walked without a loop
+
+`patch/objects.s`
+
+**What was slow.** Every frame `01AC62` goes through the 64 object records at
+`FFC800`-`FFDFFF` and calls the handler of each one in use. Most are empty most of the
+time, and the loop spent 46 cycles on each empty one: load its first word, a long branch,
+step the pointer, test for the end, branch back.
+
+**The change.** The loop is written out 64 times with each record's address built in. An
+empty record costs 22 cycles. A record in use gets what the loop did for it, in the same
+order: its handler is called, two of its bytes are cleared, it goes on the frame's list
+unless it's marked for removal, and it's removed if marked or far enough off screen.
+About 5.5 KB of new code.
+
+**What it saved.** By itself, 1,620 cycles a frame on the jungle and 1,680 on the airship
+(1.3% of a frame). The estimate was 960, for a version unrolled four times.
+
+## 5. The sprite layers are emptied and joined without loops
+
+`patch/layers.s`
+
+**What was slow.** Sprites are sorted into 64 layers. Every frame `001E6E` emptied all 64
+and `001EA2` afterwards joined their chains in order, both with loops over all 64, though
+a busy frame uses about ten: 26 cycles a layer to empty, and 36 to pass an empty layer
+when joining.
+
+**The change.** Both loops are written out 64 times: 16 cycles a layer to empty, 22 to
+pass an empty one and 44 to join a used one (it was 54). The bytes written and their
+order are the same.
+
+**What it saved.** By itself, 1,510 cycles a frame on the jungle and 1,610 on the airship.
+
+## 6. The sprite writer's loops
+
+`patch/sprites.s`
+
+**What was slow.** `001F50` writes a sprite table entry for each piece of an object's
+picture. For every piece it tested whether the object is flipped top to bottom, jumped
+through a register to the code for flipped left to right or not, and kept a copy of the
+piece's size in case a flip needed it: 228 cycles a piece. An object with a single sprite
+went through a routine of its own, `001EE2`, with a call, a return and a branch back for
+each one.
+
+**The change.** The piece loop is written four times, one for each combination of flips,
+and the object picks its loop once: 184 cycles a piece when it isn't flipped. The
+single-sprite routine's instructions are placed in line, with the rare cases (a position
+off the top or the side of the screen) branched to instead of around: about 30 cycles less
+a sprite. The entries written are the same.
+
+**What it saved.** By itself, 620 cycles a frame on the jungle and 520 in the dice palace.
+That's well under the 2,100 estimated for the piece loop, because far fewer pieces go
+through `001F50` in these scenes than the estimate assumed. It should matter more where
+the picture is mostly large objects, such as the space shooter's boss, which hasn't been
+measured.
+
+## 7. The flame's segments
+
+`patch/flame.s`
+
+**What was slow.** A flame is up to six segments for each player. Each segment's handler
+(`0196F4`) ran every frame as a string of calls to six small shared routines, each paying
+for its call and return, and three of them fetching the owner's record again: about a
+thousand cycles a segment, and a dozen segments with two flaming players.
+
+**The change.** The same handler with those routines' instructions written in place, in
+the same order. The owner's record is fetched twice instead of four times. The shared
+routines stay where they are for the other shots.
+
+**What it saved.** By itself, 2,320 cycles a frame on the jungle and 1,380 on the airship,
+with two players using flame. Nothing for other weapons; their handlers could be done the
+same way.
+
+## 8. Pinky Roader's tables
+
+`patch/pinky.s`
+
+**What was slow.** The jungle's boss keeps two tables of 256 words at `FF9000` and
+`FF9400`, and on most frames of the fight its handler moves both along by one word
+(`05A940` up, `05A962` down), a word at a time: about 11,700 cycles.
+
+**The change.** The same bytes are moved 56 at a time through fourteen registers, from
+the end the game's loop started at, so nothing is written over before it's read.
+
+**What it saved.** In the fight with two flame players, 4,580 cycles a frame on average
+(3.6% of a frame), and 450 late frames in half a minute instead of 594.
+
+## Where things stand
+
+Changes 1 to 8 together (`tools/build_rom.py` with no arguments), one minute from the
+start of each stage, two players with flame holding right and fire:
+
+| Stage | Late frames, original | Late frames, patched | Work saved per frame |
+|---|---|---|---|
+| 1, jungle | 81 | 17 | 6,830 cycles (5.3% of a frame) |
+| 2, mine | 238 | 5 | 9,820 (7.7%) |
+| 3, airship | 479 | 115 | 12,610 (9.9%) |
+| 4, dice palace | 31 | 7 | not measured |
+| 5, Empire's base | 45 | 9 | not measured |
+| 6, space shooter | 428 | 32 | 17,180 (13.4%) |
+| 7, final battle | 73 | 14 | not measured |
+
+The heaviest scenes in the game are the boss fights listed in `docs/notes/stages.md`,
+and those haven't been measured with the patch yet.
+
+**Held back: the sound driver** (`patch/sound.s`). It skips writes to the sound chip that
+would give a register the value it already holds, and saves another 3,800 to 4,700 cycles
+a frame. It isn't in the build, because of a bug in the game's sample player
+(`docs/bugs.md`, "A sample ending can put 0 in an FM register"): the game can spoil a
+register behind the driver's back, and the driver's repeated writes are what repair it.
+With the change, a spoiled register is rarer but can stay wrong much longer. Fixing the
+game's bug would settle it, and that is Chris's to decide.

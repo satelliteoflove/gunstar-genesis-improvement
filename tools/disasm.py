@@ -151,7 +151,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--entry', action='append', default=[])
     ap.add_argument('--entries', default=os.path.join(ROOT, 'tools', 'entries.txt'))
-    ap.add_argument('--prof', action='append', default=[])
+    ap.add_argument('--prof', action='append', nargs='+', default=[])
     args = ap.parse_args()
     rom = open(ROM, 'rb').read()
     d = Disassembly(rom)
@@ -176,7 +176,7 @@ def main():
     d.run()
     static = len(d.code)
     ran = set()
-    for path in args.prof:
+    for path in (path for group in args.prof for path in group):
         for line in open(path):
             address = int(line.split()[0], 16)
             if address < len(rom):
