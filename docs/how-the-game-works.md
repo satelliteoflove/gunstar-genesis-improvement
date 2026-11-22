@@ -24,7 +24,7 @@ looks at the byte `F704`:
 | Step | Routine | What it does |
 |---|---|---|
 | 1 | `000F4C` | Writes 18 VDP registers from their copies at `F7D2`-`F7F4`. |
-| 2 | `000D36` | Video memory updates, with the Z80 stopped: sprite table and scroll table by DMA, then every command waiting in the DMA queue (below `F400`, pointer at `F70C`), then fixed-size transfers for the status bar and some stage graphics when their flags are set. |
+| 2 | `000D36` | Video memory updates, with the Z80 stopped: the whole sprite table (640 bytes from `E000`) and the palette (128 bytes from `E300`) by DMA, then every command waiting in the DMA queue (below `F400`, pointer at `F70C`), then fixed-size transfers for the status bar and some stage graphics when their flags are set. |
 | 3 | `003066` | Reads both pads (Z80 stopped again), with the button layout from the options. |
 | 4 | | Interrupts back on (`move #$2300,sr`), so the next vertical blank can interrupt what follows. |
 | 5 | `000C36` | Pause toggle. |
@@ -32,7 +32,7 @@ looks at the byte `F704`:
 | 7 | `003630` | Steps the random number generator (`FF08`). |
 | 8 | `000CCA` | Counts the frame in `A280`, then jumps to the current screen's handler through the table at `000CE2`, indexed by `A284`. During play that's `01F566`. **Nearly all the game's work is in here.** |
 | 9 | `000FB4` | Palette fades. |
-| 10 | `0012F4`, `00134A` | Queue the DMAs for the sprite table and the horizontal scroll table. |
+| 10 | `0012F4`, `00134A` | Queue the DMAs for the horizontal scroll table and the vertical scroll values. |
 | 11 | | Sets `F704` to 1: the frame is done. |
 
 So a frame is on time if steps 1 to 11 fit between one vertical blank and the next, which is
@@ -131,9 +131,9 @@ The players: vitality is the word at `A424` and `A624`. The weapon is the byte a
 `001C32` runs last. It goes through the two players, the record at `A800` and the draw list,
 and writes sprite entries into a copy of the sprite table at `E000` (80 sprites of 8 bytes,
 which is all the hardware has). Each object picks one of 64 layers with byte `20`, and each
-layer is a chain of sprites; `001EA2` then joins the chains by writing the link bytes.
-Which end of the layers is in front hasn't been checked. Objects made of several sprites go through `001F50`, and
-single-sprite ones through `001EE2`.
+layer is a chain of sprites; `001EA2` then joins the chains by writing the link bytes, with
+layer 0 first, which puts it in front. Objects made of several sprites go through `001F50`,
+and single-sprite ones through `001EE2`. `docs/notes/sprites.md` has the formats and costs.
 
 ## Sound
 
