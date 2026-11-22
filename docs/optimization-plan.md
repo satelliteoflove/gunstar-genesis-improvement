@@ -55,8 +55,8 @@ leading column of the background. The column is covered by item 1, which is buil
 
 | # | Change | Saving | Proof |
 |---|---|---|---|
-| S1 | **The star field's loop** (`0081AE`) moves 200 lines of plane B's scroll table one at a time, at 68 cycles a line. Lines 16 apart always share a speed, so the loop can take each speed once: 44 cycles a line. | 4,190, every frame | Same memory |
-| S2 | **Plane A's per-line scroll fill** (`00A4F2`) writes the same value into 224 lines every frame. Skip it when the value hasn't changed. | 3,150 on three frames in four | Same memory |
+| S1 (done) | **The star field's loop** (`0081AE`) moves 200 lines of plane B's scroll table one at a time, at 68 cycles a line. Lines 16 apart always share a speed, so the loop can take each speed once: 44 cycles a line. | 4,190, every frame | Same memory |
+| S2 (done) | **Plane A's per-line scroll fill** (`00A4F2`) writes the same value into 224 lines every frame. Skip it when the value hasn't changed. | 3,150 on three frames in four | Same memory |
 
 With those and everything in the list above, the stage's worst stretch should average about
 93% of a frame, though its heaviest frames (129%) would probably still run late.

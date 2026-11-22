@@ -69,3 +69,60 @@ that should have happened would show at once.
 relies on the map data in RAM (`FF3000`-`FF77FF`) not being changed without one of the
 routines above being called; if some later section of a stage loads new map data and keeps
 scrolling without redrawing, the test will show it when that section can be reached.
+
+## 2. The space shooter's star field, eight lines at a time
+
+`patch/stars.s`
+
+**What was slow.** The streaming stars are plane B scrolled by a different amount on each
+line. For each of 200 lines, every frame, the loop at `0081AE` added the line's speed to
+its position and wrote the whole-pixel part to the line's entry in the scroll table, one
+line at a time, at 68 cycles a line. That's 13,650 cycles in every frame of the stage,
+whatever else is going on.
+
+**The change.** The same sums, done eight lines at a time: one instruction loads eight
+positions into the eight data registers, eight adds apply the speeds, one instruction
+stores the results, and eight more write the table. It comes to 49 cycles a line. Every
+position and table entry gets the value it got before, and the routine leaves the
+registers and flags as the original did. It's about 1.9 KB of code, since all 25 groups
+are written out.
+
+The notes suggested a faster version that relies on lines 16 apart always having the same
+speed. This one doesn't rely on anything and gets most of the same saving.
+
+**What it saved.** About 3,700 cycles on every frame of the stage (worked out from
+instruction timings; measured together with the next change, below).
+
+**How it was proven.** The same game on the space shooter, both ways of playing. The
+positions and the scroll table are in RAM, so they are compared after every frame.
+
+## 3. The space shooter's scroll lines aren't refilled with the same value
+
+`patch/scroll.s`
+
+**What was slow.** Because the stage scrolls line by line, the scroll routine `00A434`
+writes plane A's position into all 224 lines of the scroll table every frame, 3,200
+cycles. The camera moves a quarter of a pixel a frame, so on three frames in four it
+writes the value already there.
+
+**The change.** The patch remembers the value it last filled with, the frame it did it in
+and where the table was. If the fill ran in the frame just before, with the same value, to
+the same table, it's skipped. It only applies on the space shooter (`A204` = 20). Other
+stages and screens have code of their own that writes the table, and haven't been checked.
+
+**What it saved, with change 2.** One minute of the space shooter with two flame players:
+
+| | Late frames | Work per frame |
+|---|---|---|
+| Original | 428 | 84.5% of a frame on average |
+| With change 1 only | 206 | 79.9% |
+| With changes 1, 2 and 3 | 110 | 75.4% |
+
+All three together save 11,800 cycles a frame there, 9.2% of a frame.
+
+**How it was proven.** The same game on all seven stages, as for change 1. The scroll table
+is in RAM and is compared after every frame.
+
+**What isn't covered yet.** The stage's boss section, which the test can't reach yet. If
+something there writes plane A's scroll lines between two fills, the skip would leave them
+alone where the original would write over them, and the test would show it.
