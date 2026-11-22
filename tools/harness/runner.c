@@ -495,6 +495,25 @@ int main(int argc, char **argv)
                 write_ram(proto);
             } else if (!strcmp(line, "ram")) {
                 write_ram(proto);
+            } else if (!strcmp(line, "video")) {
+                /* video memory, the palette and the vertical scroll values, 65,792 bytes,
+                   taken from BlastEm's saved state (section 3: two bytes, then these);
+                   all zeros with any other core */
+                enum { VIDEO = 0x10000 + 128 + 128 };
+                static uint8_t none[VIDEO];
+                const uint8_t *found = none;
+                const uint8_t *st = sbuf;
+                if (core.ser(sbuf, sn))
+                    for (size_t at = 8; at + 6 <= sn; ) {
+                        const unsigned id = st[at] << 8 | st[at + 1];
+                        const size_t len = (size_t)st[at + 2] << 24 | (size_t)st[at + 3] << 16 |
+                                           (size_t)st[at + 4] << 8 | (size_t)st[at + 5];
+                        if (at + 6 + len > sn || (!id && !len)) break;
+                        if (id == 3 && len >= VIDEO + 2) { found = st + at + 8; break; }
+                        at += 6 + len;
+                    }
+                fwrite(found, 1, VIDEO, proto);
+                fflush(proto);
             } else if (sscanf(line, "poke %x %x", &a, &v) == 2) {
                 poke(a, v);
                 fputs("ok\n", proto);

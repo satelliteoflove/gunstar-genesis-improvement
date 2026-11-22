@@ -90,6 +90,17 @@ class Game:
         self._send('ram')
         self.ram = self.runner.stdout.read(0x10000)
 
+    def vdp(self):
+        """Video memory (64K), the palette (64 words) and the vertical scroll values (64 words).
+
+        BlastEm's core only; any other gives zeros.
+        """
+        self._send('video')
+        data = self.runner.stdout.read(0x10100)
+        if len(data) != 0x10100:
+            raise RuntimeError('the runner has gone')
+        return data[:0x10000], data[0x10000:0x10080], data[0x10080:]
+
     def keep(self, slot=0):
         self._answer(f'keep {slot}')
         self.kept[slot] = self.frame

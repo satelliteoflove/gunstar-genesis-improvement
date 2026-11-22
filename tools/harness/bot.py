@@ -7,7 +7,8 @@
 
 It runs right, shoots, and jumps now and then, and its vitality is topped up every second
 so it lives (--mortal leaves it alone). --style picks the mix of moves. With --players 2 a
-second bot plays on pad 2. --weapon is force, lightning, chaser or flame. It prints the late frames in each second of play.
+second bot plays on pad 2. --weapon is force, lightning, chaser or flame, or two joined by + (flame+chaser) to give
+both players that pair once play starts (--weapon2 is player 2's choice on the weapon screen). It prints the late frames in each second of play.
 --prof needs the profiling core (tools/harness/build_trace_core.sh, and --core trace). It
 writes "address executions cycles" for every 68000 instruction run, and FILE.calls with the
 cycles spent inside each call (see calltree.py). Both are totals since power-on, so FILE0
@@ -39,9 +40,29 @@ STYLES = {
 }
 
 
+def weapon_pair(text):
+    """'flame' or 'flame+chaser' as (index of the weapon to choose on the weapon screen, or the pair)."""
+    names = text.split('+')
+    if not 1 <= len(names) <= 2 or any(n not in WEAPONS for n in names):
+        raise SystemExit(f'weapon must be one of {WEAPONS}, or two joined by +, not {text!r}')
+    return tuple(WEAPONS.index(n) for n in names)
+
+
 def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None):
+    """weapon is an index, or a pair (first, second) that both players are given once play starts."""
+    pair = weapon if isinstance(weapon, tuple) and len(weapon) == 2 else None
+    if isinstance(weapon, tuple):
+        weapon = weapon[0]
     g = Gunstar(rom=rom, core=CORES[core])
     g.start(stage, weapon=weapon, players=players, weapon2=weapon2)
+    if pair:
+        # The slots hold 4 force, 8 lightning, 12 chaser, 16 flame; byte 72 = 3 uses both slots.
+        for record in (0xA400, 0xA600)[:players]:
+            for address, value in ((0x6E, 4 * pair[0] + 4), (0x70, 4 * pair[1] + 4)):
+                g.poke(record + address, 0)
+                g.poke(record + address + 1, value)
+            g.poke(record + 0x72, 3)
+            g.poke(record + 0x81, g.byte(record + 0x81) | 1)    # redraw the weapon icons
     g.players = players
     return g
 
@@ -123,12 +144,12 @@ def main():
     ap.add_argument('--style', default='mixed', choices=sorted(STYLES))
     ap.add_argument('--window', help='A:B, the seconds of play --prof covers')
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
-    ap.add_argument('--weapon', default='force', choices=WEAPONS)
+    ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--weapon2', choices=WEAPONS)
     a = ap.parse_args()
     window = tuple(map(int, a.window.split(':'))) if a.window else None
     play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window,
-         players=a.players, weapon=WEAPONS.index(a.weapon),
+         players=a.players, weapon=weapon_pair(a.weapon) if '+' in a.weapon else WEAPONS.index(a.weapon),
          weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None)
 
 

@@ -75,11 +75,11 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--states')
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
-    ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
+    ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--weapon2', choices=bot.WEAPONS)
     a = ap.parse_args()
     measure(a.stage, a.frames, a.seed, a.style, a.out, a.states, players=a.players,
-            weapon=bot.WEAPONS.index(a.weapon), weapon2=bot.WEAPONS.index(a.weapon2) if a.weapon2 else None)
+            weapon=bot.weapon_pair(a.weapon) if '+' in a.weapon else bot.WEAPONS.index(a.weapon), weapon2=bot.WEAPONS.index(a.weapon2) if a.weapon2 else None)
 
 
 if __name__ == '__main__':
