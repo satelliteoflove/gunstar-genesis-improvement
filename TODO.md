@@ -32,11 +32,14 @@ What's been found so far is in `docs/how-the-game-works.md`.
       `prove.py`. Built so far (`docs/optimizations.md`): the background, the space shooter's
       stars and scroll fill, the object pool walk, the sprite layers, the sprite writer's
       loops, the flame handler, Pinky Roader's tables, the collision lists, the shots'
-      walk. Left from the plan: the flame trail (10), the ground test wrapper (12), the
+      walk, the loop that moves objects. Left from the plan: the flame trail (10), the ground test wrapper (12), the
       flicker phase (13), tile DMA commands (15), the smaller ones (16), and the other shot
       handlers (force `018C58`, lightning `018DB4`, chaser `01916C`) done as the flame's was.
 - [ ] The sound driver change (`patch/sound.s`) is written and tested but held out of the
-      build until Chris decides about the sample-end bug (`docs/bugs.md`). Plan items 11 and
+      build until Chris decides about the sample-end bug (`docs/bugs.md`). It's the biggest
+      thing left: with two flame players the last boss goes from 290 late frames a minute to
+      34 with it (the table at the end of `docs/optimizations.md`). The other three weapons
+      are nearly clear without it. Plan items 11 and
       14 (sound) aren't built.
 - [x] Measure the boss fights in `docs/notes/stages.md` with the patch (the table in
       `docs/optimizations.md`). Two flame players still lose 200 to 600 frames a minute in

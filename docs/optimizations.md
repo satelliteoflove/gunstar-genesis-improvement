@@ -262,10 +262,32 @@ go through the game's routine.
 **What it saved.** By itself, 680 cycles a frame on the airship and 330 on the jungle,
 less than the 1,640 estimated.
 
+## 10. Moving the objects
+
+`patch/motion.s`
+
+**What was slow.** Once a frame `01F6F6` goes down the list of the frame's objects and
+adds each one's speed to its position, if bits of the record's byte 2 say to. Most
+objects have none of those bits set, because their own code moves them, and the loop
+spent 74 cycles finding that out: it fetched the byte, tested it for zero and then tested
+each bit, with a long branch each time. There are two copies of the loop, one for when the
+camera is still and one for when it's moving. A fight can have 40 objects in the list.
+
+**The change.** The byte is masked down to the bits that matter and one branch passes the
+object by, which takes 44 cycles. An object that does move goes through the same sums in
+the same order. The last entry of the list is left to the game's own loop, so the
+registers and flags come out of the routine as they did.
+
+**What it saved.** By itself, 160 to 230 cycles a frame in the first minute of the
+jungle, the airship and the space shooter. It should be worth more in the fights, where
+the list is longer, but two runs of a fight drift apart too much to measure a change
+this small.
+
 ## Where things stand
 
-Changes 1 to 9 together (`tools/build_rom.py` with no arguments), two players with flame
-holding right and fire.
+Changes 1 to 9 together, two players with flame holding right and fire. Change 10 was
+added after these were measured and is worth a couple of hundred cycles more;
+`tools/build_rom.py` with no arguments builds all ten.
 
 One minute from the start of each stage:
 
@@ -297,9 +319,25 @@ players have lost a half to two thirds of their slowdown but still have plenty. 
 two runs can drift apart where the game waits on its loader, so their figures are rougher
 than the first table's.
 
-**How changes 4 to 9 were proven.** The whole game (`tools/harness/prove.py`: 132 runs,
-457,690 frames of game, all the same game), with all nine changes in the ROM, and the
-first minute of every stage both ways with loads left alone. The original slowed down
+Flame is the heavy weapon. The same minute with two players on each of the others, late
+frames in the original and then patched:
+
+| Weapon | Airship, first minute | The space shooter's boss | The last boss |
+|---|---|---|---|
+| Force | 2, 1 | 148, 6 | 6, 3 |
+| Lightning | 20, 4 | 552, 82 | 62, 22 |
+| Chaser | 20, 0 | 774, 102 | 91, 31 |
+| Flame | 473, 97 | 1,214, 594 | 806, 307 |
+
+What flame has that the others don't is eleven or so flame objects for each player in
+every frame, and a sound effect that starts again every few frames, loading its
+instrument into the sound chip each time. The second is what the sound driver change
+below was written for.
+
+**How changes 4 to 10 were proven.** The whole game (`tools/harness/prove.py`: 132 runs,
+457,690 frames of game, all the same game), with all ten changes in the ROM, and before
+that with the first nine. The first minute of every stage was also tested both ways with
+loads left alone, with nine. The original slowed down
 passes the same test, which is the check that the test itself doesn't mistake timing for
 a change.
 
@@ -310,3 +348,15 @@ a frame. It isn't in the build, because of a bug in the game's sample player
 register behind the driver's back, and the driver's repeated writes are what repair it.
 With the change, a spoiled register is rarer but can stay wrong much longer. Fixing the
 game's bug would settle it, and that is Chris's to decide.
+
+It is the largest thing left for the flame fights. Late frames in a minute with two flame
+players, with changes 1 to 10 and then with the sound change as well:
+
+| Scene | Original | Changes 1 to 10 | With the sound change |
+|---|---|---|---|
+| The airship's first minute | 473 | 91 | 13 |
+| The top of the airship climb | 656 | 196 | 74 |
+| Pinky Roader | 765 | 256 | 84 |
+| The boss rush room | 851 | 276 | 40 |
+| The last boss | 806 | 290 | 34 |
+| The space shooter's boss | 1,214 | 525 | 444 |
