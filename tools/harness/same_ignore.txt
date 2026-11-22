@@ -1,4 +1,7 @@
-# RAM that same.py lets differ between two runs: "START END reason", hex, END inclusive,
-# in whole 256-byte pages.
+# RAM that same.py lets differ between two runs: "START END reason", hex, END inclusive.
 F800 FBFF the sound driver's state. The driver runs every video frame, late or not, so the music keeps time while the game slows down, and its state follows the clock, not the game
 FD00 FEFF the stack. What's left below the stack pointer depends on what interrupted what
+F000 F6FF the queue of transfers to video memory and the buffers some of them are sent from. The patch queues fewer transfers; what they leave in video memory is compared instead
+F70C F70F where the queue and its buffers have got to
+FF30 FF33 the frame-time meter that tools/build_rom.py --meter adds
+FF40 FF5B the patch's memory of the rows and columns of background it last built and sent

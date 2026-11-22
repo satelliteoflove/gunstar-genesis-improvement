@@ -26,7 +26,7 @@ notes give one.
 
 | # | Change | Saving | Proof | Notes |
 |---|---|---|---|---|
-| 1 | **Background: rebuild and send the leading row or column only when a new one comes into view.** Today it's done on every frame the camera moves at all; on the airship 97% of those repeat the same data. | 4,800 (3,000 jungle, 2,300 mine) | Same memory, plus the plane copies | `background.md`. Two things to rule out first: objects that poke blocks into the map, and stages that swap map data, both of which the repeated rebuild hides. The saving in DMA time has to be measured on BlastEm. |
+| 1 (done) | **Background: rebuild and send the leading row or column only when a new one comes into view.** Today it's done on every frame the camera moves at all; on the airship 97% of those repeat the same data. | 4,800 (3,000 jungle, 2,300 mine) | Same memory, plus the plane copies | `background.md`. Two things to rule out first: objects that poke blocks into the map, and stages that swap map data, both of which the repeated rebuild hides. The saving in DMA time has to be measured on BlastEm. |
 | 2 | **Sound: skip an instrument load the channel already holds.** The weapon sound restarts every few frames and reloads the same instrument each time, about 7,100 cycles a load. | 2,400 (1,850 calm, 4,400 lightning) | Chip state, via the sound test | `sound.md`. Needs a few bytes of RAM. |
 | 3 | **Sound: skip a frequency write the channel already holds.** About 70% of them repeat. | 1,800 (1,450 calm) | Chip state | `sound.md`. 12 bytes of RAM. Pairs must be skipped whole. |
 | 4 | **Shots: write the flame segment's handler straight through,** with its six helper calls inline and the owner's pointer kept in a register. | 2,400 | Same memory | `players.md`. Other shot handlers would gain the same way. |
@@ -68,13 +68,13 @@ heard. They're Chris's to decide.
 - **Send only the used part of the sprite table.** 400 to 600 cycles on hardware. The picture
   is the same; unused video memory isn't.
 
+Item 1 is built: see `docs/optimizations.md`. It saved more than estimated (6,500 cycles a
+frame on the airship, 5,900 on the space shooter).
+
 ## Things in the way
 
-- **ROM space.** The original has about 2.5 KB unused. Items 5, 7 and 8 alone want about
-  1.5 KB, and most items need somewhere to put a rewritten routine. Rewriting in place is
-  possible only where the new code is no longer than the old. A ROM bigger than 1 MB works
-  on hardware and every emulator without anything special; whether the patch may grow it is
-  a decision to make before building much.
+- **ROM space** is settled: Chris said the ROM may grow, so new code goes after the
+  original megabyte (`tools/build_rom.py` makes the ROM 128 KB longer).
 - **Free RAM** for the sound driver's remembered values and the flicker phase. `FF30`-`FFFF`
   stayed zero through play, and `FB90`-`FCBF` probably does.
 - **Sound can't be proven with `same.py`,** because the driver's state follows the clock. The
@@ -85,7 +85,7 @@ heard. They're Chris's to decide.
 
 ## Order of work
 
-1. Decide on ROM size.
+1. ~~Decide on ROM size.~~ Done.
 2. Read the space shooter's stage code and its background, and profile a boss or two.
 3. Build item 1 (background) first: largest single saving, little new code, and it helps
    every scrolling stage.

@@ -3,7 +3,8 @@
 
     tools/harness/same.py [--rom-a ROM] [--rom-b ROM] [--core-a NAME] [--core-b NAME]
                           [--stage N] [--frames N] [--seed N] [--style NAME]
-                          [--players 2] [--weapon NAME] [--ignore FILE] [--verbose]
+                          [--players 2] [--weapon NAME] [--state FILE] [--ignore FILE]
+                          [--mortal] [--no-video] [--verbose]
 
 This is the test an optimized ROM has to pass: given the same buttons for the same frame
 of game, it must leave the same memory behind as the original. The two runs won't keep
@@ -18,10 +19,24 @@ Instead:
     next (FFF704 is 1), and the two runs are compared where they have both been seen
     resting after the same frame.
 
-RAM is compared in 256-byte pages. Pages that are allowed to differ are listed in
-tools/harness/same_ignore.txt (or --ignore): sound driver state, the stack, buffers the
-background loader works in, and so on, each with the reason. Anything else that differs
-is reported with the first frame it differed in, and the exit status is 1.
+Every byte of RAM is compared, apart from the ranges listed in
+tools/harness/same_ignore.txt (or --ignore): sound driver state, the stack, the queue of
+transfers to video memory, and so on, each with the reason. Differences are reported by
+256-byte page with the first frame each appeared in, and the exit status is 1.
+
+Video memory, the palette and the vertical scroll values are compared too, at the same
+moments (--no-video leaves them out). They are what the queue of transfers produces, so
+a change that queues fewer transfers still has to leave the same result there.
+
+The players are given far more vitality than a run can use up, so that the run goes its
+full length (--mortal leaves them as they are). The game unpacks graphics for coming enemies in whatever time each frame leaves over, so
+how far that has got depends on timing and not on the frame of game. While either run's
+loader has a job (FFF720), and for two frames each side, the loader's own memory and the
+tile graphics in video memory are let differ; they have to agree again once it's done,
+and the planes' tile tables are compared throughout.
+
+--state FILE starts both runs from a state saved earlier on BlastEm's core, instead of
+playing the first ROM into --stage.
 
 Both runs use BlastEm's core unless told otherwise. PicoDrive and BlastEm's interpreter
 can't be used: their frames end just as the game starts a new one, so the game is never
@@ -46,18 +61,25 @@ PAGE = 256
 
 
 def ignored(path):
-    """Pages allowed to differ: "START END reason" a line, hex, END inclusive."""
-    pages = {}
+    """Bytes allowed to differ: "START END reason" a line, hex, END inclusive."""
+    reason = {}
     if os.path.exists(path):
         for line in open(path):
             fields = line.split('#')[0].split(None, 2)
             if len(fields) >= 2:
-                for address in range(int(fields[0], 16) & 0xFF00, (int(fields[1], 16) & 0xFFFF) + 1, PAGE):
-                    pages[address // PAGE] = fields[2].strip() if len(fields) > 2 else ''
-    return pages
+                for address in range(int(fields[0], 16) & 0xFFFF, (int(fields[1], 16) & 0xFFFF) + 1):
+                    reason[address] = fields[2].strip() if len(fields) > 2 else ''
+    return reason
 
 
 LOADER_JOB = 0xF720
+TILES = 0xC000          # video memory below this holds tile graphics; the planes' tables are above
+# What the graphics loader works in: its unpacking buffer, its own variables, and a flag.
+LOADER = ((0xB400, 0xB7FF), (0xF720, 0xF733), (0xF754, 0xF755))
+
+
+def loader_owns(address):
+    return any(lo <= address <= hi for lo, hi in LOADER)
 
 
 def starting_state(a, path):
@@ -75,13 +97,16 @@ def starting_state(a, path):
             break
     else:
         raise RuntimeError('the game never came to rest')
+    if not getattr(a, 'mortal', False):                            # more vitality than a run can use up, so nobody dies
+        for player in (bot.VITALITY, bot.VITALITY2):
+            g.poke(player, 0x7F)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     g.save(path)
     g.close()
 
 
 def run(rom, core, a, state):
-    """Play on from the saved state, and return {frame of game: RAM} for the frames seen at rest."""
+    """Play on from the saved state. Returns {frame of game: (RAM, video)} for frames seen at rest."""
     g = Gunstar(rom=rom, core=bot.CORES[core])
     g.step(2)                                   # the core has to have run before it can load
     g.load(state)
@@ -97,7 +122,9 @@ def run(rom, core, a, state):
         if g.screen != PLAYING:
             break
         if g.byte(FINISHED) == 1:
-            seen.setdefault((g.done - start) & 0xFFFF, g.ram)
+            frame = (g.done - start) & 0xFFFF
+            if frame not in seen:
+                seen[frame] = (g.ram, None if a.no_video else zlib.compress(b''.join(g.vdp()), 1))
     late = g.late
     g.close()
     return seen, late
@@ -115,40 +142,68 @@ def main():
     ap.add_argument('--style', default='mixed', choices=sorted(bot.STYLES))
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
     ap.add_argument('--weapon', default='force', choices=bot.WEAPONS)
+    ap.add_argument('--mortal', action='store_true', help='leave the players their ordinary vitality')
+    ap.add_argument('--state', help='a BlastEm state to start both runs from')
+    ap.add_argument('--no-video', action='store_true')
     ap.add_argument('--ignore', default=os.path.join(HERE, 'same_ignore.txt'))
     ap.add_argument('--verbose', action='store_true')
     a = ap.parse_args()
     core_b = a.core_b or 'blastem'
-    state = os.path.join(ROOT, 'scratch', 'same', f'start_{os.getpid()}.state')
-    starting_state(a, state)
+    state = a.state or os.path.join(ROOT, 'scratch', 'same', f'start_{os.getpid()}.state')
+    if not a.state:
+        starting_state(a, state)
     seen_a, late_a = run(a.rom_a, a.core_a, a, state)
     seen_b, late_b = run(a.rom_b, core_b, a, state)
-    os.remove(state)
+    if not a.state:
+        os.remove(state)
     both = sorted(set(seen_a) & set(seen_b))
     skip = ignored(a.ignore)
-    first = {}
+    first, allowed, video = {}, {}, None
+    # Frames in which either run's graphics loader is at work, and two frames each side.
+    busy = [i for i, frame in enumerate(both)
+            if any(seen[frame][0][LOADER_JOB:LOADER_JOB + 2] != b'\0\0' for seen in (seen_a, seen_b))]
+    loading = {both[j] for i in busy for j in range(max(0, i - 2), min(len(both), i + 3))}
     for frame in both:
-        ram_a, ram_b = seen_a[frame], seen_b[frame]
+        (ram_a, video_a), (ram_b, video_b) = seen_a[frame], seen_b[frame]
+        if video is None and video_a != video_b:
+            va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
+            where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]]
+            if where:
+                video = (frame, where)
         if ram_a == ram_b:
             continue
         for page in range(0x10000 // PAGE):
-            if page not in first and ram_a[page * PAGE:(page + 1) * PAGE] != ram_b[page * PAGE:(page + 1) * PAGE]:
-                where = [i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
-                first[page] = (frame, where)
+            if ram_a[page * PAGE:(page + 1) * PAGE] == ram_b[page * PAGE:(page + 1) * PAGE]:
+                continue
+            where = [page * PAGE + i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
+            wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))]
+            if wrong:
+                first.setdefault(page, (frame, wrong))
+            else:
+                allowed.setdefault(page, (frame, where))
     print(f'A: {len(seen_a)} frames seen at rest, {late_a} late.  B: {len(seen_b)} at rest, {late_b} late.  '
-          f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}.' if both else '.'))
-    wrong = {p: v for p, v in first.items() if p not in skip}
-    allowed = {p: v for p, v in first.items() if p in skip}
+          f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}' if both else '')
+          + (f', the loader at work in {len(busy)}.' if busy else '.'))
     if a.verbose:
         for page, (frame, where) in sorted(allowed.items()):
-            print(f'  allowed  FF{page * PAGE:04X} from frame {frame} ({skip[page]})')
-    for page, (frame, where) in sorted(wrong.items()):
-        offsets = ' '.join(f'{page * PAGE + i:04X}' for i in where[:12])
+            print(f'  allowed  FF{where[0]:04X} from frame {frame} ({skip.get(where[0], "the graphics loader at work")})')
+    for page, (frame, where) in sorted(first.items()):
+        offsets = ' '.join(f'{w:04X}' for w in where[:12])
         print(f'  DIFFERS  FF{page * PAGE:04X} first at frame {frame}: {offsets}{" ..." if len(where) > 12 else ""}')
+    if video:
+        frame, where = video
+        names = [f'video memory {w:04X}' if w < 0x10000 else f'palette {w - 0x10000:02X}' if w < 0x10080
+                 else f'vertical scroll {w - 0x10080:02X}' for w in where[:8]]
+        print(f'  DIFFERS  on the video chip first at frame {frame}: {", ".join(names)}'
+              f'{" ..." if len(where) > 8 else ""} ({len(where)} bytes)')
+    wrong = dict(first)
+    if video:
+        wrong['video'] = video
     if not both:
         print('nothing to compare')
         return 1
-    print('same game' if not wrong else f'{len(wrong)} pages differ that should not')
+    print('same game' if not wrong else f'{len(first)} pages of RAM differ that should not'
+          + (', and the video chip differs' if video else ''))
     return 1 if wrong else 0
 
 

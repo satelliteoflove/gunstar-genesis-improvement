@@ -31,6 +31,9 @@ which the test harness came from.
 - `tools/disasm.py`: writes `disasm/gunstar.dis` (pass `--prof scratch/prof/*.prof`).
   `tools/entries.txt` lists entry points it can't find itself. `tools/peek.py ADDRESS`
   disassembles any stretch straight through.
+- `patch/`: the patch's own 68000 code, one file for each optimization. `tools/build_rom.py`
+  assembles it (GNU as, fetched by `tools/get_binutils.sh`) into `build/gunstar-patched.md`.
+- `docs/optimizations.md`: each change, what it saved and how it was proven.
 - `tools/harness/`: the headless test harness. `make` builds `build/runner`.
 
 ## Commands
@@ -44,6 +47,12 @@ which the test harness came from.
     tools/harness/calltree.py scratch/prof/x.prof.calls --depth 3           # time as a call tree
     tools/harness/hot.py scratch/prof/x.prof                                # routines by own time
     tools/harness/hot.py scratch/prof/x.prof --inside 1c32                  # one routine's instructions
+    tools/build_rom.py                          # build/gunstar-patched.md (--only NAME for one piece)
+    tools/harness/same.py --rom-b build/gunstar-patched.md --stage 2 --players 2 --weapon flame \
+        --style right --frames 3600             # does it still play the same game?
+    tools/harness/work.py "Gunstar Heroes (USA).md" build/gunstar-patched.md --stage 2 --players 2 \
+        --weapon flame --style right            # work per frame, before and after
+    tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference
 for whether a frame is late. The profiling core is PicoDrive with our patch
@@ -58,3 +67,10 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
 - Don't name a file in `tools/` after a Python standard library module (`dis.py` broke
   capstone's import).
 - `capstone` and `PIL` are installed for Python.
+- The patch's assembly is GNU as with Motorola-style operands: `|` starts a comment, hex is
+  `0x`, and RAM addresses are written in full (`(0xffffa920).w`). Code that replaces the
+  game's own starts with the `replace` macro (`patch/defs.inc`); everything else lands
+  after the original megabyte, at `100000`.
+- The game's graphics loader works in whatever time a frame leaves over, so how far it has
+  got depends on timing. `same.py` allows for that and nothing else timing-dependent has
+  been found.
