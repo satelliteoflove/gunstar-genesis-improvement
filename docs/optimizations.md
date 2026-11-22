@@ -22,9 +22,9 @@ How the numbers are taken:
   right and fire, and one player with force moving about. That's 132 runs and about
   450,000 frames of game.
 
-Two things about the game itself shape the test, and both were found by running it on the
-original game merely slowed down (`tools/build_rom.py --slow`), which must pass and at
-first didn't:
+Three things about the game itself shape the test. The first two were found by running it
+on the original game merely slowed down (`tools/build_rom.py --slow`), which must pass and
+at first didn't; the third turned up in the patched ROM and is the same kind of thing:
 
 - Stage scripts wait for the game's loader, which works in whatever time each frame
   leaves over. A faster or slower ROM gets a load done in a different number of frames,
@@ -39,8 +39,9 @@ first didn't:
   itself up on the first video frame after the game chooses it, late or not (`001416`).
   When the frame of game that chooses one runs late in one ROM and on time in the other,
   one has set it up by the end of that frame and the other does it a frame later. The
-  handful of bytes a setup writes are excused for as long as the two runs disagree about
-  whether it has happened, which was one frame where it was seen (the last boss).
+  handful of bytes and the scroll values a setup writes are excused for as long as the two
+  runs disagree about whether it has happened, which was one frame each time it was seen
+  (twice in the final battle).
 
 ## 1. The background is only rebuilt and sent when it changes
 
@@ -283,23 +284,80 @@ jungle, the airship and the space shooter. It should be worth more in the fights
 the list is longer, but two runs of a fight drift apart too much to measure a change
 this small.
 
+## 11. The sound driver doesn't write the chip what it already holds
+
+`patch/sound.s`
+
+**What was slow.** A write to the YM2612 costs the 68000 about 250 cycles, most of it
+waiting for the chip, and each group of writes first has to take the chip from the Z80.
+Most of the driver's writes changed nothing. A track with vibrato had its frequency
+worked out and written on every tick, though it changes on few of them. And a weapon's
+sound effect starts again every few frames, each time loading its instrument into the
+channel again: 26 writes, about 7,100 cycles. The flame's does that the whole time fire
+is held, for each player.
+
+**The change.** The patch keeps a copy of what every register of the chip was last given;
+every write the driver makes goes through one of two routines, and each now notes the
+value on its way. A frequency is written only if it differs from the channel's last, and
+an instrument is loaded only if any of its 26 values differs from what the channel holds.
+When nothing is to be written the chip isn't taken from the Z80 either. The copy isn't
+trusted for a channel until the driver has written it since the chip was last reset.
+
+**What it saved.** By itself, 3,800 cycles a frame on the jungle, 3,900 on the airship and
+4,700 in the mine, with two flame players.
+
+**How it was proven.** `tools/harness/soundtest.py`: every song (27, for 20 seconds each),
+every sound effect and sample (85), and 80 half-minute medleys of a song with effects
+asked for over it every few frames, played on both ROMs from switching on. After every
+frame the state of both sound chips and the driver's own RAM are compared. In 192 tests
+and 55 minutes of sound on each ROM they were the same throughout, apart from the five
+times the original was struck by the bug described next. The whole game was also run with
+it in, since it's the 68000's code.
+
+## A bug fixed: a sample ending could put 0 in the wrong register
+
+`patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
+2026-11-21 that it should be fixed; `docs/bugs.md` has the full account.
+
+The Z80 plays the drum and voice samples and the 68000 plays everything else, on the same
+chip. A write to the chip is two writes, a register's number and then its value, and the
+68000 stops the Z80 whenever it wants the chip. The Z80 raises a flag around each of its
+writes so that the 68000 won't stop it between the two halves, except in one place: where
+a sample that has played out switches the sample channel off. Stopped there, the Z80's 0
+went into whichever register the 68000 wrote last, usually a channel's pitch, and a note
+went flat for a moment. The sound driver change above needs this fixed, because the
+driver's repeated writes were what put such a register right again a frame later; with
+those gone it could stay wrong for seconds.
+
+The fix puts the same flag around that write. The Z80's program has no room, so the
+guarded write goes in the Z80's RAM just past its program, and the program's own write
+becomes a jump to it. Both are put there when the driver loads the Z80, at power-on.
+
+In the sound test the original was struck five times in 55 minutes of sound and the fixed
+ROM never (`--fixed` makes it a failure if it is). With only this fix in the ROM,
+everything else the chips were told was the same as the original.
+
+One thing to know when testing: the Z80's program is loaded once, when the machine is
+switched on. A saved state from the original game carries the original's Z80 program with
+it, so the fix only shows in a ROM played from power-on. The sound test does that; the
+whole-game test starts from the original's saved states, so it tests the 68000's side.
+
 ## Where things stand
 
-Changes 1 to 9 together, two players with flame holding right and fire. Change 10 was
-added after these were measured and is worth a couple of hundred cycles more;
-`tools/build_rom.py` with no arguments builds all ten.
+All of the above together (`tools/build_rom.py` with no arguments), against the original,
+with two players holding right and fire with flame unless it says otherwise.
 
 One minute from the start of each stage:
 
 | Stage | Late frames, original | Late frames, patched | Work saved per frame |
 |---|---|---|---|
-| 1, jungle | 81 | 7 | 7,700 cycles (6.0% of a frame) |
-| 2, mine | 238 | 5 | 10,600 (8.3%) |
-| 3, airship | 479 | 97 | 13,750 (10.8%) |
-| 4, dice palace | 31 | 7 | not measured |
-| 5, Empire's base | 45 | 7 | not measured |
-| 6, space shooter | 428 | 23 | 18,160 (14.2%) |
-| 7, final battle | 73 | 9 | not measured |
+| 1, jungle | 81 | 5 | 12,370 cycles (9.7% of a frame) |
+| 2, mine | 238 | 1 | 14,440 (11.3%) |
+| 3, airship | 479 | 13 | 17,010 (13.3%) |
+| 4, dice palace | 31 | 3 | 11,160 (8.7%) |
+| 5, Empire's base | 45 | 2 | 12,340 (9.7%) |
+| 6, space shooter | 428 | 12 | 20,820 (16.3%) |
+| 7, final battle | 73 | 8 | 11,670 (9.1%) |
 
 One minute of the heaviest scenes the survey found (`docs/notes/stages.md`), each from its
 section's saved state. The bots can't finish these fights, so this is a minute of the
@@ -307,56 +365,35 @@ fight going on:
 
 | Scene | Late frames, original | Late frames, patched | Work saved per frame |
 |---|---|---|---|
-| The space shooter's boss | 1,214 | 594 | 17,670 cycles (13.8%) |
-| The shooter's hangars | 1,056 | 15 | 25,290 (19.8%) |
-| The boss rush room | 851 | 292 | 11,510 (9.0%) |
-| The last boss | 806 | 307 | 10,690 (8.4%) |
-| Pinky Roader | 765 | 276 | 9,280 (7.3%) |
-| The fight at the top of the airship climb | 656 | 209 | 10,850 (8.5%) |
+| The space shooter's boss | 1,214 | 444 | 21,830 cycles (17.1%) |
+| The shooter's hangars | 1,056 | 10 | 27,380 (21.4%) |
+| The boss rush room | 851 | 40 | 15,950 (12.5%) |
+| The last boss | 806 | 34 | 15,730 (12.3%) |
+| Pinky Roader | 765 | 84 | 13,640 (10.7%) |
+| The fight at the top of the airship climb | 656 | 74 | 14,900 (11.7%) |
 
-So the stages' ordinary stretches are close to clear, and the boss fights with two flame
-players have lost a half to two thirds of their slowdown but still have plenty. In those
-two runs can drift apart where the game waits on its loader, so their figures are rougher
-than the first table's.
+In the fights two runs can drift apart where the game waits on its loader, so their
+figures are rougher than the first table's.
 
-Flame is the heavy weapon. The same minute with two players on each of the others, late
-frames in the original and then patched:
+The same minute with each weapon, late frames in the original and then patched:
 
 | Weapon | Airship, first minute | The space shooter's boss | The last boss |
 |---|---|---|---|
-| Force | 2, 1 | 148, 6 | 6, 3 |
-| Lightning | 20, 4 | 552, 82 | 62, 22 |
-| Chaser | 20, 0 | 774, 102 | 91, 31 |
-| Flame | 473, 97 | 1,214, 594 | 806, 307 |
+| Force | 2, 0 | 148, 3 | 6, 3 |
+| Lightning | 20, 2 | 552, 27 | 62, 5 |
+| Chaser | 20, 0 | 774, 79 | 91, 9 |
+| Flame | 473, 13 | 1,214, 444 | 806, 34 |
 
-What flame has that the others don't is eleven or so flame objects for each player in
-every frame, and a sound effect that starts again every few frames, loading its
-instrument into the sound chip each time. The second is what the sound driver change
-below was written for.
+So nearly all of the slowdown is gone. What's left is the space shooter's boss with two
+flame players, which still loses about seven frames a second, and to a much smaller
+degree Pinky Roader and the airship climb. At the shooter's boss a frame of game spends
+about 22,600 cycles on sprites, 21,200 on objects (11,500 of that in the boss's own
+pieces, `027144`), 12,000 on shots and 10,400 on the star field, which is already as
+short as its sums allow.
 
-**How changes 4 to 10 were proven.** The whole game (`tools/harness/prove.py`: 132 runs,
-457,690 frames of game, all the same game), with all ten changes in the ROM, and before
-that with the first nine. The first minute of every stage was also tested both ways with
-loads left alone, with nine. The original slowed down
-passes the same test, which is the check that the test itself doesn't mistake timing for
-a change.
-
-**Held back: the sound driver** (`patch/sound.s`). It skips writes to the sound chip that
-would give a register the value it already holds, and saves another 3,800 to 4,700 cycles
-a frame. It isn't in the build, because of a bug in the game's sample player
-(`docs/bugs.md`, "A sample ending can put 0 in an FM register"): the game can spoil a
-register behind the driver's back, and the driver's repeated writes are what repair it.
-With the change, a spoiled register is rarer but can stay wrong much longer. Fixing the
-game's bug would settle it, and that is Chris's to decide.
-
-It is the largest thing left for the flame fights. Late frames in a minute with two flame
-players, with changes 1 to 10 and then with the sound change as well:
-
-| Scene | Original | Changes 1 to 10 | With the sound change |
-|---|---|---|---|
-| The airship's first minute | 473 | 91 | 13 |
-| The top of the airship climb | 656 | 196 | 74 |
-| Pinky Roader | 765 | 256 | 84 |
-| The boss rush room | 851 | 276 | 40 |
-| The last boss | 806 | 290 | 34 |
-| The space shooter's boss | 1,214 | 525 | 444 |
+**How it was all proven.** The whole game (`tools/harness/prove.py`: 132 runs, about
+458,000 frames of game, all the same game) with everything in the ROM, and before that
+with the first nine changes and the first ten. The first minute of every stage both ways
+with loads left alone. The sound test above. The original slowed down passes the
+whole-game test too, which is the check that the test doesn't mistake timing for a
+change.

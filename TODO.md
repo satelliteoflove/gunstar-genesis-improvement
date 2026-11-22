@@ -35,21 +35,21 @@ What's been found so far is in `docs/how-the-game-works.md`.
       walk, the loop that moves objects. Left from the plan: the flame trail (10), the ground test wrapper (12), the
       flicker phase (13), tile DMA commands (15), the smaller ones (16), and the other shot
       handlers (force `018C58`, lightning `018DB4`, chaser `01916C`) done as the flame's was.
-- [ ] The sound driver change (`patch/sound.s`) is written and tested but held out of the
-      build until Chris decides about the sample-end bug (`docs/bugs.md`). It's the biggest
-      thing left: with two flame players the last boss goes from 290 late frames a minute to
-      34 with it (the table at the end of `docs/optimizations.md`). The other three weapons
-      are nearly clear without it. Plan items 11 and
+- [x] The sound driver change (`patch/sound.s`) is in, with the game's sample-end bug
+      fixed (`patch/sample_end.s`; Chris decided on 2026-11-21 to fix it). Plan items 11
+      and 14 (sound) aren't built. Plan items 11 and
       14 (sound) aren't built.
 - [x] Measure the boss fights in `docs/notes/stages.md` with the patch (the table in
       `docs/optimizations.md`). Two flame players still lose 200 to 600 frames a minute in
       them.
-- [ ] Go after what's left in the fights. Profiles of the patched ROM are in
+- [ ] Go after what's left: the space shooter's boss with two flame players still loses
+      about 440 frames a minute (of the original's 1,214); every other scene measured is
+      under 90. Profiles of the patched ROM are in
       `scratch/prof/patched/` (read them with `hot.py --symbols build/gunstar-final.sym`).
       At the shooter's boss a frame of game spends about 22,600 cycles on sprites, 21,200
       on objects (11,500 of it the boss's kind `028`, `027144`), 17,200 on sound, 12,000
-      on shots, 10,400 on the stars, 8,900 on collisions and 7,900 on the players. Sound is
-      the largest piece nothing has been done about. Also the boss rush room's kind `41C`.
+      on shots, 10,400 on the stars, 8,900 on collisions and 7,900 on the players (those
+      figures are from before the sound change went in).
 - [ ] Make the single BPS patch for release with `tools/make_bps.py`, and check it with a
       patcher that isn't ours.
 - [x] Move the sound test into `tools/` (`tools/harness/soundtest.py`).

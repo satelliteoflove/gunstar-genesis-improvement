@@ -3,8 +3,12 @@
 
     tools/harness/soundtest.py ROM [--against ROM] [--medleys N] [--only HEX,...] [--all]
 
-Both ROMs are started from one state saved on the stage select screen, which never slows
-down, so the sound driver runs exactly once a frame in both. Then, for each ROM:
+Each ROM is played from switching on to the stage select screen with the same buttons,
+and saved there with the sound stopped. That screen never slows down, so the sound
+driver runs exactly once a frame in both. Each ROM starts from its own state, not one
+shared state, because the Z80's sample player is loaded once, when the machine is
+switched on, and a state saved from the original would bring the original's along.
+Then, for each ROM:
 
   - every sound the driver knows is requested by itself (its number written into the
     driver's queue at FFF80A): the 27 songs for 1,200 frames each, and the 86 sound
@@ -22,7 +26,8 @@ One kind of difference is reported apart and doesn't fail the test: a register t
 in one ROM and not the other. That is the game's own sample-end bug (see one() below and
 docs/bugs.md), which strikes or not depending on timing to the cycle. How long each one
 lasted is printed, because a ROM that writes the chip less often also repairs such a
-register less often.
+register less often. patch/sample_end.s fixes that bug, so a ROM with it should never be
+the one struck; --fixed makes it a failure if it is.
 
 --against compares with another ROM instead of the original.
 """
@@ -37,7 +42,7 @@ from gunstar import Gunstar, TITLE, WEAPONS, STAGES
 import bot
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-STATE = os.path.join(ROOT, 'scratch', 'same', 'soundtest.state')
+STATES = os.path.join(ROOT, 'scratch', 'same')
 QUEUE = 0xF80A
 DRIVER = (0xF800, 0xFB8F)
 SONGS = range(0x81, 0x9C)
@@ -47,9 +52,9 @@ EFFECTS = [number for number in range(0xA0, 0xF6) if number != 0xF3]
 STOP = 0xF9
 
 
-def make_state():
-    """The original game, waiting on the stage select screen with the sound stopped."""
-    g = Gunstar(core=bot.CORES['blastem'])
+def make_state(rom, path):
+    """A ROM played from power-on to the stage select screen, with the sound stopped."""
+    g = Gunstar(rom=rom, core=bot.CORES['blastem'])
     g.step(700)
     while g.screen != TITLE:
         g.press('START', 4, 56)
@@ -66,12 +71,13 @@ def make_state():
     g.step(200)
     g.poke(QUEUE, STOP)
     g.step(60)
-    os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    g.save(STATE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    g.save(path)
     g.close()
+    return path
 
 
-def play(rom, script, frames):
+def play(rom, state, script, frames):
     """Run frames from the state, making the requests in script ({frame: sound}).
 
     Returns, for each frame: what the chips have been told, the driver's RAM, and
@@ -79,7 +85,7 @@ def play(rom, script, frames):
     """
     g = Gunstar(rom=rom, core=bot.CORES['blastem'])
     g.step(2)
-    g.load(STATE)
+    g.load(state)
     g.video = g.finished = 0
     heard = []
     for frame in range(frames):
@@ -118,10 +124,10 @@ def one(job):
     It also leaves the sample channel switched on in that run, which is checked. Strays
     are counted apart, with how many frames each lasted. Everything else is a difference.
     """
-    name, rom, against, script, frames = job
+    name, (against, state_a), (rom, state_b), script, frames = job
     try:
-        a, late_a, screen_a = play(against, script, frames)
-        b, late_b, screen_b = play(rom, script, frames)
+        a, late_a, screen_a = play(against, state_a, script, frames)
+        b, late_b, screen_b = play(rom, state_b, script, frames)
     except RuntimeError as error:
         return name, [f'could not be played: {error}'], []
     if late_a or late_b or screen_a != STAGES or screen_b != STAGES:
@@ -185,19 +191,22 @@ def main():
     ap.add_argument('--medleys', type=int, default=16)
     ap.add_argument('--only', help='sound numbers in hex, to test just those')
     ap.add_argument('--all', action='store_true', help='list up to ten differences a test, not the first')
+    ap.add_argument('--fixed', action='store_true',
+                    help="the ROM has the sample-end bug fixed: fail if the bug strikes it")
     a = ap.parse_args()
     rom = os.path.abspath(a.rom)
     against = os.path.abspath(a.against) if a.against else None
-    make_state()
+    first = (against, make_state(against, os.path.join(STATES, f'soundtest_{os.getpid()}_a.state')))
+    second = (rom, make_state(rom, os.path.join(STATES, f'soundtest_{os.getpid()}_b.state')))
     jobs = []
     only = [int(x, 16) for x in a.only.split(',')] if a.only else None
     for number in list(SONGS) + list(EFFECTS):
         if only is None or number in only:
-            jobs.append((f'sound {number:02X}', rom, against, {0: number}, 1200 if number in SONGS else 240))
+            jobs.append((f'sound {number:02X}', first, second, {0: number}, 1200 if number in SONGS else 240))
     if only is None:
         for seed in range(a.medleys):
-            jobs.append((f'medley {seed}', rom, against, medley(seed), 1800))
-    bad = stray = 0
+            jobs.append((f'medley {seed}', first, second, medley(seed), 1800))
+    bad = stray = struck = 0
     with ProcessPoolExecutor(max_workers=min(14, os.cpu_count() or 4), initializer=_all,
                              initargs=(a.all,)) as pool:
         for name, differences, strays in pool.map(one, jobs):
@@ -207,12 +216,17 @@ def main():
                 print(f'{name}: {line}')
             for line in strays:
                 print(f'{name}: sample-end bug: {line}')
-    os.remove(STATE)
+                struck += 'the second ROM' in line
+    os.remove(first[1])
+    os.remove(second[1])
     minutes = sum(job[4] for job in jobs) / 3600
     print(f'{len(jobs)} tests, {minutes:.0f} minutes of sound on each ROM: '
           + ('all the same' if not bad else f'{bad} differ')
-          + (f", apart from {stray} times the game's sample-end bug struck one ROM and not the other" if stray else ''))
-    return 1 if bad else 0
+          + (f", apart from {stray} times the game's sample-end bug struck one ROM and not the other"
+             f' ({stray - struck} the first, {struck} the second)' if stray else ''))
+    if a.fixed and struck:
+        print('the bug struck the ROM that should have it fixed')
+    return 1 if bad or (a.fixed and struck) else 0
 
 
 if __name__ == '__main__':

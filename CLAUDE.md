@@ -56,7 +56,7 @@ which the test harness came from.
         --weapon flame --style right            # work per frame, before and after
     tools/harness/sections.py                   # the 66 sections; --section N on bot, load, same, work
     tools/harness/prove.py build/gunstar-patched.md     # same.py on every section, two ways (half an hour)
-    tools/harness/soundtest.py build/gunstar-patched.md # every song and effect: same chip state?
+    tools/harness/soundtest.py build/gunstar-patched.md --fixed   # every song and effect: same chip state?
     tools/make_bps.py                           # build/gunstar-heroes-improvement.bps, checked by applying it
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
@@ -81,5 +81,10 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
   over, and stage scripts wait for it, so the frame of game a load ends on depends on
   timing. `same.py` holds the game still while the loader is working, in both runs, so
   that doesn't show as a difference (`--free` turns that off).
-- `tools/build_rom.py` leaves out the pieces in its `HELD` list unless `--only` names them.
+- `tools/build_rom.py` leaves out the pieces in its `HELD` list unless `--only` names them
+  (it's empty now).
+- One bug in the game is fixed, by Chris's decision: `patch/sample_end.s` (the Z80's
+  unguarded write when a sample ends). `patch/sound.s` depends on it. The Z80's program is
+  loaded once, at power-on, so the fix isn't in effect in a run started from a state saved
+  with the original ROM; `soundtest.py` starts each ROM from power-on for that reason.
 - In the patch's assembly, don't write `||` in a `.if`: `|` starts a comment.

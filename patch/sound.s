@@ -26,6 +26,10 @@
 |
 | A frequency is two registers, and the first is only held by the chip until the second
 | arrives, so the pair is always skipped or written whole.
+|
+| This depends on sample_end.s. In the original game a sample ending could put a 0 in
+| a register behind the driver's back, and the driver's repeated writes were what put it
+| right. With that fixed, nothing but the driver's own writes changes these registers.
 
 	.include "defs.inc"
 

@@ -1,8 +1,9 @@
 # Bugs and oddities in the original game
 
-Things noticed while reading the code or running the game. Nothing here has been fixed.
-Each entry says what was seen, where, how sure we are, and what a fix would involve, so that
-it can be decided on later.
+Things noticed while reading the code or running the game. One has been fixed, on Chris's
+decision (2026-11-21): "A sample ending can put 0 in an FM register", by
+`patch/sample_end.s`. Nothing else here has been. Each entry says what was seen, where, how
+sure we are, and what a fix would involve, so that it can be decided on later.
 
 ## Oddities (not bugs)
 
@@ -106,7 +107,8 @@ Each is described in full in the subsystem's notes; this is the list to decide f
 - **A fix would be:** a checkpoint setup for the base like the other stages', which would need
   the camera position, spawn list position and script step for that point. Medium.
 
-**A sample ending can put 0 in an FM register.** (`docs/notes/sound.md`)
+**A sample ending can put 0 in an FM register.** (`docs/notes/sound.md`) **Fixed** by
+`patch/sample_end.s`.
 - **Where:** the Z80's sample player, at `0156` in its program (the program is copied from
   `0666B4`), where a sample that has played out turns the sample channel off (register `2B`).
 - **Background:** a write to the YM2612 is two writes, the register's number and then its
@@ -127,17 +129,18 @@ Each is described in full in the subsystem's notes; this is the list to decide f
   `A0` at frame 966. `tools/harness/soundtest.py` recognizes it. It struck twice in about
   nine minutes of music in that test. Real hardware wasn't tried, but nothing here depends
   on the emulator: the window is the two Z80 instructions between the writes.
-- **Why it matters to the patch:** the sound driver change (`patch/sound.s`, not yet in the
-  default build) skips writes that would give a register the value it already has. With
+- **Why it matters to the patch:** the sound driver change (`patch/sound.s`) skips writes that would give a register the value it already has. With
   this bug in the game, the copy the patch keeps of a register can be wrong, and then a
   skipped write is one that would have repaired it. In the test, one stray 0 in a channel's
   stereo register lasted 150 frames with the change, where the original's strays lasted one.
   The change makes strays rarer, since the 68000 takes the chip less often, but each can
   last longer.
-- **A fix would be:** the same flag around this write as around the others. The Z80's program
-  has no room to spare, so the guarded write would go in the Z80's RAM just past the program
-  (`1F28`) with a jump to it from `0156`, both put there when the driver loads the program.
-  Small, and it costs the 68000 nothing.
+- **The fix:** the same flag around this write as around the others. The Z80's program has
+  no room to spare, so the guarded write goes in the Z80's RAM just past the program
+  (`1F28`) with a jump to it from `0156`, both put there when the driver loads the program
+  (a hook at `0662A2`). In 55 minutes of sound in `tools/harness/soundtest.py` the original
+  was struck five times and the fixed ROM never, and everything else the chips were told
+  was the same.
 
 ### Read from the code, not seen happening
 

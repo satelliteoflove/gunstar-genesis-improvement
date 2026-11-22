@@ -129,7 +129,8 @@ def loader_owns(address):
 # installs itself on the first vertical blank after it's chosen, late or not, and counts
 # that in F74E. So when a frame of game that chooses a hook runs late in one run and not in
 # the other, one has installed it by the end of that frame and the other hasn't yet. While
-# the two runs' F74E differ, what an install writes (SPLIT_START) is excused.
+# the two runs' F74E differ, what an install writes (SPLIT_START, and the scroll values
+# in SPLIT_VIDEO) is excused.
 SPLIT_HOOK = 0xF74A
 HOOK_STEP = 0xF74E
 SPLIT = ((0x984E, 0x9855), (0xEC00, 0xEC01), (0xF750, 0xF751))
@@ -260,8 +261,9 @@ def main():
                     f'{i:04X}' for i in range(DRIVER[0], DRIVER[1] + 1) if ram_a[i] != ram_b[i]))
         if video is None and video_a != video_b:
             va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
+            installing = ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
             where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]
-                     and not (frame in split and within(i, SPLIT_VIDEO))]
+                     and not ((frame in split or installing) and within(i, SPLIT_VIDEO))]
             if where:
                 video = (frame, where)
         if ram_a == ram_b:

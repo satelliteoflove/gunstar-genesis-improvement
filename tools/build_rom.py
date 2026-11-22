@@ -109,7 +109,6 @@ def instruction_starts():
 
 # Pieces that are written but aren't built unless asked for with --only, each with why.
 HELD = {
-    'sound': "waits on a decision about the game's sample-end bug (docs/bugs.md)",
 }
 
 
