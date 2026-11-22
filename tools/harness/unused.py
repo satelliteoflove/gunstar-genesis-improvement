@@ -2,7 +2,7 @@
 """Find RAM the game doesn't use, and check that a stretch of it really is unused.
 
     tools/harness/unused.py scan [--frames N]
-    tools/harness/unused.py check START END [--frames N]
+    tools/harness/unused.py check START END [START END ...] [--frames N] [--sections]
 
 The patch needs a little RAM of its own, and it has to be RAM the game neither reads nor
 writes.
@@ -11,8 +11,9 @@ writes.
 machine on, so the menus are covered too) and lists the stretches of RAM of 16 bytes or
 more that were zero the whole time.
 
-`check` is the stronger test for one stretch, START to END inclusive, in hex. For each
-stage it starts two runs of the original game from one saved state, fills the stretch
+`check` is the stronger test for one stretch or several, each START to END inclusive, in
+hex. For each stage (or, with --sections, each of the 66 sections sections.py lists) it
+starts two runs of the original game from one saved state, fills the stretch
 with a pattern in the second, and plays both with the same buttons. If the game reads the
 stretch, the second run goes differently somewhere and its memory or video memory stops
 matching the first; if the game writes it, the pattern is damaged. Either is reported.
@@ -75,9 +76,10 @@ def scan_one(job):
 
 
 def check_one(job):
-    stage, (players, weapon, style, seed), frames, start, end = job
-    a = argparse.Namespace(stage=stage, core_a='blastem', players=players, weapon=weapon, rom_a=None,
-                           frames=frames, seed=seed, style=style, no_video=False, mortal=False)
+    stage, section, (players, weapon, style, seed), frames, ranges = job
+    mine = [x for start, end in ranges for x in range(start, end + 1)]
+    a = argparse.Namespace(stage=stage, section=section, core_a='blastem', players=players, weapon=weapon,
+                           rom_a=None, frames=frames, seed=seed, style=style, no_video=False, mortal=False)
     state = os.path.join(ROOT, 'scratch', 'same', f'unused_{os.getpid()}.state')
     same.starting_state(a, state)
     runs = []
@@ -86,7 +88,7 @@ def check_one(job):
         g.step(2)
         g.load(state)
         if fill:
-            for address in range(start, end + 1):
+            for address in mine:
                 g._answer(f'poke {address | 0xFF0000:x} {PATTERN[address % 4]:x}')
         first = g.done
         seen = []
@@ -100,25 +102,27 @@ def check_one(job):
         g.close()
     os.remove(state)
     problems = []
+    filled = set(mine)
     for i, ((ram_a, video_a), (ram_b, video_b)) in enumerate(zip(*runs)):
-        if ram_b[start:end + 1] != bytes(PATTERN[x % 4] for x in range(start, end + 1)):
-            where = [x for x in range(start, end + 1) if ram_b[x] != PATTERN[x % 4]]
+        where = [x for x in mine if ram_b[x] != PATTERN[x % 4]]
+        if where:
             problems.append(f'written by frame {i}: ' + ' '.join(f'{x:04X}' for x in where[:8]))
             break
-        if ram_a[:start] != ram_b[:start] or ram_a[end + 1:] != ram_b[end + 1:] or video_a != video_b:
-            where = [x for x in range(0x10000) if ram_a[x] != ram_b[x] and not start <= x <= end]
-            problems.append(f'the game went differently by frame {i}: ' +
-                            (' '.join(f'{x:04X}' for x in where[:8]) or 'video memory'))
-            break
-    return stage, players, problems
+        if ram_a != ram_b or video_a != video_b:
+            where = [x for x in range(0x10000) if ram_a[x] != ram_b[x] and x not in filled]
+            if where or video_a != video_b:
+                problems.append(f'the game went differently by frame {i}: ' +
+                                (' '.join(f'{x:04X}' for x in where[:8]) or 'video memory'))
+                break
+    return stage, section, players, problems
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', choices=('scan', 'check'))
-    ap.add_argument('start', nargs='?')
-    ap.add_argument('end', nargs='?')
+    ap.add_argument('ranges', nargs='*', help='START END pairs, hex')
     ap.add_argument('--frames', type=int, default=3600)
+    ap.add_argument('--sections', action='store_true', help='check: from every section, not only stage starts')
     a = ap.parse_args()
     jobs = [(stage, way, a.frames) for stage in range(7) for way in WAYS]
     with ProcessPoolExecutor(max_workers=min(14, os.cpu_count() or 4)) as pool:
@@ -139,14 +143,21 @@ def main():
                     print(f'FF{at:04X}-FF{end - 1:04X}  {end - at:5} bytes')
                 at = end
             return 0
-        start, end = int(a.start, 16) & 0xFFFF, int(a.end, 16) & 0xFFFF
+        if not a.ranges or len(a.ranges) % 2:
+            ap.error('check needs START END pairs')
+        values = [int(x, 16) & 0xFFFF for x in a.ranges]
+        ranges = tuple(zip(values[0::2], values[1::2]))
+        import sections
+        places = [(stage, section) for stage in sorted(sections.SECTIONS)
+                  for section in (range(len(sections.SECTIONS[stage])) if a.sections else (0,))]
+        jobs = [(stage, section, way, a.frames, ranges) for stage, section in places for way in WAYS]
         bad = 0
-        for stage, players, problems in pool.map(check_one, [j + (start, end) for j in jobs]):
+        for stage, section, players, problems in pool.map(check_one, jobs):
             for p in problems:
                 bad += 1
-                print(f'stage {stage}, {players} player{"s" if players > 1 else ""}: {p}')
-        print(f'FF{start:04X}-FF{end:04X}: ' + ('not safe to use' if bad else
-              f'not read or written in {len(jobs)} runs of {a.frames} frames'))
+                print(f'stage {stage} section {section}, {players} player{"s" if players > 1 else ""}: {p}')
+        print(', '.join(f'FF{start:04X}-FF{end:04X}' for start, end in ranges) + ': ' +
+              ('not safe to use' if bad else f'not read or written in {len(jobs)} runs of {a.frames} frames'))
         return 1 if bad else 0
 
 

@@ -1,4 +1,4 @@
-| The walk of the object pool, written out once for each of the 64 records.
+| The walks of the object pool and of the shots, written out once for each record.
 |
 | Every frame the game goes through the 64 object records at FFC800-FFDFFF (01AC62) and
 | calls the handler of each one that's in use. Most are empty most of the time, and the
@@ -12,23 +12,23 @@
 | it's marked to be removed, and it's removed (01ADB0) if marked or if it has gone far
 | enough off the screen. D0 and A0 hold what they held in the loop at every point, and A5
 | and the flags are left as the loop left them.
+|
+| The players' shots have 22 records of their own at FFBFC0-FFC7FF, walked by a loop
+| that does exactly the same (018BEE), and it's written out the same way.
 
 	.include "defs.inc"
 
 .equ	POOL,		0xffffc800
+.equ	SHOTS,		0xffffbfc0	| the 22 shot records, walked the same way (018BEE)
 .equ	RECORD,		0x60
-.equ	RECORDS,	64
 .equ	HANDLERS,	0x54c		| the table of handlers, by a record's first word
 .equ	LIST_END,	0xfffff758	| where the next entry of this frame's list goes
 .equ	REMOVE,		0x1adb0
 
-	replace 01ac62, 6		| lea $c800.w,a5 and the loop's first instruction
-	jmp	walk
-
-	.text
-walk:
-	.set	record, POOL
-	.rept	RECORDS
+| The walk of `count` records from `first`.
+.macro walk first, count
+	.set	record, \first
+	.rept	\count
 	move.w	(record).w,d0
 	beq.s	3f
 	lea	(record).w,a5
@@ -56,6 +56,22 @@ walk:
 3:
 	.set	record, record + RECORD
 	.endr
-	lea	(POOL + RECORD * RECORDS).w,a5
+.endm
+
+	replace 01ac62, 6		| lea $c800.w,a5 and the loop's first instruction
+	jmp	objects
+
+	replace 018bee, 6		| the same two instructions of the shots' walk
+	jmp	shots
+
+	.text
+objects:
+	walk	POOL, 64
+	lea	(POOL + RECORD * 64).w,a5
 	cmpa.w	#0xe000,a5
+	rts
+
+shots:	walk	SHOTS, 22
+	lea	(SHOTS + RECORD * 22).w,a5
+	cmpa.w	#0xc800,a5
 	rts

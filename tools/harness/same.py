@@ -55,9 +55,10 @@ planes' tile tables are compared throughout. That is good for stretches where no
 waits for a load (the first minute of every stage is such a stretch), and it checks the
 game with the loader running as it really does.
 
-One screen effect is excused, because the game itself runs it by the clock: the split
-screen on the airship's last stretch and its boss (see SPLIT below, which says what is
-let differ while it's on and why).
+Two things about screen effects are excused, because the game itself runs them by the
+clock: the split screen on the airship's last stretch and its boss, and the frame in
+which any effect's handler sets itself up (see SPLIT below, which says what is let
+differ and why).
 
 --sound compares sound as well: what the YM2612 and the PSG have been told (their
 registers, from BlastEm's state) and the sound driver's own RAM. The driver runs once
@@ -124,7 +125,13 @@ def loader_owns(address):
 # work. What they are copied from (9846-984D, EC50, E400) is compared as always. The
 # hook installs itself over its first three video frames (the step at F74E, register
 # copies at F7D0 and F7E4, the handler's code at EE00), which is excused for a few frames.
+# Every such hook, the one that switches the effects off included (F74A = 0, at 001440),
+# installs itself on the first vertical blank after it's chosen, late or not, and counts
+# that in F74E. So when a frame of game that chooses a hook runs late in one run and not in
+# the other, one has installed it by the end of that frame and the other hasn't yet. While
+# the two runs' F74E differ, what an install writes (SPLIT_START) is excused.
 SPLIT_HOOK = 0xF74A
+HOOK_STEP = 0xF74E
 SPLIT = ((0x984E, 0x9855), (0xEC00, 0xEC01), (0xF750, 0xF751))
 SPLIT_START = ((0xEE00, 0xEEFF), (0xF74E, 0xF74F), (0xF7D0, 0xF7D1), (0xF7E4, 0xF7E5))
 SPLIT_VIDEO = ((0xF000, 0xF003), (0x10080, 0x10083))    # the scroll table's first entry; vertical scroll
@@ -265,7 +272,9 @@ def main():
             where = [page * PAGE + i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
             wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))
                      and not (frame in split and within(w, SPLIT))
-                     and not (frame in starting and within(w, SPLIT + SPLIT_START))]
+                     and not (frame in starting and within(w, SPLIT + SPLIT_START))
+                     and not (ram_a[HOOK_STEP:HOOK_STEP + 2] != ram_b[HOOK_STEP:HOOK_STEP + 2]
+                              and within(w, SPLIT_START))]
             if wrong:
                 first.setdefault(page, (frame, wrong))
             else:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Show where the 68000's time goes in a profile, routine by routine.
 
-    tools/harness/hot.py PROFILE [--less PROFILE] [--top N] [--frames N] [--inside HEX]
+    tools/harness/hot.py PROFILE [--less PROFILE] [--top N] [--frames N] [--inside HEX] [--symbols FILE]
 
 PROFILE is "address executions cycles" a line, as bot.py --prof and the runner's prof
 command write. --less takes an earlier profile of the same run away first, leaving just the
@@ -9,6 +9,10 @@ stretch between the two; with no --less, a file of the same name with "0" added 
 there is one, which is what bot.py --prof leaves for the start of the stage. Routines come from disasm/routines.txt, so run tools/disasm.py
 first. The idle loop at 000434 is shown apart. With --frames, cycles are also given per
 frame. --inside lists the instructions of one routine with their counts.
+
+A profile of a patched ROM has time in the patch's own code, from 100000 up, which the
+disassembly knows nothing of. --symbols takes the .sym file tools/build_rom.py writes
+beside the ROM, and the patch's code is then shown label by label, with the labels' names.
 """
 import argparse
 import bisect
@@ -38,6 +42,7 @@ def main():
     ap.add_argument('--top', type=int, default=40)
     ap.add_argument('--frames', type=int)
     ap.add_argument('--inside')
+    ap.add_argument('--symbols')
     a = ap.parse_args()
     rows = read(a.profile)
     if not a.less and os.path.exists(a.profile + '0'):
@@ -48,6 +53,12 @@ def main():
             rows[address] = (h - hits, c - cycles)
         rows = {k: v for k, v in rows.items() if v[0] > 0}
     starts = routine_starts()
+    labels = {}
+    if a.symbols:
+        for line in open(a.symbols):
+            address, label = line.split()
+            labels.setdefault(int(address, 16), label)
+        starts = sorted(set(starts) | set(labels))
     if a.inside:
         start = int(a.inside, 16)
         end = starts[bisect.bisect_right(starts, start)] if bisect.bisect_right(starts, start) < len(starts) else 1 << 24
@@ -85,7 +96,7 @@ def main():
         each = f'{cycles / a.frames:9.0f}/frame' if a.frames else ''
         label = 'code in RAM' if name == 0xFF0000 else f'{name:06x}'
         print(f'  {label:>11} {100 * cycles / busy:5.1f}%  (running {100 * running / busy:5.1f}%) '
-              f'{each}  calls {calls.get(name, 0)}')
+              f'{each}  calls {calls.get(name, 0)}' + (f'  {labels[name]}' if name in labels else ''))
 
 
 if __name__ == '__main__':

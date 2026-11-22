@@ -35,6 +35,12 @@ first didn't:
 - The airship's last stretch has a split-screen effect that the game updates every video
   frame, late or not. The few bytes it copies by the clock are excused while it's on;
   what they're copied from is still compared.
+- Each screen effect's handler (the split screen is one; "no effect" is another) sets
+  itself up on the first video frame after the game chooses it, late or not (`001416`).
+  When the frame of game that chooses one runs late in one ROM and on time in the other,
+  one has set it up by the end of that frame and the other does it a frame later. The
+  handful of bytes a setup writes are excused for as long as the two runs disagree about
+  whether it has happened, which was one frame where it was seen (the last boss).
 
 ## 1. The background is only rebuilt and sent when it changes
 
@@ -149,7 +155,7 @@ is in RAM and is compared after every frame.
 
 The stage's later sections and its boss are covered by the whole-game test.
 
-## 4. The object pool is walked without a loop
+## 4. The object pool and the shots are walked without loops
 
 `patch/objects.s`
 
@@ -162,10 +168,11 @@ step the pointer, test for the end, branch back.
 empty record costs 22 cycles. A record in use gets what the loop did for it, in the same
 order: its handler is called, two of its bytes are cleared, it goes on the frame's list
 unless it's marked for removal, and it's removed if marked or far enough off screen.
-About 5.5 KB of new code.
+The players' shots have 22 records of their own at `FFBFC0`, walked by a loop that does
+exactly the same (`018BEE`), and it's written out the same way. About 7.4 KB of new code.
 
-**What it saved.** By itself, 1,620 cycles a frame on the jungle and 1,680 on the airship
-(1.3% of a frame). The estimate was 960, for a version unrolled four times.
+**What it saved.** By itself, 2,130 cycles a frame on the jungle and 2,210 on the airship
+(1.7% of a frame). The estimate was 960, for the object pool alone unrolled four times.
 
 ## 5. The sprite layers are emptied and joined without loops
 
@@ -257,21 +264,44 @@ less than the 1,640 estimated.
 
 ## Where things stand
 
-Changes 1 to 8 together (`tools/build_rom.py` with no arguments), one minute from the
-start of each stage, two players with flame holding right and fire:
+Changes 1 to 9 together (`tools/build_rom.py` with no arguments), two players with flame
+holding right and fire.
+
+One minute from the start of each stage:
 
 | Stage | Late frames, original | Late frames, patched | Work saved per frame |
 |---|---|---|---|
-| 1, jungle | 81 | 17 | 6,830 cycles (5.3% of a frame) |
-| 2, mine | 238 | 5 | 9,820 (7.7%) |
-| 3, airship | 479 | 115 | 12,610 (9.9%) |
+| 1, jungle | 81 | 7 | 7,700 cycles (6.0% of a frame) |
+| 2, mine | 238 | 5 | 10,600 (8.3%) |
+| 3, airship | 479 | 97 | 13,750 (10.8%) |
 | 4, dice palace | 31 | 7 | not measured |
-| 5, Empire's base | 45 | 9 | not measured |
-| 6, space shooter | 428 | 32 | 17,180 (13.4%) |
-| 7, final battle | 73 | 14 | not measured |
+| 5, Empire's base | 45 | 7 | not measured |
+| 6, space shooter | 428 | 23 | 18,160 (14.2%) |
+| 7, final battle | 73 | 9 | not measured |
 
-The heaviest scenes in the game are the boss fights listed in `docs/notes/stages.md`,
-and those haven't been measured with the patch yet.
+One minute of the heaviest scenes the survey found (`docs/notes/stages.md`), each from its
+section's saved state. The bots can't finish these fights, so this is a minute of the
+fight going on:
+
+| Scene | Late frames, original | Late frames, patched | Work saved per frame |
+|---|---|---|---|
+| The space shooter's boss | 1,214 | 594 | 17,670 cycles (13.8%) |
+| The shooter's hangars | 1,056 | 15 | 25,290 (19.8%) |
+| The boss rush room | 851 | 292 | 11,510 (9.0%) |
+| The last boss | 806 | 307 | 10,690 (8.4%) |
+| Pinky Roader | 765 | 276 | 9,280 (7.3%) |
+| The fight at the top of the airship climb | 656 | 209 | 10,850 (8.5%) |
+
+So the stages' ordinary stretches are close to clear, and the boss fights with two flame
+players have lost a half to two thirds of their slowdown but still have plenty. In those
+two runs can drift apart where the game waits on its loader, so their figures are rougher
+than the first table's.
+
+**How changes 4 to 9 were proven.** The whole game (`tools/harness/prove.py`: 132 runs,
+457,690 frames of game, all the same game), with all nine changes in the ROM, and the
+first minute of every stage both ways with loads left alone. The original slowed down
+passes the same test, which is the check that the test itself doesn't mistake timing for
+a change.
 
 **Held back: the sound driver** (`patch/sound.s`). It skips writes to the sound chip that
 would give a register the value it already holds, and saves another 3,800 to 4,700 cycles

@@ -48,6 +48,7 @@ which the test harness came from.
     tools/harness/calltree.py scratch/prof/x.prof.calls --depth 3           # time as a call tree
     tools/harness/hot.py scratch/prof/x.prof                                # routines by own time
     tools/harness/hot.py scratch/prof/x.prof --inside 1c32                  # one routine's instructions
+    tools/harness/hot.py x.prof --symbols build/gunstar-patched.sym         # a patched ROM's profile (bot.py --rom)
     tools/build_rom.py                          # build/gunstar-patched.md (--only NAME for one piece)
     tools/harness/same.py --rom-b build/gunstar-patched.md --stage 2 --players 2 --weapon flame \
         --style right --frames 3600             # does it still play the same game?
@@ -56,6 +57,7 @@ which the test harness came from.
     tools/harness/sections.py                   # the 66 sections; --section N on bot, load, same, work
     tools/harness/prove.py build/gunstar-patched.md     # same.py on every section, two ways (half an hour)
     tools/harness/soundtest.py build/gunstar-patched.md # every song and effect: same chip state?
+    tools/make_bps.py                           # build/gunstar-heroes-improvement.bps, checked by applying it
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference

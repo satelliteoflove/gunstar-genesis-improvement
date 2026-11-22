@@ -152,6 +152,7 @@ def main():
     ap.add_argument('-o', '--out')
     a = ap.parse_args()
     rom = bytearray(open(a.source or romcheck.find_rom(), 'rb').read())
+    symbols = None
     name = 'gunstar-patched.md'
     if a.slow is not None:
         slow(rom, a.slow)
@@ -165,13 +166,19 @@ def main():
     else:
         names = pieces_named(a.only.split(',') if a.only else None, a.without.split(',') if a.without else ())
         print('pieces: ' + ' '.join(names))
-        patch(rom, names)
+        symbols = patch(rom, names)
     if a.meter:
         meter(rom)
     fix_checksum(rom)
     out = a.out or os.path.join(ROOT, 'build', name)
     open(out, 'wb').write(rom)
     print(f'wrote {os.path.relpath(out, ROOT)}')
+    if symbols:
+        # The labels of the new code, for tools/harness/hot.py --symbols.
+        with open(os.path.splitext(out)[0] + '.sym', 'w') as f:
+            for label, value in sorted(symbols.items(), key=lambda item: item[1]):
+                if 0x100000 <= value < SIZE:
+                    f.write(f'{value:06x} {label}\n')
 
 
 if __name__ == '__main__':

@@ -31,15 +31,24 @@ What's been found so far is in `docs/how-the-game-works.md`.
 - [ ] Build them, measuring each with `work.py` and proving each with `same.py` and
       `prove.py`. Built so far (`docs/optimizations.md`): the background, the space shooter's
       stars and scroll fill, the object pool walk, the sprite layers, the sprite writer's
-      loops, the flame handler, Pinky Roader's tables. Left from the plan: the collision
-      list build (7), the flame trail (10), the ground test wrapper (12), the flicker phase
-      (13), tile DMA commands (15), the smaller ones (16), and the other shot handlers done
-      as the flame's was.
+      loops, the flame handler, Pinky Roader's tables, the collision lists, the shots'
+      walk. Left from the plan: the flame trail (10), the ground test wrapper (12), the
+      flicker phase (13), tile DMA commands (15), the smaller ones (16), and the other shot
+      handlers (force `018C58`, lightning `018DB4`, chaser `01916C`) done as the flame's was.
 - [ ] The sound driver change (`patch/sound.s`) is written and tested but held out of the
       build until Chris decides about the sample-end bug (`docs/bugs.md`). Plan items 11 and
       14 (sound) aren't built.
-- [ ] Measure the boss fights in `docs/notes/stages.md` with the patch, and go after what's
-      heavy in them: the shooter boss's kind `028`, the boss rush room's kind `41C`.
+- [x] Measure the boss fights in `docs/notes/stages.md` with the patch (the table in
+      `docs/optimizations.md`). Two flame players still lose 200 to 600 frames a minute in
+      them.
+- [ ] Go after what's left in the fights. Profiles of the patched ROM are in
+      `scratch/prof/patched/` (read them with `hot.py --symbols build/gunstar-final.sym`).
+      At the shooter's boss a frame of game spends about 22,600 cycles on sprites, 21,200
+      on objects (11,500 of it the boss's kind `028`, `027144`), 17,200 on sound, 12,000
+      on shots, 10,400 on the stars, 8,900 on collisions and 7,900 on the players. Sound is
+      the largest piece nothing has been done about. Also the boss rush room's kind `41C`.
+- [ ] Make the single BPS patch for release with `tools/make_bps.py`, and check it with a
+      patcher that isn't ours.
 - [x] Move the sound test into `tools/` (`tools/harness/soundtest.py`).
 - [x] Decide how a change is proven not to alter the game: `tools/harness/same.py` (same
       saved state, same buttons for the same frame of game, same memory after every frame).
