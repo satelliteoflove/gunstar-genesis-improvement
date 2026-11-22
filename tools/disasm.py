@@ -11,8 +11,9 @@ game's code. Code is found three ways:
     read with (pc,dN.w) just before a jmp or jsr through a register;
   - from every address a profile says was run (--prof, as tools/harness/bot.py --prof
     writes them). Most of the game is reached through pointers in data, so this is
-    where most of it comes from. `tools/entries.txt` lists entry points found by reading,
-    one hex address a line with # for comments, and is read by default.
+    where most of it comes from. `tools/entries.txt` lists entry points found by reading
+    and is read by default: "ADDRESS [NAME]" a line, or "table ADDRESS COUNT PREFIX" for
+    a table of long addresses that no instruction names, with # for comments.
 
 Anything not reached is left out and shows as a gap. routines.txt lists each routine
 (anything called with bsr or jsr, or a jump table's target) with its size and callers.
@@ -163,7 +164,13 @@ def main():
     if args.entries and os.path.exists(args.entries):
         for line in open(args.entries):
             fields = line.split('#')[0].split()
-            if fields:
+            if fields and fields[0] == 'table':         # table ADDRESS COUNT PREFIX: long addresses
+                table, count, prefix = int(fields[1], 16), int(fields[2]), fields[3]
+                targets = [struct.unpack_from('>I', rom, table + 4 * i)[0] for i in range(count)]
+                d.tables[table] = ('long', targets)
+                for i, t in enumerate(targets):
+                    d.add(t, f'{prefix}_{i * 4:03x}', table)
+            elif fields:
                 address = int(fields[0], 16)
                 d.add(address, fields[1] if len(fields) > 1 else f'sub_{address:06x}')
     d.run()

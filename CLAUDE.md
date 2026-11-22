@@ -1,0 +1,60 @@
+# Gunstar Heroes: a Genesis performance patch
+
+The goal is to reduce or remove the slowdown in Gunstar Heroes (USA) for the Sega Genesis,
+and any other performance problems, by understanding the game's code closely and optimizing
+it. Bugs found along the way are written up in `docs/bugs.md` for Chris to decide on; they
+aren't fixed without asking. The sister project is `~/Documents/repos/immortal-genesis-improvement`,
+which the test harness came from.
+
+## Rules for this repository
+
+- **The game stays out of git.** The ROM (`Gunstar Heroes (USA).md`, in the top folder),
+  anything built from it, disassembly listings, saved states, screenshots and recordings are
+  all ignored by `.gitignore`. Addresses, hashes and our own descriptions of how the game works
+  are fine to track. Don't paste stretches of the game's code or data into tracked files.
+- `build/`, `disasm/` and `scratch/` are ignored. Anything showing or holding the game goes in
+  `scratch/`.
+- Work on a branch, commit after each working step, and push (the remote is the private
+  GitHub repository `satelliteoflove/gunstar-genesis-improvement`).
+- Write American English, in plain sentences a reader who wasn't there can follow.
+- When an optimization lands, write it up in `docs/optimizations.md` in the same piece of
+  work: what was slow, the change, before and after numbers, how it was proven.
+- Every change to the game has to be shown not to change what the game does, only how long
+  it takes. Compare against the original ROM.
+
+## Layout
+
+- `docs/how-the-game-works.md`: the frame's structure, objects, sprites, where time goes.
+- `docs/notes/`: one file per subsystem, in more depth.
+- `docs/bugs.md`: bugs and oddities found in the original game.
+- `TODO.md`: what's being worked on and what's left.
+- `tools/disasm.py`: writes `disasm/gunstar.dis` (pass `--prof scratch/prof/*.prof`).
+  `tools/entries.txt` lists entry points it can't find itself. `tools/peek.py ADDRESS`
+  disassembles any stretch straight through.
+- `tools/harness/`: the headless test harness. `make` builds `build/runner`.
+
+## Commands
+
+    make                                        # build/runner
+    tools/romcheck.py                           # is this the right ROM?
+    tools/harness/bot.py 2 3600 --players 2 --weapon flame --style right    # late frames, BlastEm
+    tools/harness/load.py 2 3600 --players 2 --weapon flame --style right   # work per frame
+    tools/harness/bot.py 2 3600 --core trace --players 2 --weapon flame --style right \
+        --prof scratch/prof/x.prof --window 42:58                           # profile a stretch
+    tools/harness/calltree.py scratch/prof/x.prof.calls --depth 3           # time as a call tree
+    tools/harness/hot.py scratch/prof/x.prof                                # routines by own time
+    tools/harness/hot.py scratch/prof/x.prof --inside 1c32                  # one routine's instructions
+
+Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference
+for whether a frame is late. The profiling core is PicoDrive with our patch
+(`tools/harness/build_trace_core.sh`); it agrees with BlastEm on late frames closely.
+
+## Things to know
+
+- The game does a frame's work inside its vertical blank interrupt (`000BB2`). `F704` says
+  whether the last frame finished, and `A280` counts finished frames. A late frame is a video
+  frame in which `A280` didn't go up.
+- The Bash tool's shell is zsh: write `"${f}:path"`, not `"$f:path"`. `awk` is mawk.
+- Don't name a file in `tools/` after a Python standard library module (`dis.py` broke
+  capstone's import).
+- `capstone` and `PIL` are installed for Python.

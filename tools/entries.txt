@@ -1,0 +1,5 @@
+# Entry points the disassembler can't find by following code. See tools/disasm.py.
+
+# Handlers of the 409 kinds of object. An object's first word is its kind, which is the
+# offset of its handler in this table (01ac1a reads it as $54c(a0)).
+table 54c 409 obj
