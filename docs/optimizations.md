@@ -16,6 +16,25 @@ How the numbers are taken:
   state and given the same buttons for the same frame of game, with all of RAM, video
   memory, the palette and the scroll values compared after every frame. The few places
   allowed to differ are listed with reasons in `tools/harness/same_ignore.txt`.
+- **The whole game** means `tools/harness/prove.py` passed: that test run from the start
+  of each of the 66 sections in `tools/harness/sections.py` (every stretch of every stage
+  and every boss), each played two ways for a minute: two players with flame holding
+  right and fire, and one player with force moving about. That's 132 runs and about
+  450,000 frames of game.
+
+Two things about the game itself shape the test, and both were found by running it on the
+original game merely slowed down (`tools/build_rom.py --slow`), which must pass and at
+first didn't:
+
+- Stage scripts wait for the game's loader, which works in whatever time each frame
+  leaves over. A faster or slower ROM gets a load done in a different number of frames,
+  and what follows happens sooner or later: the same game, arriving at a different
+  moment. The test holds the game still while the loader is working, in both runs, so a
+  load takes the same number of frames in each. The first minute of every stage has no
+  such wait, and is also tested with loads left alone (`--free`).
+- The airship's last stretch has a split-screen effect that the game updates every video
+  frame, late or not. The few bytes it copies by the clock are excused while it's on;
+  what they're copied from is still compared.
 
 ## 1. The background is only rebuilt and sent when it changes
 
@@ -37,6 +56,11 @@ away whenever something else could have changed what the builders would find:
 - when the other builder for the same plane writes somewhere that isn't consistent with it;
 - when stage code or an object writes a block into the map (`001AB8`);
 - when a whole plane is redrawn (`0098AC`, `009AD0`);
+- from when the game's loader (`002506`) starts a job until the first frame after it has
+  finished, every frame. The loader sometimes unpacks map data while the stage scrolls,
+  and a row built from a half-loaded map isn't the row the finished map gives. This was
+  missing at first. The whole-game test caught it in the jungle, over the pyramid, as one
+  wrong tile in one row;
 - when the menu screens' own version of the routine runs (`00A2FE`);
 - and, for transfers only, when a block is sent straight to video memory (`001AB0`). The
   airship's propellers are drawn that way. The original's repeated row transfer writes over
@@ -65,10 +89,10 @@ video frames: two players with flame pushing right, and one player with force mo
 about at random. The planes' copies in RAM are part of what's compared, so a skipped build
 that should have happened would show at once.
 
-**What isn't covered yet.** Only the first minute of each stage has been tested. The memory
-relies on the map data in RAM (`FF3000`-`FF77FF`) not being changed without one of the
-routines above being called; if some later section of a stage loads new map data and keeps
-scrolling without redrawing, the test will show it when that section can be reached.
+**What isn't covered.** The memory relies on the map data in RAM (`FF3000`-`FF77FF`) not
+being changed without one of the routines above being called. The whole-game test found
+one such case (the loader) and no other, but it plays each section for a minute with
+bots, so a change to the map that only a particular event sets off could still be missed.
 
 ## 2. The space shooter's star field, eight lines at a time
 
@@ -123,9 +147,7 @@ All three together save 11,800 cycles a frame there, 9.2% of a frame.
 **How it was proven.** The same game on all seven stages, as for change 1. The scroll table
 is in RAM and is compared after every frame.
 
-**What isn't covered yet.** The stage's boss section, which the test can't reach yet. If
-something there writes plane A's scroll lines between two fills, the skip would leave them
-alone where the original would write over them, and the test would show it.
+The stage's later sections and its boss are covered by the whole-game test.
 
 ## 4. The object pool is walked without a loop
 
@@ -213,6 +235,25 @@ the end the game's loop started at, so nothing is written over before it's read.
 
 **What it saved.** In the fight with two flame players, 4,580 cycles a frame on average
 (3.6% of a frame), and 450 late frames in half a minute instead of 594.
+
+## 9. The collision lists
+
+`patch/collide.s`
+
+**What was slow.** Before anything is tested against anything, `00B250` goes through the
+frame's objects, puts each on up to eight lists by the bits of its role byte, and works
+out the edges of its two boxes. It tested each role bit in turn, and tested the object's
+two flip bits in memory once for each axis of each box: about 300 cycles for an ordinary
+object, thirty-odd objects a frame. On the airship it's the costliest single routine.
+
+**The change.** The role bits pick a short piece of code that writes just the lists
+needed, by one jump through a table, and the flip bits are looked at once for each box, so
+an object that isn't flipped runs straight through. The lists get the same entries in the
+same order and the boxes the same edges. The two players and the object at `FFA800` still
+go through the game's routine.
+
+**What it saved.** By itself, 680 cycles a frame on the airship and 330 on the jungle,
+less than the 1,640 estimated.
 
 ## Where things stand
 

@@ -55,6 +55,10 @@ planes' tile tables are compared throughout. That is good for stretches where no
 waits for a load (the first minute of every stage is such a stretch), and it checks the
 game with the loader running as it really does.
 
+One screen effect is excused, because the game itself runs it by the clock: the split
+screen on the airship's last stretch and its boss (see SPLIT below, which says what is
+let differ while it's on and why).
+
 --sound compares sound as well: what the YM2612 and the PSG have been told (their
 registers, from BlastEm's state) and the sound driver's own RAM. The driver runs once
 every video frame, so its state only lines up between two runs while neither has had a
@@ -109,6 +113,25 @@ LOADER = ((0xB400, 0xB7FF), (0xF720, 0xF733), (0xF754, 0xF755))
 
 def loader_owns(address):
     return any(lo <= address <= hi for lo, hi in LOADER)
+
+
+# The split-screen effect (the vertical blank hook chosen by FFF74A = 8, at 001534, with
+# the H-blank handler at 001704). On every video frame, late or not, the hook copies the
+# values for the lower part of the screen from 9846-984D to 984E-9855, copies EC50 to
+# EC00, and writes the first scroll values to the video chip; the handler then writes
+# the lower part's during the frame. The copies and what's in the video chip at the end
+# of a video frame therefore depend on whether a vertical blank fell during a frame's
+# work. What they are copied from (9846-984D, EC50, E400) is compared as always. The
+# hook installs itself over its first three video frames (the step at F74E, register
+# copies at F7D0 and F7E4, the handler's code at EE00), which is excused for a few frames.
+SPLIT_HOOK = 0xF74A
+SPLIT = ((0x984E, 0x9855), (0xEC00, 0xEC01), (0xF750, 0xF751))
+SPLIT_START = ((0xEE00, 0xEEFF), (0xF74E, 0xF74F), (0xF7D0, 0xF7D1), (0xF7E4, 0xF7E5))
+SPLIT_VIDEO = ((0xF000, 0xF003), (0x10080, 0x10083))    # the scroll table's first entry; vertical scroll
+
+
+def within(address, ranges):
+    return any(lo <= address <= hi for lo, hi in ranges)
 
 
 def starting_state(a, path):
@@ -210,6 +233,12 @@ def main():
     busy = [i for i, frame in enumerate(both)
             if any(seen[frame][0][LOADER_JOB:LOADER_JOB + 2] != b'\0\0' for seen in (seen_a, seen_b))]
     loading = {both[j] for i in busy for j in range(max(0, i - 2), min(len(both), i + 3))}
+    # Frames with the split-screen effect on in either run, and the frames it starts in.
+    on = [i for i, frame in enumerate(both)
+          if any(seen[frame][0][SPLIT_HOOK:SPLIT_HOOK + 2] == b'\0\x08' for seen in (seen_a, seen_b))]
+    split = {both[i] for i in on}
+    starting = {both[j] for i in on if i == 0 or both[i - 1] not in split
+                for j in range(max(0, i - 1), min(len(both), i + 4))}
     sound, heard = None, 0
     for frame in both:
         (ram_a, video_a, sound_a), (ram_b, video_b, sound_b) = seen_a[frame], seen_b[frame]
@@ -224,7 +253,8 @@ def main():
                     f'{i:04X}' for i in range(DRIVER[0], DRIVER[1] + 1) if ram_a[i] != ram_b[i]))
         if video is None and video_a != video_b:
             va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
-            where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]]
+            where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]
+                     and not (frame in split and within(i, SPLIT_VIDEO))]
             if where:
                 video = (frame, where)
         if ram_a == ram_b:
@@ -233,17 +263,21 @@ def main():
             if ram_a[page * PAGE:(page + 1) * PAGE] == ram_b[page * PAGE:(page + 1) * PAGE]:
                 continue
             where = [page * PAGE + i for i in range(PAGE) if ram_a[page * PAGE + i] != ram_b[page * PAGE + i]]
-            wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))]
+            wrong = [w for w in where if w not in skip and not (frame in loading and loader_owns(w))
+                     and not (frame in split and within(w, SPLIT))
+                     and not (frame in starting and within(w, SPLIT + SPLIT_START))]
             if wrong:
                 first.setdefault(page, (frame, wrong))
             else:
                 allowed.setdefault(page, (frame, where))
     print(f'A: {len(seen_a)} frames seen at rest, {late_a} late.  B: {len(seen_b)} at rest, {late_b} late.  '
           f'Compared {len(both)} frames of game' + (f', {both[0]} to {both[-1]}' if both else '')
-          + (f', the loader at work in {len(busy)}.' if busy else '.'))
+          + (f', the loader at work in {len(busy)}' if busy else '')
+          + (f', the split-screen effect on in {len(split)}' if split else '') + '.')
     if a.verbose:
         for page, (frame, where) in sorted(allowed.items()):
-            print(f'  allowed  FF{where[0]:04X} from frame {frame} ({skip.get(where[0], "the graphics loader at work")})')
+            print(f'  allowed  FF{where[0]:04X} from frame {frame} '
+                  f'({skip.get(where[0], "the loader at work, or the split-screen effect")})')
     for page, (frame, where) in sorted(first.items()):
         offsets = ' '.join(f'{w:04X}' for w in where[:12])
         print(f'  DIFFERS  FF{page * PAGE:04X} first at frame {frame}: {offsets}{" ..." if len(where) > 12 else ""}')

@@ -106,8 +106,8 @@ def second_of_play(g, rnd, style, mortal=False, each_frame=None):
 
 
 def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False,
-         style='mixed', window=None, players=1, weapon=0, weapon2=None, section=0, hurry_every=0):
-    g = begin(stage, core, players, weapon, weapon2, section=section)
+         style='mixed', window=None, players=1, weapon=0, weapon2=None, section=0, hurry_every=0, rom=None):
+    g = begin(stage, core, players, weapon, weapon2, rom=rom, section=section)
     rnd = random.Random(seed)
     shots, per_second = [], []
     out = open(log, 'w') if log else None
@@ -170,12 +170,14 @@ def main():
     ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--weapon2', choices=WEAPONS)
     ap.add_argument('--section', type=int, default=0)
+    ap.add_argument('--rom', help='a ROM other than the original, such as build/gunstar-patched.md')
     ap.add_argument('--hurry', type=int, default=0, help='S: cut vitality by a third every S seconds')
     a = ap.parse_args()
     window = tuple(map(int, a.window.split(':'))) if a.window else None
     play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window,
          players=a.players, weapon=weapon_pair(a.weapon) if '+' in a.weapon else WEAPONS.index(a.weapon),
-         weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None, section=a.section, hurry_every=a.hurry)
+         weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None, section=a.section, hurry_every=a.hurry,
+         rom=os.path.abspath(a.rom) if a.rom else None)
 
 
 if __name__ == '__main__':

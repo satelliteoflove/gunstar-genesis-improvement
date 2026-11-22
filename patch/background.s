@@ -25,6 +25,14 @@
 |     redrawn (0098AC, 009AD0), and the menu screens' own background routine (00A2FE):
 |     each forgets everything.
 |
+|   - The loader (002506). In the time each frame leaves over it unpacks graphics, and
+|     sometimes map data, for what's coming, and a row built from the map while it's
+|     halfway through isn't the row the finished map gives. So the patch notes when the
+|     loader starts a job, and from then until the first frame after the loader is done,
+|     everything is forgotten every frame and the game rebuilds as it always did. (The
+|     whole-game test caught this in the jungle, over the pyramid: one tile of one row,
+|     built before a load ended and not built again.)
+|
 | A skipped transfer has to be one that would have sent what video memory already holds.
 | The row or column sent last is forgotten whenever anything is built in that plane's
 | copy, by everything in the list above, and by blocks that stage code sends straight to
@@ -70,6 +78,8 @@
 .equ	B_ROW_SENT,	PATCH_RAM+22	| one word
 .equ	B_COLUMN_SENT,	PATCH_RAM+24	| x, y
 .equ	MEMORY_LONGS,	7
+.equ	LOADED,		PATCH_RAM+36	| a byte: the loader has run a job since the memory was good
+.equ	LOADER_JOB,	0xfffff720	| the game's: the job the loader is on, 0 if none
 
 | Build at d0, d1 unless that is what was built last. xmask and ymask are the bits of d0
 | and d1 the builder's result depends on. kind is `row` or `column`; other is the memory
@@ -164,9 +174,17 @@
 	replace 001ab0, 8		| write a block to video memory only: both instructions
 	jmp	poke_video
 
+	replace 00251a, 6		| the loader: run a job, and fetch the next
+	jmp	job
+
 | ---- the new code ----
 
 	.text
+
+job:	st	(LOADED).w
+	jsr	(a3)
+	jsr	(0x2478).l
+	jmp	(0x2520).l
 
 menu:	bsr.w	forget
 	jsr	(0xa434).l
@@ -205,7 +223,13 @@ forget:	move.l	#-1,(PATCH_RAM+0).w
 	move.l	#-1,(PATCH_RAM+24).w
 	rts
 
-draw:
+draw:	tst.b	(LOADED).w
+	beq.s	1f
+	bsr.w	forget
+	tst.w	(LOADER_JOB).w		| still at it? Then forget again next frame.
+	bne.s	1f
+	clr.b	(LOADED).w
+1:
 | Plane B's columns, as 00A418 did.
 	btst	#3,(B_MODE).w
 	bne	b_rows

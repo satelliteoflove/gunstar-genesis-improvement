@@ -35,6 +35,7 @@ class Gunstar(Game):
     def __init__(self, rom=None, core=None, pad2=False):
         Game.__init__(self, rom, core, pad2)
         path = core or play.CORE
+        self.core_path = path
         self.core_name = CORE_NAMES.get(os.path.basename(path), os.path.basename(path))
 
     def load(self, path):
@@ -145,6 +146,33 @@ class Gunstar(Game):
         self.video = self.finished = 0
         return self
 
+    def _rested(self, path):
+        """A copy of a state saved with the original ROM that another ROM can load.
+
+        A section's state can be from the middle of a frame's work or of a load, with the
+        68000 inside code that a patch has replaced. So the original is run on from it to
+        a moment between frames with the loader idle, when the 68000 is in the idle loop,
+        which no patch moves, and that is saved. Only BlastEm's core ends its frames at
+        such a moment, so on the others a ROM that isn't the original walks to the section
+        itself, every time.
+        """
+        other = Gunstar(core=self.core_path, pad2=True)
+        other.load(path)
+        rested = path + f'.rest{os.getpid()}'
+        for _ in range(900):
+            Game.step(other, 1)
+            idle = other.word(0xF720) == 0
+            if idle and other.byte(0xF704) == 1:
+                break
+        else:
+            other.close()
+            raise RuntimeError('the game never came to rest')
+        other.save(rested)
+        other.close()
+        self.load(rested)
+        os.remove(rested)
+        return rested
+
     def _section(self, stage, section, weapon, players, fixed, weapon2, limit, log):
         import sections
         step, after_checkpoint, _ = sections.SECTIONS[stage][section]
@@ -152,6 +180,8 @@ class Gunstar(Game):
         original = os.path.abspath(self.rom) == os.path.abspath(play.original())
         if original and os.path.exists(path):
             self.load(path)
+        elif os.path.exists(path) and self.core_name == 'blastem':
+            self._rested(path)
         else:
             self.start(stage, weapon, players, fixed, weapon2, limit, checkpoint=after_checkpoint)
             walk = sections.Walk(self, log=log)
