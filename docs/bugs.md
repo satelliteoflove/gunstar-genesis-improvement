@@ -23,6 +23,50 @@ it can be decided on later.
 - **What:** code that records the pad as run-length pairs, presumably how the demos were made.
 - **How sure:** read from the code. Whether the released game can reach it hasn't been checked.
 
+### A sound number with nothing behind it
+
+- **Where:** sound `F3`, the last but two of the sample numbers the driver accepts.
+- **What:** asking the driver for it (by writing `F3` into its queue at `F80A`) sends the Z80
+  to read a sample from the video chip's addresses. BlastEm stops with an error, and a real
+  console would likely hang. `F4` and `F5` play. Nothing in the game was seen asking for it.
+- **How sure:** seen in `tools/harness/soundtest.py`, which leaves the number out.
+
+### Two stage select routines that nothing calls
+
+- **Where:** `01EEE8` and `01EF14`, among the stage select's code.
+- **What:** the first sets the chosen stage's checkpoint word (`A212` + 2 x stage) to 4 if a
+  button (bit 4 of the pads' new presses, `F706`/`F707`) is down, so the stage would start at
+  its checkpoint. The second adds 16 to the stage number (capped at 24) if bit 6 is down,
+  which would start one of the three later stages. They look like leftover debug options.
+- **How sure:** read from the code. No `bsr`, `jsr`, `jmp` or long pointer to either was found
+  in the ROM, but a computed jump could still reach them. `docs/notes/stages.md`, section 7.
+
+### Loads that hold the game for one or two seconds
+
+- **Where:** entering and leaving each room of the dice palace (40 to 63 video frames), the
+  space stage's boss rush room (115), the end of the space shooter's boss (52), the final
+  battle's blue room (71).
+- **What:** one frame of game runs for that long, so the picture stands still (usually on a
+  black or faded screen). The boss rush room's is mostly a delay loop (next entry). The others
+  are probably graphics being unpacked inside the frame rather than in the background loop.
+  They aren't slowdown in play and aren't counted as such in the survey.
+- **How sure:** measured (`docs/notes/stages.md`, section 5); only the boss rush room's cause
+  was looked for.
+
+### Two delay loops in stage code
+
+- **Where:** `05DBCC`, in the handler of the boss on the final battle's ledge (kind `564`),
+  and `007EB6`, in the space stage's script.
+- **What:** the first counts `D7` down from `$6000` doing nothing, about 246,000 cycles, in
+  every frame of the boss's fall once it's beaten: 84 frames of game at a third of normal
+  speed, 40 late frames a second for four seconds. It looks like a slow-motion effect. The
+  second is a loop of 65 by 16,385 turns, about 83 frames' time, run in one frame just before
+  the boss rush room is set up, on a still screen.
+- **How sure:** both read from the code and seen in profiles (`docs/notes/stages.md`,
+  section 6). That the first is meant as slow motion is a guess from how it's written.
+- **What could be done:** the first is part of how the game plays, so probably left alone.
+  The second could be shortened, but it would shorten a pause the player sees.
+
 ## Bugs
 
 Each is described in full in the subsystem's notes; this is the list to decide from.
@@ -49,6 +93,51 @@ Each is described in full in the subsystem's notes; this is the list to decide f
   The table did fill in normal play on the mine stage, but not in this way, so it hasn't been
   seen to happen by itself.
 - **A fix would be:** checking for room before linking. Small.
+
+**The Empire's base doesn't use its checkpoint.** (`docs/notes/stages.md`)
+- **Where:** the base's setup at `006F66` copies its checkpoint word `A21A` into `A206` and
+  then sets the stage up from the beginning either way. Every other stage's setup branches on
+  that word to start at its checkpoint. The base's script still sets the word, at `00734A`
+  (step `2C`, camera x `1500`).
+- **What happens:** starting the base with the word set to 4 played exactly as starting it
+  without: the same steps on the same frames, to the end of the stage. So a continue after
+  the base's checkpoint probably sends the players back to the start of the stage.
+- **How sure:** the start was seen; the continue wasn't tried. It may be deliberate.
+- **A fix would be:** a checkpoint setup for the base like the other stages', which would need
+  the camera position, spawn list position and script step for that point. Medium.
+
+**A sample ending can put 0 in an FM register.** (`docs/notes/sound.md`)
+- **Where:** the Z80's sample player, at `0156` in its program (the program is copied from
+  `0666B4`), where a sample that has played out turns the sample channel off (register `2B`).
+- **Background:** a write to the YM2612 is two writes, the register's number and then its
+  value. The Z80 plays the drum and voice samples and the 68000 plays everything else, and
+  the 68000 stops the Z80 whenever it wants the chip. So that it never stops the Z80 between
+  the two halves of a write, the Z80 sets a flag (`1FFD`) around each of its writes, and the
+  68000 lets the Z80 run on and tries again if it finds the flag set (`06639E`).
+- **What happens:** the Z80 leaves the flag out in this one place. If the 68000 takes the
+  chip between the two halves, it writes its own registers, and when the Z80 runs again its
+  value, 0, lands in whichever register the 68000 wrote last. That is usually the low byte
+  of a channel's frequency, so a note goes flat by up to a couple of semitones. It can also
+  be a channel's stereo setting, which silences the channel, or an operator's level. The
+  register stays wrong until the driver next writes it: a frame for a track with vibrato,
+  the rest of the note or longer for others. The sample channel is also left switched on
+  until the next sample ends.
+- **How sure:** seen on BlastEm with the original ROM. Playing song `99`, 597 frames in,
+  register `A2` went to 0 for a frame while `2B` stayed at `80`; song `84` did the same to
+  `A0` at frame 966. `tools/harness/soundtest.py` recognizes it. It struck twice in about
+  nine minutes of music in that test. Real hardware wasn't tried, but nothing here depends
+  on the emulator: the window is the two Z80 instructions between the writes.
+- **Why it matters to the patch:** the sound driver change (`patch/sound.s`, not yet in the
+  default build) skips writes that would give a register the value it already has. With
+  this bug in the game, the copy the patch keeps of a register can be wrong, and then a
+  skipped write is one that would have repaired it. In the test, one stray 0 in a channel's
+  stereo register lasted 150 frames with the change, where the original's strays lasted one.
+  The change makes strays rarer, since the 68000 takes the chip less often, but each can
+  last longer.
+- **A fix would be:** the same flag around this write as around the others. The Z80's program
+  has no room to spare, so the guarded write would go in the Z80's RAM just past the program
+  (`1F28`) with a jump to it from `0156`, both put there when the driver loads the program.
+  Small, and it costs the 68000 nothing.
 
 ### Read from the code, not seen happening
 

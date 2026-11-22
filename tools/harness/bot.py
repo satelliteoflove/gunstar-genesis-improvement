@@ -2,7 +2,7 @@
 """A crude player, for getting the game to do real work while something measures it.
 
     tools/harness/bot.py STAGE FRAMES [--seed N] [--style NAME] [--core blastem|trace]
-                         [--players 2] [--weapon NAME] [--weapon2 NAME]
+                         [--players 2] [--weapon NAME] [--weapon2 NAME] [--section N] [--hurry S]
                          [--prof FILE [--window A:B]] [--sheet FILE] [--mortal] [--log FILE]
 
 It runs right, shoots, and jumps now and then, and its vitality is topped up every second
@@ -37,7 +37,23 @@ STYLES = {
     'mixed': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C', 'B', 'LEFT+B', 'RIGHT+DOWN+B', 'UP+B+C'],
     'right': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C'],
     'stay': ['B', 'B', 'LEFT+B', 'RIGHT+B', 'UP+B', 'B+C'],
+    'walk': [],                                 # chosen frame by frame; see walk()
 }
+
+
+def walk(frame):
+    """Right and fire, letting go of fire now and then, with a jump every 24 frames."""
+    return 'RIGHT' + ('+B' if frame % 32 < 28 else '') + ('+C' if frame % 24 < 8 else '')
+
+
+def hurry(g):
+    """Cut by a third the vitality of every object that has 100 or more, players aside."""
+    for record in [0xA800] + list(range(0xC800, 0xE000, 0x60)):
+        vitality = g.word(record + 0x24)
+        if g.word(record) and 100 <= vitality < 0x8000:
+            vitality = vitality * 2 // 3
+            g.poke(record + 0x24, vitality >> 8)
+            g.poke(record + 0x25, vitality)
 
 
 def weapon_pair(text):
@@ -48,13 +64,14 @@ def weapon_pair(text):
     return tuple(WEAPONS.index(n) for n in names)
 
 
-def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None):
-    """weapon is an index, or a pair (first, second) that both players are given once play starts."""
+def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None, section=0):
+    """weapon is an index, or a pair (first, second) that both players are given once play starts.
+    section is one of the stage's sections (sections.py)."""
     pair = weapon if isinstance(weapon, tuple) and len(weapon) == 2 else None
     if isinstance(weapon, tuple):
         weapon = weapon[0]
     g = Gunstar(rom=rom, core=CORES[core])
-    g.start(stage, weapon=weapon, players=players, weapon2=weapon2)
+    g.start(stage, weapon=weapon, players=players, weapon2=weapon2, section=section)
     if pair:
         # The slots hold 4 force, 8 lightning, 12 chaser, 16 flame; byte 72 = 3 uses both slots.
         for record in (0xA400, 0xA600)[:players]:
@@ -69,9 +86,13 @@ def begin(stage, core='blastem', players=1, weapon=0, weapon2=None, rom=None):
 
 def second_of_play(g, rnd, style, mortal=False, each_frame=None):
     """Hold one choice of buttons on each pad for a second, then top up vitality."""
-    buttons = rnd.choice(STYLES[style])
-    buttons2 = rnd.choice(STYLES[style]) if g.players == 2 else ''
+    if style != 'walk':
+        buttons = rnd.choice(STYLES[style])
+        buttons2 = rnd.choice(STYLES[style]) if g.players == 2 else ''
     for _ in range(60):
+        if style == 'walk':
+            buttons = walk(g.video)
+            buttons2 = walk(g.video + 12) if g.players == 2 else ''
         g.both(1, buttons, buttons2)
         if each_frame:
             each_frame()
@@ -85,8 +106,8 @@ def second_of_play(g, rnd, style, mortal=False, each_frame=None):
 
 
 def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False,
-         style='mixed', window=None, players=1, weapon=0, weapon2=None):
-    g = begin(stage, core, players, weapon, weapon2)
+         style='mixed', window=None, players=1, weapon=0, weapon2=None, section=0, hurry_every=0):
+    g = begin(stage, core, players, weapon, weapon2, section=section)
     rnd = random.Random(seed)
     shots, per_second = [], []
     out = open(log, 'w') if log else None
@@ -100,6 +121,8 @@ def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=Fa
             g._answer(f'prof {os.path.abspath(prof)}')
             g._answer(f'calls {os.path.abspath(prof)}.calls')
             prof = None
+        if hurry_every and second and second % hurry_every == 0 and g.screen == PLAYING:
+            hurry(g)
         before = g.late
         second_of_play(g, rnd, style, mortal,
                        (lambda: out.write(f'{g.video} {g.done} {g.screen:x}\n')) if out else None)
@@ -146,11 +169,13 @@ def main():
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
     ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--weapon2', choices=WEAPONS)
+    ap.add_argument('--section', type=int, default=0)
+    ap.add_argument('--hurry', type=int, default=0, help='S: cut vitality by a third every S seconds')
     a = ap.parse_args()
     window = tuple(map(int, a.window.split(':'))) if a.window else None
     play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window,
          players=a.players, weapon=weapon_pair(a.weapon) if '+' in a.weapon else WEAPONS.index(a.weapon),
-         weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None)
+         weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None, section=a.section, hurry_every=a.hurry)
 
 
 if __name__ == '__main__':

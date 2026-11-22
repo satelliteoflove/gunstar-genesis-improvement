@@ -151,9 +151,12 @@ what the chip already holds. See `docs/notes/sound.md`.
 `A204` holds the stage number times 4. Values 0 to 12 are the four stages on the stage
 select, left to right (the jungle, the mine, the airship, the dice palace), and 16, 20 and
 24 are the three that follow once those are done (the Empire's base, the space shooter, the
-final battle). `A208` has a bit for each of the first four finished. `A202` is the section
-within a stage, also in steps of 4. The loading screen reads `A204` on its second frame, and
-changing it on the first is how the harness starts any stage.
+final battle). `A208` has a bit for each of the first four finished. The loading screen reads
+`A204` on its second frame, and changing it on the first is how the harness starts any stage.
+Within a stage, the stage's script keeps its place in `A950`, in steps of 4, and each stage
+has one checkpoint, chosen by a word per stage at `A212`. (`A202`, once taken for the section,
+is the players' vehicle: on foot, the mine cart or the space ship.) `docs/notes/stages.md`
+has how the sections run, how the harness reaches each one, and a survey of every section.
 
 How bad the slowdown gets, with two bots playing crudely for a minute each (they can't beat
 bosses, so this is only the opening stretch of each stage):
@@ -167,6 +170,10 @@ bosses, so this is only the opening stretch of each stage):
 | 5, Empire's base | 14 late | |
 | 6, space shooter | 31 late | The worst found: half speed for seconds at a time |
 | 7, final battle | 17 late | Only the first room and boss seen |
+
+A later survey of every section, bosses included (`docs/notes/stages.md`), found worse: with
+two flame players holding fire, the space shooter's boss averages 24 late frames a second
+over a minute, and Pinky Roader, the space stage's boss rush room and the last boss 13 to 15.
 
 ## Things found on the way
 
