@@ -47,11 +47,22 @@ Added up, with the overlaps taken out, that's roughly **21,000 cycles a frame, a
 a frame**. If the estimates hold, that clears the airship and the mine and takes the edge
 off the space shooter without finishing it.
 
+## The space shooter's own candidates
+
+The stage has been read (`docs/notes/shooter.md`). It adds about 24,000 cycles of fixed
+work to every frame, whatever is on screen: the star field, a per-line scroll fill, and the
+leading column of the background. The column is covered by item 1, which is built.
+
+| # | Change | Saving | Proof |
+|---|---|---|---|
+| S1 | **The star field's loop** (`0081AE`) moves 200 lines of plane B's scroll table one at a time, at 68 cycles a line. Lines 16 apart always share a speed, so the loop can take each speed once: 44 cycles a line. | 4,190, every frame | Same memory |
+| S2 | **Plane A's per-line scroll fill** (`00A4F2`) writes the same value into 224 lines every frame. Skip it when the value hasn't changed. | 3,150 on three frames in four | Same memory |
+
+With those and everything in the list above, the stage's worst stretch should average about
+93% of a frame, though its heaviest frames (129%) would probably still run late.
+
 ## What isn't in the list yet
 
-- **The space shooter's own code.** `00391C` costs 14,000 cycles a frame there and almost
-  nothing elsewhere, and the background routine costs 12,900. Neither has been read for that
-  stage. It's the worst stage, so it's the next thing to read.
 - **Bosses.** The bot can't beat one, so none has been profiled.
 - **Combination weapons.** No profile uses one.
 - **Object handlers.** The costliest kinds (the jungle soldier at 2,400 cycles each, the
@@ -86,7 +97,7 @@ frame on the airship, 5,900 on the space shooter).
 ## Order of work
 
 1. ~~Decide on ROM size.~~ Done.
-2. Read the space shooter's stage code and its background, and profile a boss or two.
+2. ~~Read the space shooter's stage code.~~ Done. Profiling bosses is under way.
 3. Build item 1 (background) first: largest single saving, little new code, and it helps
    every scrolling stage.
 4. Then the sound items (2, 3, 11, 14), which help every frame of the game.

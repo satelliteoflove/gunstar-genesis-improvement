@@ -97,6 +97,13 @@ moved and collided once before its own code has run. No visible effect seen.
 carries on from where the failed search stopped, so it only checks one record past the
 range. Harmless as far as could be seen.
 
+**Player 2's ship in the space shooter can't be hurt by enemy attacks.** (`shooter.md`)
+At `00B50E`, a hit on kind `$540` (player 2's ship) skips the loss of vitality. In a 70
+second run without topping up vitality, player 1 lost 147 and player 2 lost nothing, though
+player 2 was marked as hit in 11 frames. The test for that kind is explicit, so it may be
+deliberate; the branch it takes also lets every attack overlapping player 2 in a frame
+register, where a normal player takes only the first. Seen in a run.
+
 **A stage-list enemy is lost for good if its part of the pool is full** when the camera
 reaches it. (`objects.md`) Not seen happening.
 
