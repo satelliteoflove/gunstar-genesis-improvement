@@ -4,7 +4,7 @@ counting the frames the game ran late.
 
     from gunstar import Gunstar
     g = Gunstar()
-    g.start(stage=0)            # stage 0 to 3, as the stage select lists them left to right
+    g.start(stage=0)            # stage 0 to 3, as the stage select lists them left to right; 4 to 6 after
     g.step(60, 'RIGHT+B')
     g.late                      # frames since start() in which the game didn't finish its work
 
@@ -20,7 +20,9 @@ from play import Game
 
 FRAMES_DONE = 0xA280
 SCREEN = 0xA284
-TITLE, WEAPONS, STAGES, PLAYING = 0x08, 0x20, 0x28, 0x38
+TITLE, WEAPONS, STAGES, LOADING, PLAYING = 0x08, 0x20, 0x28, 0x34, 0x38
+STAGE = 0xA204                  # the stage number times 4: 0 to 12 for the four on the stage select, 16 to 24 after
+STAGES_DONE = 0xA208            # one bit for each of the first four stages finished
 
 
 class Gunstar(Game):
@@ -94,9 +96,18 @@ class Gunstar(Game):
             if self.frame > limit * 2:
                 raise TimeoutError('never reached the stage select')
         self.step(90)
-        for _ in range(stage):
+        for _ in range(stage if stage < 4 else 0):
             self.press('RIGHT', 4, 20)
+        while self.screen not in (LOADING, PLAYING):
+            self.step(1, 'START' if self.frame % 30 < 4 else '')
+        if stage >= 4:
+            # Stages 5 to 7 aren't on the stage select. The loading screen reads the stage
+            # (FFA204, the stage number times 4) on its second frame, so change it on the first.
+            if self.screen != LOADING or self.word(SCREEN + 2) != 0:
+                raise RuntimeError('missed the loading screen')
+            self.poke(STAGE + 1, stage * 4)
+            self.poke(STAGES_DONE, 0x0F)
         while self.screen != PLAYING:
-            self.press('START', 4, 26)
+            self.step(1)
         self.video = self.finished = 0
         return self
