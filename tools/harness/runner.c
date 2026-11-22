@@ -34,6 +34,12 @@
  *                         back to it; answers "ok" or "no"
  *        save FILE / load FILE   the same, to and from a file
  *        shot FILE        write the picture as a PNG; answers "ok"
+ *        step2 N B1 B2    as step, with pad 2 holding B2
+ *        hits ADDR...     with the profiling core, answers with "executions cycles"
+ *                         so far for each hex address, on one line
+ *        calls FILE       with the profiling core, write "parent site routine calls
+ *                         cycles": the cycles spent in calls of routine made from site
+ *                         while inside parent, callees included
  *        prof FILE        with a core that counts executions of each 68000
  *                         instruction, write the counts so far as -P does;
  *                         answers "no" with any other core
@@ -497,6 +503,7 @@ int main(int argc, char **argv)
                 fputs(core.ser(slots[n], sn) ? "ok\n" : "no\n", proto);
             } else if (sscanf(line, "back %d", &n) == 1 && n >= 0 && n < 64) {
                 fputs(slots[n] && core.unser(slots[n], sn) ? "ok\n" : "no\n", proto);
+                if (dlsym(core.h, "retro_trace_depth")) *(int *)dlsym(core.h, "retro_trace_depth") = 0;
             } else if (sscanf(line, "save %3999[^\n]", arg) == 1) {
                 FILE *sf = fopen(arg, "wb");
                 int ok = sf && core.ser(sbuf, sn) && fwrite(sbuf, 1, sn, sf) == sn;
@@ -505,6 +512,7 @@ int main(int argc, char **argv)
             } else if (sscanf(line, "load %3999[^\n]", arg) == 1) {
                 FILE *lf = fopen(arg, "rb");
                 int ok = lf && fread(sbuf, 1, sn, lf) == sn && core.unser(sbuf, sn);
+                if (dlsym(core.h, "retro_trace_depth")) *(int *)dlsym(core.h, "retro_trace_depth") = 0;
                 if (lf) fclose(lf);
                 fputs(ok ? "ok\n" : "no\n", proto);
             } else if (sscanf(line, "shot %3999[^\n]", arg) == 1) {
@@ -519,6 +527,43 @@ int main(int argc, char **argv)
                 }
                 if (trace_hits && trace_cycles) write_profile(arg);
                 fputs(trace_hits && trace_cycles ? "ok\n" : "no\n", proto);
+            } else if (sscanf(line, "calls %3999[^\n]", arg) == 1) {
+                /* with the profiling core, write "parent site routine calls cycles" for
+                   every call finished so far, added up by those three */
+                struct edge { unsigned site, routine, calls, parent; unsigned long long cycles; } *e =
+                    dlsym(core.h, "retro_trace_edges");
+                FILE *cf = e ? fopen(arg, "w") : NULL;
+                if (cf) {
+                    for (unsigned i = 0; i < 0x20000; i++)
+                        if (e[i].calls)
+                            fprintf(cf, "%06x %06x %06x %u %llu\n", e[i].parent, e[i].site, e[i].routine,
+                                    e[i].calls, e[i].cycles);
+                    fclose(cf);
+                }
+                fputs(cf ? "ok\n" : "no\n", proto);
+            } else if (!strncmp(line, "hits ", 5)) {
+                /* executions and cycles so far of each hex address given, on one line */
+                char *q = line + 5, *end;
+                if (!trace_hits) {
+                    trace_hits = dlsym(core.h, "retro_trace_hits");
+                    trace_cycles = dlsym(core.h, "retro_trace_cycles");
+                }
+                if (!trace_hits || !trace_cycles) {
+                    fputs("no\n", proto);
+                } else {
+                    for (;;) {
+                        unsigned long at = strtoul(q, &end, 16);
+                        if (end == q) break;
+                        fprintf(proto, "%u %u ", trace_hits[(at & 0xffffff) >> 1], trace_cycles[(at & 0xffffff) >> 1]);
+                        q = end;
+                    }
+                    fputs("\n", proto);
+                }
+            } else if (sscanf(line, "step2 %d %1999s %1999s", &n, arg, arg + 2000) == 3) {
+                pads[0] = strcmp(arg, "-") ? parse_buttons(arg) : 0;
+                pads[1] = strcmp(arg + 2000, "-") ? parse_buttons(arg + 2000) : 0;
+                while (n-- > 0) core.run();
+                write_ram(proto);
             } else if (!strcmp(line, "quit")) {
                 break;
             } else {

@@ -2,7 +2,8 @@
 # Builds build/picodrive_trace_libretro.so: PicoDrive with a count of the
 # executions and cycles of every 68000 instruction address. It copies PicoDrive's
 # source from build/picodrive-src (get_picodrive.sh fetches it, at commit 6c66738)
-# to build/picodrive and patches the copy.
+# to build/picodrive and patches the copy. The patch also keeps a shadow of the 68000's
+# call stack, for the cycles spent inside each call (the runner's "calls" command).
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
 src=${PICODRIVE_SRC:-$root/build/picodrive-src}

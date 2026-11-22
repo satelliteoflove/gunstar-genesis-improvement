@@ -68,6 +68,22 @@ class Game:
         self.frame += frames
         return self
 
+    def step2(self, frames=1, buttons='', buttons2=''):
+        """As step, with pad 2 holding buttons2."""
+        self._send(f'step2 {frames} {buttons or "-"} {buttons2 or "-"}')
+        ram = self.runner.stdout.read(0x10000)
+        if len(ram) != 0x10000:
+            raise RuntimeError('the runner has gone')
+        self.ram = ram
+        self.frame += frames
+        return self
+
+    def hits(self, *addresses):
+        """(executions, cycles) so far for each address, on the profiling core."""
+        self._send('hits ' + ' '.join(f'{a:x}' for a in addresses))
+        numbers = list(map(int, self.runner.stdout.readline().split()))
+        return list(zip(numbers[::2], numbers[1::2]))
+
     def poke(self, address, value):
         """Set a byte of RAM, address as FFxxxx or just xxxx."""
         self._answer(f'poke {address & 0xFFFF | 0xFF0000:x} {value & 0xFF:x}')

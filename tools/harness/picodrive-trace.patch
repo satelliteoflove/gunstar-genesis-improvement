@@ -1,8 +1,8 @@
 diff --git a/cpu/fame/famec.c b/cpu/fame/famec.c
-index b0ee0f0..ebd444a 100644
+index b0ee0f07..99b9f52b 100644
 --- a/cpu/fame/famec.c
 +++ b/cpu/fame/famec.c
-@@ -254,10 +254,16 @@
+@@ -254,10 +254,21 @@
  
  #else
  
@@ -16,19 +16,85 @@ index b0ee0f0..ebd444a 100644
 +        trace_d = trace_c - ctx->io_cycle_counter; \
 +        retro_trace_hits[trace_i]++; \
 +        if (trace_d > 0) retro_trace_cycles[trace_i] += trace_d; \
++        retro_trace_now += trace_d > 0 ? trace_d : 0; \
++        if ((Opcode & 0xffc0) == 0x4e80 || (Opcode & 0xff00) == 0x6100) \
++            trace_enter(trace_i << 1, GET_PC, AREG(7)); \
++        else if (Opcode == 0x4e75 || Opcode == 0x4e73 || Opcode == 0x4e77) \
++            trace_leave(AREG(7)); \
      } while (ctx->io_cycle_counter > 0);
  
  #define RET(A) { \
-@@ -526,6 +532,7 @@ extern M68K_CONTEXT PicoCpuFS68k;
+@@ -526,6 +537,60 @@ extern M68K_CONTEXT PicoCpuFS68k;
  /* Custom function handler */
  typedef void (*opcode_func)(M68K_CONTEXT *ctx);
  
 +unsigned int retro_trace_hits[0x800000], retro_trace_cycles[0x800000];
++
++/* A shadow of the 68000's call stack, for cycles spent inside each call, callees
++   included. A call is a jsr, a bsr or an exception. It is over when the stack pointer
++   has risen past where it stood on entry, which also copes with routines that drop
++   their caller's return address. Totals are kept for each (parent, call site, routine):
++   the parent is the routine the call was made inside, by this stack, so a routine
++   reached with a jmp counts as part of the one that jumped. An exception's call site
++   is ffff00 plus its vector number. */
++#define TRACE_EDGES 0x20000
++struct retro_trace_edge { unsigned int site, routine, calls, parent; unsigned long long cycles; };
++struct retro_trace_edge retro_trace_edges[TRACE_EDGES];
++unsigned long long retro_trace_now;
++int retro_trace_depth;
++static struct { unsigned int site, routine, sp; unsigned long long start; } trace_stack[512];
++
++static void trace_enter(unsigned int site, unsigned int routine, unsigned int sp)
++{
++    if (retro_trace_depth < 512) {
++        trace_stack[retro_trace_depth].site = site;
++        trace_stack[retro_trace_depth].routine = routine & 0xffffff;
++        trace_stack[retro_trace_depth].sp = sp;
++        trace_stack[retro_trace_depth].start = retro_trace_now;
++    }
++    retro_trace_depth++;
++}
++
++static void trace_leave(unsigned int sp)
++{
++    while (retro_trace_depth > 0) {
++        int top = retro_trace_depth - 1;
++        unsigned int at;
++        struct retro_trace_edge *e;
++        if (top < 512) {
++            if (trace_stack[top].sp >= sp)
++                break;
++            unsigned int parent = top > 0 && top - 1 < 512 ? trace_stack[top - 1].routine : 0xffffff;
++            at = (trace_stack[top].site * 2654435761u ^ trace_stack[top].routine * 40503u ^ parent * 97u) % TRACE_EDGES;
++            for (;;) {
++                e = &retro_trace_edges[at];
++                if (!e->calls || (e->site == trace_stack[top].site && e->routine == trace_stack[top].routine
++                                  && e->parent == parent))
++                    break;
++                at = (at + 1) % TRACE_EDGES;
++            }
++            e->site = trace_stack[top].site;
++            e->routine = trace_stack[top].routine;
++            e->parent = parent;
++            e->calls++;
++            e->cycles += retro_trace_now - trace_stack[top].start;
++        }
++        retro_trace_depth--;
++    }
++}
  static opcode_func JumpTable[0x10000];
  
  // exception cycle table (taken from musashi core)
+@@ -741,6 +806,7 @@ static FAMEC_EXTRA_INLINE u32 execute_exception(M68K_CONTEXT *ctx, s32 vect, u32
+ #endif
+ 
+ 	// SET_PC(newPC)
++	trace_enter(0xffff00 + vect, newPC, AREG(7));
+ 
+ 	POST_IO
+ 
 diff --git a/pico/videoport.c b/pico/videoport.c
-index 87cd132..759c6f1 100644
+index 87cd1327..759c6f1c 100644
 --- a/pico/videoport.c
 +++ b/pico/videoport.c
 @@ -787,6 +787,7 @@ static NOINLINE void DmaFill(int data)

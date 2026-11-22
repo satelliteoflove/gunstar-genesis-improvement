@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """A crude player, for getting the game to do real work while something measures it.
 
-    tools/harness/bot.py STAGE FRAMES [--seed N] [--core blastem|trace] [--prof FILE]
-                         [--sheet FILE] [--mortal] [--log FILE]
+    tools/harness/bot.py STAGE FRAMES [--seed N] [--style NAME] [--core blastem|trace]
+                         [--prof FILE [--window A:B]] [--sheet FILE] [--mortal] [--log FILE]
 
 It runs right, shoots, and jumps now and then, and its vitality is topped up every second
 so it lives (--mortal leaves it alone). It prints the late frames in each second of play.
---prof needs the profiling core (tools/harness/build_trace_core.sh) and writes
-"address executions cycles" for every 68000 instruction run during the stage. --log writes
+--prof needs the profiling core (tools/harness/build_trace_core.sh, and --core trace). It
+writes "address executions cycles" for every 68000 instruction run, and FILE.calls with the
+cycles spent inside each call (see calltree.py). Both are totals since power-on, so FILE0
+and FILE.calls0 hold the totals as the stage began, for hot.py and calltree.py to take away.
+--window A:B makes that the stretch from second A of play to second B. --log writes
 "frame done screen" for every frame. --sheet writes a contact sheet, which shows the game
 and so belongs in scratch/.
 """
@@ -24,16 +27,30 @@ CORES = {'blastem': os.path.join(ROOT, 'build', 'cores', 'blastem', 'blastem_lib
          'trace': os.path.join(ROOT, 'build', 'picodrive_trace_libretro.so'),
          'picodrive': os.path.join(ROOT, 'build', 'cores', 'picodrive', 'picodrive_libretro.so')}
 VITALITY = 0xA424
+STYLES = {
+    'mixed': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C', 'B', 'LEFT+B', 'RIGHT+DOWN+B', 'UP+B+C'],
+    'right': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C'],
+    'stay': ['B', 'B', 'LEFT+B', 'RIGHT+B', 'UP+B', 'B+C'],
+}
 
 
-def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False):
+def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False,
+         style='mixed', window=None):
     g = Gunstar(core=CORES[core])
     g.start(stage)
     rnd = random.Random(seed)
     shots, per_second = [], []
+    first, last = window or (0, frames // 60)
     out = open(log, 'w') if log else None
     for second in range(frames // 60):
-        buttons = rnd.choice(['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C', 'B', 'LEFT+B', 'RIGHT+DOWN+B', 'UP+B+C'])
+        if prof and second == first:        # where the counts stood when the stretch began
+            g._answer(f'prof {os.path.abspath(prof)}0')
+            g._answer(f'calls {os.path.abspath(prof)}.calls0')
+        if prof and second == last:
+            g._answer(f'prof {os.path.abspath(prof)}')
+            g._answer(f'calls {os.path.abspath(prof)}.calls')
+            prof = None
+        buttons = rnd.choice(STYLES[style])
         before = g.late
         for _ in range(60):
             g.step(1, buttons)
@@ -50,6 +67,7 @@ def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=Fa
             shots.append((f'{second}s late {g.late} scr {g.screen:x}', path))
     if prof:
         g._answer(f'prof {os.path.abspath(prof)}')
+        g._answer(f'calls {os.path.abspath(prof)}.calls')
     if sheet:
         from PIL import Image, ImageDraw
         pictures = [Image.open(p).convert('RGB').resize((320, 224)) for _, p in shots]
@@ -80,8 +98,11 @@ def main():
     ap.add_argument('--sheet')
     ap.add_argument('--log')
     ap.add_argument('--mortal', action='store_true')
+    ap.add_argument('--style', default='mixed', choices=sorted(STYLES))
+    ap.add_argument('--window', help='A:B, the seconds of play --prof covers')
     a = ap.parse_args()
-    play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log)
+    window = tuple(map(int, a.window.split(':'))) if a.window else None
+    play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window)
 
 
 if __name__ == '__main__':
