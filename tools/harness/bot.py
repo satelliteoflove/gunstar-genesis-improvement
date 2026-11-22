@@ -2,10 +2,12 @@
 """A crude player, for getting the game to do real work while something measures it.
 
     tools/harness/bot.py STAGE FRAMES [--seed N] [--style NAME] [--core blastem|trace]
+                         [--players 2] [--weapon NAME] [--weapon2 NAME]
                          [--prof FILE [--window A:B]] [--sheet FILE] [--mortal] [--log FILE]
 
 It runs right, shoots, and jumps now and then, and its vitality is topped up every second
-so it lives (--mortal leaves it alone). It prints the late frames in each second of play.
+so it lives (--mortal leaves it alone). --style picks the mix of moves. With --players 2 a
+second bot plays on pad 2. --weapon is force, lightning, chaser or flame. It prints the late frames in each second of play.
 --prof needs the profiling core (tools/harness/build_trace_core.sh, and --core trace). It
 writes "address executions cycles" for every 68000 instruction run, and FILE.calls with the
 cycles spent inside each call (see calltree.py). Both are totals since power-on, so FILE0
@@ -26,7 +28,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 CORES = {'blastem': os.path.join(ROOT, 'build', 'cores', 'blastem', 'blastem_libretro.so'),
          'trace': os.path.join(ROOT, 'build', 'picodrive_trace_libretro.so'),
          'picodrive': os.path.join(ROOT, 'build', 'cores', 'picodrive', 'picodrive_libretro.so')}
-VITALITY = 0xA424
+VITALITY, VITALITY2 = 0xA424, 0xA624
+WEAPONS = ['force', 'lightning', 'chaser', 'flame']
 STYLES = {
     'mixed': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C', 'B', 'LEFT+B', 'RIGHT+DOWN+B', 'UP+B+C'],
     'right': ['RIGHT+B', 'RIGHT+B', 'RIGHT+B', 'RIGHT+B+C'],
@@ -34,12 +37,36 @@ STYLES = {
 }
 
 
-def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False,
-         style='mixed', window=None):
+def begin(stage, core='blastem', players=1, weapon=0, weapon2=None):
     g = Gunstar(core=CORES[core])
-    g.start(stage)
+    g.start(stage, weapon=weapon, players=players, weapon2=weapon2)
+    g.players = players
+    return g
+
+
+def second_of_play(g, rnd, style, mortal=False, each_frame=None):
+    """Hold one choice of buttons on each pad for a second, then top up vitality."""
+    buttons = rnd.choice(STYLES[style])
+    buttons2 = rnd.choice(STYLES[style]) if g.players == 2 else ''
+    for _ in range(60):
+        g.both(1, buttons, buttons2)
+        if each_frame:
+            each_frame()
+    if g.screen == PLAYING:
+        if not mortal:
+            g.poke(VITALITY + 1, 100)
+            if g.players == 2:
+                g.poke(VITALITY2 + 1, 100)
+    else:
+        g.press('START', 4, 26)                 # get through whatever came up between stages
+
+
+def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=False, log=None, quiet=False,
+         style='mixed', window=None, players=1, weapon=0, weapon2=None):
+    g = begin(stage, core, players, weapon, weapon2)
     rnd = random.Random(seed)
     shots, per_second = [], []
+    out = open(log, 'w') if log else None
     first, last = window or (0, frames // 60)
     out = open(log, 'w') if log else None
     for second in range(frames // 60):
@@ -50,17 +77,10 @@ def play(stage, frames, seed=1, core='blastem', prof=None, sheet=None, mortal=Fa
             g._answer(f'prof {os.path.abspath(prof)}')
             g._answer(f'calls {os.path.abspath(prof)}.calls')
             prof = None
-        buttons = rnd.choice(STYLES[style])
         before = g.late
-        for _ in range(60):
-            g.step(1, buttons)
-            if out:
-                out.write(f'{g.video} {g.done} {g.screen:x}\n')
+        second_of_play(g, rnd, style, mortal,
+                       (lambda: out.write(f'{g.video} {g.done} {g.screen:x}\n')) if out else None)
         per_second.append(g.late - before)
-        if not mortal and g.screen == PLAYING:
-            g.poke(VITALITY + 1, 100)
-        if g.screen != PLAYING:
-            g.press('START', 4, 26)             # get through whatever came up between stages
         if sheet and second % 10 == 0:
             path = f'{sheet}.{second:04d}.png'
             g.shot(path)
@@ -100,9 +120,14 @@ def main():
     ap.add_argument('--mortal', action='store_true')
     ap.add_argument('--style', default='mixed', choices=sorted(STYLES))
     ap.add_argument('--window', help='A:B, the seconds of play --prof covers')
+    ap.add_argument('--players', type=int, default=1, choices=(1, 2))
+    ap.add_argument('--weapon', default='force', choices=WEAPONS)
+    ap.add_argument('--weapon2', choices=WEAPONS)
     a = ap.parse_args()
     window = tuple(map(int, a.window.split(':'))) if a.window else None
-    play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window)
+    play(a.stage, a.frames, a.seed, a.core, a.prof, a.sheet, a.mortal, a.log, style=a.style, window=window,
+         players=a.players, weapon=WEAPONS.index(a.weapon),
+         weapon2=WEAPONS.index(a.weapon2) if a.weapon2 else None)
 
 
 if __name__ == '__main__':

@@ -489,7 +489,7 @@ int main(int argc, char **argv)
         sbuf = malloc(sn);
         while (fgets(line, sizeof line, stdin)) {
             line[strcspn(line, "\n")] = 0;
-            if (sscanf(line, "step %d %3999s", &n, arg) == 2) {
+            if (!strncmp(line, "step ", 5) && sscanf(line, "step %d %3999s", &n, arg) == 2) {
                 pads[0] = strcmp(arg, "-") ? parse_buttons(arg) : 0;
                 while (n-- > 0) core.run();
                 write_ram(proto);
