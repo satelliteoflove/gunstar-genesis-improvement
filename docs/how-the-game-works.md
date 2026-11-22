@@ -80,24 +80,27 @@ work came to about 135,000 against the 127,856 available.
 | Routine | Cycles | What it is |
 |---|---|---|
 | `01F8EA` | 0 | Nothing (a bare `rts`). The code after it at `01F8EC` toggles a debug display; see below. |
-| `01F6F6` | 3,500 | Not read yet |
-| `00A630` | small | Not read yet |
-| `00B188` | 20,500 | Background and scrolling (probably; not read yet) |
+| `01F6F6` | 3,500 | Moves every object by its speed, and shifts them against the camera's movement |
+| `00A630` | small | Moves the camera |
+| `00B188` | 20,500 | Collisions between objects: builds a hit box for each object that has one, sorts them into eight lists, and tests players against enemy attacks, enemies against the players' shots, and things standing on platforms against the platforms |
 | `001E6E` | 1,800 | Empties the sprite list's 64 layers |
 | `01F686` | small | A pause-screen check |
-| `00F0E2` | 16,400 | The players (`00F158` once for each) |
-| `018BE6` | 15,400 | The players' shots (`0196F4` for each shot) |
-| `00391C`, `038882`, `0295D0` | 1,400 | Not read yet |
+| `00F0E2` | 16,400 | The players (`00F158` once for each): state, weapon, tests against the ground |
+| `018BE6` | 15,400 | The players' shots, 22 records at `BFC0` (`0196F4` for each flame segment) |
+| `00391C` | 1,400 here | Stage-specific code. Small on the airship, but 14,000 on the space shooter |
+| `038882`, `0295D0` | small | Not read yet |
 | `01ABC8` | 13,600 | Every other object: enemies, their shots, explosions, items |
-| `00A82A` | 1,900 | Copies the pads into the two player objects and runs their control step |
+| `00A82A` | 1,900 | The status bar, and a second player joining in |
 | `01F914` | small | Timers |
 | `001C32` | 23,600 | Builds the sprite table from every object that wants drawing |
-| `00A37A` | 9,000 | Collisions (probably; not read yet) |
+| `00A37A` | 9,000 | The background: rebuilds the leading row or column of the tile map and queues it for video memory |
 | `0013A0` | 0 | The debug display's end of frame |
 
-Outside `01F566`, the sound driver costs about 12,500 cycles each time it runs. It runs on
-late frames too, so in that stretch it came to 17,700 for each finished frame. The video
-update `000D36` was 2,200 and the pads 1,500.
+Outside `01F566`, the sound driver costs about 12,500 cycles each time it runs. It runs
+again on a late frame, but by then the frame is already lost, so only the first run counts
+against the frame. The video update `000D36` was 2,200 and the pads 1,500. The profiling
+emulator charges much less for DMA than the hardware takes, so the video update's real cost
+is higher than that; `tools/harness/work.py` on BlastEm is the measure to trust for it.
 
 No one routine is the problem. The time is spread over six or seven systems of similar size,
 which is why the game has no easy fix, and also why a modest saving in each would be enough
@@ -137,11 +140,11 @@ and single-sprite ones through `001EE2`. `docs/notes/sprites.md` has the formats
 
 ## Sound
 
-The driver at `065600` runs on the 68000, once every vertical blank. It keeps tracks of
-`$30` bytes each from `F840`, reads note data a byte at a time with commands from `E0` up,
-and sends drum samples to a small Z80 program through `A01FFF`. It looks like one of the
-family of Sega drivers known as SMPS, but that hasn't been confirmed. See
-`docs/notes/sound.md`.
+The driver at `065600` runs on the 68000, once every vertical blank. It is Sega's SMPS 68k,
+from the same line as Sonic 1's driver: tracks of `$30` bytes each from `F840`, note data
+read a byte at a time with commands from `E0` up, and drum samples played by a small Z80
+program. About a third of each call goes on writes to the sound chip, most of which repeat
+what the chip already holds. See `docs/notes/sound.md`.
 
 ## Stages
 
