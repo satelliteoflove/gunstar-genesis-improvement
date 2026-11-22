@@ -495,6 +495,25 @@ int main(int argc, char **argv)
                 write_ram(proto);
             } else if (!strcmp(line, "ram")) {
                 write_ram(proto);
+            } else if (sscanf(line, "section %d", &n) == 1) {
+                /* one section of BlastEm's saved state, by number (4 is the YM2612, 5 the
+                   PSG): its length as four bytes, high first, then its bytes; a length of
+                   zero if there is none */
+                const uint8_t *st = sbuf, *found = NULL;
+                size_t found_n = 0;
+                if (core.ser(sbuf, sn))
+                    for (size_t at = 8; at + 6 <= sn; ) {
+                        const unsigned id = st[at] << 8 | st[at + 1];
+                        const size_t len = (size_t)st[at + 2] << 24 | (size_t)st[at + 3] << 16 |
+                                           (size_t)st[at + 4] << 8 | (size_t)st[at + 5];
+                        if (at + 6 + len > sn || (!id && !len)) break;
+                        if (id == (unsigned)n) { found = st + at + 6; found_n = len; break; }
+                        at += 6 + len;
+                    }
+                uint8_t head[4] = { found_n >> 24, found_n >> 16, found_n >> 8, found_n };
+                fwrite(head, 1, 4, proto);
+                if (found_n) fwrite(found, 1, found_n, proto);
+                fflush(proto);
             } else if (!strcmp(line, "video")) {
                 /* video memory, the palette and the vertical scroll values, 65,792 bytes,
                    taken from BlastEm's saved state (section 3: two bytes, then these);

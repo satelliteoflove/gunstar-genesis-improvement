@@ -5,3 +5,4 @@ F000 F6FF the queue of transfers to video memory and the buffers some of them ar
 F70C F70F where the queue and its buffers have got to
 FF30 FF33 the frame-time meter that tools/build_rom.py --meter adds
 FF40 FF63 the patch's own memory: the rows and columns of background it last built and sent, and the scroll value it last filled with
+E800 EA0F the patch's copy of what the sound chip was last given, and its flags

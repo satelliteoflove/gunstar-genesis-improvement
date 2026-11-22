@@ -4,7 +4,7 @@
     tools/harness/same.py [--rom-a ROM] [--rom-b ROM] [--core-a NAME] [--core-b NAME]
                           [--stage N] [--frames N] [--seed N] [--style NAME]
                           [--players 2] [--weapon NAME] [--state FILE] [--ignore FILE]
-                          [--mortal] [--no-video] [--verbose]
+                          [--mortal] [--no-video] [--sound] [--verbose]
 
 This is the test an optimized ROM has to pass: given the same buttons for the same frame
 of game, it must leave the same memory behind as the original. The two runs won't keep
@@ -34,6 +34,13 @@ how far that has got depends on timing and not on the frame of game. While eithe
 loader has a job (FFF720), and for two frames each side, the loader's own memory and the
 tile graphics in video memory are let differ; they have to agree again once it's done,
 and the planes' tile tables are compared throughout.
+
+--sound compares sound as well: what the YM2612 and the PSG have been told (their
+registers, from BlastEm's state) and the sound driver's own RAM. The driver runs once
+every video frame, so its state only lines up between two runs while neither has had a
+late frame; sound is compared from the start up to the first late frame in either run,
+and the line it prints says how many frames that was. Use it on scenes that don't slow
+down.
 
 --state FILE starts both runs from a state saved earlier on BlastEm's core, instead of
 playing the first ROM into --stage.
@@ -73,6 +80,7 @@ def ignored(path):
 
 
 LOADER_JOB = 0xF720
+DRIVER = (0xF800, 0xFB8F)   # the sound driver's own RAM
 TILES = 0xC000          # video memory below this holds tile graphics; the planes' tables are above
 # What the graphics loader works in: its unpacking buffer, its own variables, and a flag.
 LOADER = ((0xB400, 0xB7FF), (0xF720, 0xF733), (0xF754, 0xF755))
@@ -124,7 +132,8 @@ def run(rom, core, a, state):
         if g.byte(FINISHED) == 1:
             frame = (g.done - start) & 0xFFFF
             if frame not in seen:
-                seen[frame] = (g.ram, None if a.no_video else zlib.compress(b''.join(g.vdp()), 1))
+                seen[frame] = (g.ram, None if a.no_video else zlib.compress(b''.join(g.vdp()), 1),
+                               g.sound() if getattr(a, 'sound', False) and not g.late else None)
     late = g.late
     g.close()
     return seen, late
@@ -145,6 +154,7 @@ def main():
     ap.add_argument('--mortal', action='store_true', help='leave the players their ordinary vitality')
     ap.add_argument('--state', help='a BlastEm state to start both runs from')
     ap.add_argument('--no-video', action='store_true')
+    ap.add_argument('--sound', action='store_true', help="compare the sound chips and the driver's RAM too")
     ap.add_argument('--ignore', default=os.path.join(HERE, 'same_ignore.txt'))
     ap.add_argument('--verbose', action='store_true')
     a = ap.parse_args()
@@ -163,8 +173,18 @@ def main():
     busy = [i for i, frame in enumerate(both)
             if any(seen[frame][0][LOADER_JOB:LOADER_JOB + 2] != b'\0\0' for seen in (seen_a, seen_b))]
     loading = {both[j] for i in busy for j in range(max(0, i - 2), min(len(both), i + 3))}
+    sound, heard = None, 0
     for frame in both:
-        (ram_a, video_a), (ram_b, video_b) = seen_a[frame], seen_b[frame]
+        (ram_a, video_a, sound_a), (ram_b, video_b, sound_b) = seen_a[frame], seen_b[frame]
+        if sound_a is not None and sound_b is not None:
+            # No late frame yet in either run, so the sound driver has run once a frame in both.
+            heard += 1
+            if sound is None and sound_a != sound_b:
+                sound = (frame, 'the sound chips: ' + ' '.join(
+                    f'{i:03X}' for i in range(len(sound_a)) if sound_a[i] != sound_b[i]))
+            if sound is None and ram_a[DRIVER[0]:DRIVER[1] + 1] != ram_b[DRIVER[0]:DRIVER[1] + 1]:
+                sound = (frame, "the driver's RAM: " + ' '.join(
+                    f'{i:04X}' for i in range(DRIVER[0], DRIVER[1] + 1) if ram_a[i] != ram_b[i]))
         if video is None and video_a != video_b:
             va, vb = zlib.decompress(video_a), zlib.decompress(video_b)
             where = [i for i in range(TILES if frame in loading else 0, len(va)) if va[i] != vb[i]]
@@ -199,11 +219,19 @@ def main():
     wrong = dict(first)
     if video:
         wrong['video'] = video
+    if getattr(a, 'sound', False):
+        print(f'  sound compared in the first {heard} frames, up to the first late frame')
+        if sound:
+            wrong['sound'] = sound
+            print(f'  DIFFERS  in sound first at frame {sound[0]}: {sound[1][:120]}')
+        elif not heard:
+            print('  no frames to compare sound in')
+            wrong['sound'] = None
     if not both:
         print('nothing to compare')
         return 1
     print('same game' if not wrong else f'{len(first)} pages of RAM differ that should not'
-          + (', and the video chip differs' if video else ''))
+          + (', and the video chip differs' if video else '') + (', and the sound differs' if 'sound' in wrong else ''))
     return 1 if wrong else 0
 
 

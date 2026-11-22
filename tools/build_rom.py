@@ -9,6 +9,7 @@ With no arguments it writes build/gunstar-patched.md: the original game with eve
 of the patch in patch/*.s assembled into it (tools/asm.py). New code goes in space added
 after the original megabyte, and the header's size is corrected. --only and --without
 choose pieces by file name, so each can be measured and tested apart from the rest.
+A piece listed in HELD below is left out unless --only names it.
 
 --slow N writes build/gunstar-slow.md: the original game with a delay of about 10*N
 cycles added to every frame's work. It plays the same game with more late frames, which
@@ -106,12 +107,21 @@ def instruction_starts():
     return starts
 
 
+# Pieces that are written but aren't built unless asked for with --only, each with why.
+HELD = {
+    'sound': "waits on a decision about the game's sample-end bug (docs/bugs.md)",
+}
+
+
 def pieces_named(only=None, without=()):
     names = sorted(f[:-2] for f in os.listdir(PATCH) if f.endswith('.s'))
     for name in list(only or []) + list(without):
         if name not in names:
             sys.exit(f'patch/{name}.s does not exist')
-    return [n for n in names if (not only or n in only) and n not in without]
+    for name in sorted(HELD):
+        if name in names and not (only and name in only):
+            print(f'left out: {name} ({HELD[name]})')
+    return [n for n in names if (n in only if only else n not in HELD) and n not in without]
 
 
 def patch(rom, names, quiet=False):

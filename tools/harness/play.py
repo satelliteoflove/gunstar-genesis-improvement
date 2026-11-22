@@ -101,6 +101,27 @@ class Game:
             raise RuntimeError('the runner has gone')
         return data[:0x10000], data[0x10000:0x10080], data[0x10080:]
 
+    def section(self, number):
+        """One section of BlastEm's saved state, as bytes: 4 is the YM2612, 5 the PSG."""
+        self._send(f'section {number}')
+        length = int.from_bytes(self.runner.stdout.read(4), 'big')
+        return self.runner.stdout.read(length) if length else b''
+
+    def sound(self):
+        """What the sound chips have been told, without anything that depends on timing.
+
+        From BlastEm's state: the YM2612's registers (but not 2A and 2B, the sample
+        channel, which the Z80 writes), each channel's latched frequency and key state,
+        and the PSG's tones, volumes and noise setting.
+        """
+        ym, psg = self.section(4), self.section(5)
+        if len(ym) < 581 or len(psg) < 25:
+            return b''
+        registers = bytearray(ym[:287])                 # 21-B7 of each half
+        registers[0x2A - 0x21] = registers[0x2B - 0x21] = 0
+        channels = b''.join(ym[527 + 8 * c + 4:527 + 8 * c + 8] for c in range(6)) + ym[575:581]
+        return bytes(registers) + channels + psg[2:10] + psg[18:22] + psg[23:25]
+
     def keep(self, slot=0):
         self._answer(f'keep {slot}')
         self.kept[slot] = self.frame
