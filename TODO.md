@@ -10,8 +10,13 @@ What's been found so far is in `docs/how-the-game-works.md`.
 - [x] Profile by routine and by call tree.
 - [x] Reproduce real slowdown: two players with flame on the airship climb loses 15 to 24
       frames a second.
-- [ ] Read each subsystem and write it up in `docs/notes/`: sound driver, sprites and video
-      updates, background and scrolling, players and their shots, objects and collisions.
+- [x] Read each subsystem and write it up in `docs/notes/`: sound driver, sprites and video
+      updates, background and collisions, players and their shots, objects.
+- [ ] Read the space shooter's own code (`00391C`, 14,000 cycles a frame there) and what the
+      background routine does on that stage (12,900).
+- [ ] Check the notes' main claims by hand before building on them. They were written by
+      separate readers; the figures were taken from the profiles but the estimates of savings
+      haven't been tested.
 - [ ] Identify the screens and object kinds that haven't been named.
 - [x] Reach stages 5 to 7 (by setting the stage variable on the loading screen). The space
       shooter, stage 6, is the worst so far: 30 frames late in a second.
@@ -22,7 +27,10 @@ What's been found so far is in `docs/how-the-game-works.md`.
 
 ## Performance
 
-- [ ] List the candidate optimizations with what each should save, in `docs/optimization-plan.md`.
+- [x] List the candidate optimizations with what each should save, in `docs/optimization-plan.md`:
+      about 21,000 cycles a frame (16%) on paper.
+- [ ] Build them in the plan's order, measuring each with `work.py` and proving each with `same.py`.
+- [ ] Move the sound test from `scratch/sound/` into `tools/`.
 - [x] Decide how a change is proven not to alter the game: `tools/harness/same.py` (same
       saved state, same buttons for the same frame of game, same memory after every frame).
       The sound driver's state is left out of it, so changes there need their own test:
