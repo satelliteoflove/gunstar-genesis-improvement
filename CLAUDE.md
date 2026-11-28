@@ -94,3 +94,10 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
   loaded once, at power-on, so the fix isn't in effect in a run started from a state saved
   with the original ROM; `soundtest.py` starts each ROM from power-on for that reason.
 - In the patch's assembly, don't write `||` in a `.if`: `|` starts a comment.
+- From power-on the patched ROM reaches every screen 13 video frames after the original:
+  the game checksums the whole ROM at start-up (`000356`), and the ROM is an eighth
+  bigger. Compare the two from power-on with that shift.
+- `Game.sound()` and `Game.section()` hang if called in the first frames after power-on
+  (BlastEm can't save its state yet). Run 120 frames first.
+- BlastEm's libretro core ignores cheat codes (its `retro_cheat_set` is empty). PicoDrive
+  and Genesis Plus GX take Pro Action Replay codes such as `FFA424:03E7`.

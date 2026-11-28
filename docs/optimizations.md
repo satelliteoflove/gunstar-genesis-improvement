@@ -470,6 +470,18 @@ So nearly all of the slowdown is gone. What's left:
 - Flame and flame at the last boss (197) and lightning and chaser there (80).
 - Everything else measured is under 80 a minute, and most of it under 10.
 
+**The intro, from power-on.** The tests above start from saved states, so the logos and
+the story were checked separately (2026-11-28), both ROMs from switching on with no
+buttons pressed. The patched ROM reaches each screen 13 video frames (0.2 seconds) after
+the original, because the game adds up the whole ROM at start-up and the ROM is an eighth
+bigger; a build with only the bug fix in it is the original exactly, 13 frames later, in
+memory and in what the sound chips hold. With the whole patch, the story's three loads
+each take one video frame fewer, so its pictures change one to three frames sooner
+against the music. Up to the first of those, about 20 seconds in, the sound chips hold
+the same thing in both ROMs frame for frame, through a song that moves four channels
+between left, right and center several hundred times. The sound driver runs exactly
+once a video frame through the story in both.
+
 **How it was all proven.** The whole game (`tools/harness/prove.py`): 330 runs, about
 1,100,000 frames of game, all the same game, with everything in the ROM. One run had a
 load fall out of step and was played again with other buttons, and two of the lightning
