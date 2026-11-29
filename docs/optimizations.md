@@ -456,6 +456,62 @@ loops: about 170 cycles a frame in the jungle with two players, more on the fram
 where both players' pictures change. The routine's other callers (six of them) weren't
 reached in the runs compared; they get the same code as the two loops that were.
 
+## 17. The status bars
+
+`patch/status.s`
+
+**What was slow.** Every frame, for each player, `00AB08` brings that player's part of
+the status bar up to date with seven calls. Four of them do something only when the
+player has just picked up or swapped a weapon (a bit of the record's byte 81) and the
+rest of the time test their bit and return. With the calls, the returns, the long
+branches and the test of which player it is repeated in each, a player's bar took about
+840 cycles a frame, in every stage.
+
+**The change.** When the player is in the game and byte 81 is 0, the work is written
+straight through: the two weapon icons and the vitality bar's color. Anything else goes
+back to the game's own code at the point it would have reached.
+
+**What it saved.** About 360 cycles a player: 740 to 830 a frame with two players.
+
+**How it was proven.** The bots never pick up weapons, so besides the usual runs a
+version of `same.py` was used that, in both runs alike, writes new weapons into the
+players' slots and sets byte 81 every 150 frames, and drops the vitality below the level
+where the bar changes color. A version of the change that ignores byte 81 fails that test
+at once; the real one passes it in three stages.
+
+## 18. The flame: its animation in line, and the firing step
+
+`patch/flame.s`
+
+**What was slow.** Each flame segment called the game's animation routine (`0021E8`)
+every frame, and then loaded its owner's record again only because that routine had used
+the register. And the step that runs once a frame while a player holds fire with flame
+and flame (`0185FC`) made four calls and went sixteen times round a small loop that moves
+the flame's trail along.
+
+**The change.** The animation routine's instructions are in the segment's code, using a
+different register so that the owner needn't be loaded again. The firing step is written
+straight through with its calls in line and the trail's loop written out.
+
+**What it saved.** By the instruction counts, about 550 cycles a frame for the
+animation and 410 for the firing step at the space shooter's boss with two players.
+`work.py` gave 1,180 to 1,670 and 590 to 970 in two runs each; it gives extra when late
+frames become frames on time, because a late frame carries a second run of the sound
+driver.
+
+## 19. Three small ones in the space shooter and the pads
+
+`patch/arena.s`, `patch/pairs.s`, `patch/pads.s`
+
+- **Keeping the ships on the screen** (`012BA0`): two calls and long branches for each
+  ship, written as one piece that the two ships' handlers call. About 150 cycles a frame.
+- **The players' shots against the enemies** (`00B532`): the same comparisons in the same
+  order with short branches, and the code for a hit moved after the loops so they reach.
+  150 to 290 cycles a frame at the boss.
+- **The pads' buttons** (`00311E`): three calls for each pad to a three-instruction
+  routine, written out. About 140 cycles a frame, in every stage. The flags after it
+  differ from the game's, and the next instruction sets them.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
