@@ -52,8 +52,16 @@ EFFECTS = [number for number in range(0xA0, 0xF6) if number != 0xF3]
 STOP = 0xF9
 
 
-def make_state(rom, path):
-    """A ROM played from power-on to the stage select screen, with the sound stopped."""
+def make_state(rom, path, like=None):
+    """A ROM played from power-on to the stage select screen, with the sound stopped.
+
+    Returns the path and the driver's memory as it was when the song was stopped. What a
+    stopped song leaves in the chips (each channel's side, the PSG's tones) depends on where
+    in the song it was stopped, and a ROM whose loads on the way here took a frame or two
+    less is that much further along in it at any given frame. So the second ROM is given
+    the first's memory as `like`, and its song is stopped at the frame where the driver's
+    memory is the same, which is the same place in the song.
+    """
     g = Gunstar(rom=rom, core=bot.CORES['blastem'])
     g.step(700)
     while g.screen != TITLE:
@@ -68,13 +76,25 @@ def make_state(rom, path):
             break
         g.press('C', 4, 36)
     g.until(lambda g: g.screen == STAGES, limit=600)
-    g.step(200)
+    span = DRIVER[1] - DRIVER[0] + 1
+    if like is None:
+        g.step(200)
+    else:
+        g.step(170)
+        for _ in range(60):
+            if g.bytes(DRIVER[0], span) == like:
+                break
+            g.step(1)
+        else:
+            print(f"{os.path.basename(rom)}: its song never came to where the other ROM's was stopped; "
+                  'the two start from different places in it')
+    memory = g.bytes(DRIVER[0], span)
     g.poke(QUEUE, STOP)
     g.step(60)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     g.save(path)
     g.close()
-    return path
+    return path, memory
 
 
 def play(rom, state, script, frames):
@@ -196,8 +216,9 @@ def main():
     a = ap.parse_args()
     rom = os.path.abspath(a.rom)
     against = os.path.abspath(a.against) if a.against else None
-    first = (against, make_state(against, os.path.join(STATES, f'soundtest_{os.getpid()}_a.state')))
-    second = (rom, make_state(rom, os.path.join(STATES, f'soundtest_{os.getpid()}_b.state')))
+    state, memory = make_state(against, os.path.join(STATES, f'soundtest_{os.getpid()}_a.state'))
+    first = (against, state)
+    second = (rom, make_state(rom, os.path.join(STATES, f'soundtest_{os.getpid()}_b.state'), memory)[0])
     jobs = []
     only = [int(x, 16) for x in a.only.split(',')] if a.only else None
     for number in list(SONGS) + list(EFFECTS):

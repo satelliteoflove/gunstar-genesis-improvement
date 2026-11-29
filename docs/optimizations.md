@@ -512,6 +512,46 @@ driver.
   routine, written out. About 140 cycles a frame, in every stage. The flags after it
   differ from the game's, and the next instruction sets them.
 
+## 20. The sound driver: a track's frame written straight through
+
+`patch/sound.s`
+
+**What was slow.** The driver runs every video frame, and twice in a frame of game that
+runs late, and it still took 12,000 to 13,700 cycles a run at the space shooter's boss.
+Most of that is the frames on which a track plays no new note: each such frame, for each
+of ten or so tracks, the driver called a routine for a note's timeout, one for automatic
+panning and one for vibrato, whose usual answer is "nothing to do", then worked out the
+frequency again through more calls. It also went round a loop of eight tracks that can
+never play (`docs/bugs.md`), and every write to the chip jumped out to the patch's copy
+of the register and back.
+
+**The change.** Four things, all leaving the chips told the same things in the same
+order:
+
+- The loop over the tracks is written out, one test for each of the fifteen, and the
+  eight that can't play are left out. Their loop's leftovers (a variable and two
+  registers) are set to what it left.
+- A track's frame with no new note is one routine for the FM tracks and one for the PSG
+  tracks: the timeout, the panning and the PSG's volume envelope are tested for before
+  they are called, the vibrato is in line, and in the usual case the frequency is worked
+  out and compared with the copy in place. Anything unusual (a new note, a pitch
+  envelope, the other panning modes, the mode with four frequencies) goes back to the
+  game's code with the registers it expects.
+- The automatic panning's step, with its check against the copy of the register, in one
+  piece without the jumps out and back.
+- The two routines that write the chip hold the whole wait and write.
+
+**What it saved.** On the same work for both (the test's sixteen medleys back to back,
+on the profiling core), the driver went from 9,650 cycles a run to 7,710, a fifth less:
+470 from the loop, 1,370 from the tracks' frames, 30 from the panning step and 60 from
+the writes. At the space shooter's boss it measured 12,070 to 9,730.
+
+**How it was proven.** `soundtest.py` on every song, every effect and the medleys. The
+test starts each ROM from power-on and stops the title's song before it begins, and with
+this change the loads on the way to that point finish two frames sooner, so the song was
+stopped at a different place and left the chips in a different state; the test now stops
+the second ROM's song where the driver's memory matches the first's.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
