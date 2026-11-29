@@ -5,13 +5,27 @@ This project worked out why, routine by routine, and patches the game's code so 
 gets the same work done in less time on a stock Genesis. Nothing about how the game plays
 is changed.
 
-Most of the slowdown is gone. With two players holding fire with flame, the heaviest
-ordinary setup, the first minute of each stage went from between 31 and 473 late frames to
-between 1 and 12. The one fight still plainly slow with flame is the space shooter's boss,
-which went from 1,214 late frames a minute to 400. `docs/optimizations.md` has each change,
-what it saved and how it was shown to leave the game the same; `docs/how-the-game-works.md`
-has what was learned about the game; `docs/bugs.md` has the bugs found in the original
-along the way, one of which (a sound glitch) the patch fixes.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">
+  <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 55% to 85%, and 0.6% run past 100%.">
+</picture>
+
+The game does a frame's work (reading the controllers, moving everything, building the
+picture) once for each video frame, a 60th of a second. A frame whose work takes longer
+than that is late: the old picture stays up for a second video frame, and the game runs
+that much slower. That's all the slowdown is. The chart is a minute of play from the start
+of each of the game's 66 sections, every stretch of every stage and every boss, with two
+players both holding fire with flame, which is about the hardest thing you can ask of the
+game. It compares the same 222,000 frames of game in the original and with the patch. In
+the original, 6.7% of them were late; with the patch, 0.55% are, and the usual frame has a
+quarter of a video frame to spare.
+
+The slowdown isn't spread evenly, so the averages hide how bad the worst places were. In
+the original's fight with the space shooter's boss, more than half of those frames were
+late. `docs/optimizations.md` has the figures scene by scene, each change, what it saved
+and how it was shown to leave the game the same; `docs/how-the-game-works.md` has what was
+learned about the game; `docs/bugs.md` has the bugs found in the original along the way,
+one of which (a sound glitch) the patch fixes.
 
     tools/build_rom.py          # build/gunstar-patched.md, from your own copy of the ROM
     tools/make_bps.py           # build/gunstar-heroes-improvement.bps
