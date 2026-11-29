@@ -932,6 +932,30 @@ doesn't need fixing, so no more savings are being looked for. One more was looke
 later the same day at his asking, the sphere attack in the boss rush room, which wasn't a
 brief burst but several seconds in the 30s of frames a second: change 22.
 
+**The space shooter's boss with its wings spread, looked at and left** (2026-11-29). Chris
+pointed at a second dip in the reel: the boss in its blue winged form, about 0.7 seconds
+at 41 to 45 frames a second, 25 late frames in 45 of game (frames 1,232 to 1,276 of the
+pilot's two-player fight, flame and flame). Each frame's work through that fight was
+measured on BlastEm (`work.py --movie`): the work steps up by a tenth of a frame when the
+form begins and climbs to 95 to 99% of a video frame, and the late frames' own work is 0
+to 10% over, 3 to 4% in the middle (4,000 to 5,000 cycles). A profile of that very
+moment (`tools/harness/transplant.py`, which copies the game's memory from BlastEm into
+the profiling core; `scratch/prof/bird-reel.prof`) shows why: with the wings open the
+boss is 29 objects where it was 15, and each costs about 1,200 cycles between its handler
+(change 12), the object walk, its sprites and its collisions. Per frame of game: sprites
+27,600, the boss's pieces 15,700, the two players' 15 flame segments 17,000, collisions
+11,400, the star field 10,400, the players 7,700, and the sound driver 11,700 a video
+frame. All of it is code this patch has been through, and there is no routine of the
+form's own.
+
+What could still be taken out there comes to 2,500 to 3,500 cycles: about 30 cycles a
+piece from the pieces' handler (900); the flame's test against the background, skipped
+for ships (1,000, and it rests on the stage's table of tile kinds being all zero); and
+the star field by speed group (700 to 1,700 against the present eight-at-a-time loop,
+and it rests on the speeds repeating every sixteen lines, `docs/notes/shooter.md` 6.1).
+That would clear a third to a half of those 25 late frames and leave the dip there. Not
+done.
+
 What was left before changes 14 to 21 (these figures are the bots'):
 
 - The space shooter's boss with any setup that has flame in it other than force and

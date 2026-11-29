@@ -3,6 +3,7 @@
 
     tools/harness/work.py [ROM [ROM2]] [--stage N] [--frames N] [--seed N] [--style NAME]
                           [--players 2] [--weapon NAME] [--out FILE]
+    tools/harness/work.py [ROM [ROM2]] --movie scratch/fights/5-07-2p-flame+flame.json [--out FILE]
 
 Each ROM is given the frame meter first (tools/build_rom.py --meter), which notes the
 scanline each frame's work ended on and counts the vertical blanks that landed on
@@ -55,14 +56,29 @@ def run(rom, a, state):
     g.load(state)
     start, late_before = g.done, g.word(LATE)
     work, last = {}, 0
+    movie, held = getattr(a, 'buttons', None), False
     for _ in range(a.frames):
         game_frame = (g.done - start) & 0xFFFF
-        rnd = random.Random(a.seed * 100003 + game_frame // 60)
-        buttons = rnd.choice(bot.STYLES[a.style])
-        buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
+        if movie:
+            if game_frame >= len(movie) - 1:
+                break
+            buttons, buttons2 = movie[game_frame]
+        else:
+            rnd = random.Random(a.seed * 100003 + game_frame // 60)
+            buttons = rnd.choice(bot.STYLES[a.style])
+            buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
         g.both(1, buttons, buttons2)
         if g.screen != PLAYING:
             break
+        if movie:                                   # hold the game for the loader, as same.py does
+            if g.word(same.LOADER_JOB) and not g.byte(same.LOADER_WAITS):
+                if g.byte(same.FINISHED) == 1:
+                    g.poke(same.FINISHED, 0)
+                    held = True
+                continue
+            if held:
+                g.poke(same.FINISHED, 1)
+                held = False
         frame = (g.done - start) & 0xFFFF
         if g.byte(same.FINISHED) == 1 and frame != last:
             # The count of late vertical blanks belongs to this frame only if the frame
@@ -97,12 +113,21 @@ def main():
     ap.add_argument('--players', type=int, default=1, choices=(1, 2))
     ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--out')
+    ap.add_argument('--movie', help="a pilot's movie (pilot.py --out): its buttons, from its state, to its end")
     a = ap.parse_args()
+    if a.movie:
+        import json
+        movie = json.load(open(a.movie))
+        a.buttons, a.players, a.frames = movie['buttons'], movie['players'], 100000
     tag = f'{os.getpid()}'
     rom_a = metered(a.rom, tag + 'a')
     a.rom_a, a.core_a = rom_a, 'blastem'
     state = os.path.join(ROOT, 'scratch', 'same', f'work_{tag}.state')
-    same.starting_state(a, state)
+    if a.movie:
+        import shutil
+        shutil.copy(a.movie + '.state', state)
+    else:
+        same.starting_state(a, state)
     work_a = run(rom_a, a, state)
     describe(os.path.basename(a.rom) if a.rom else 'original', work_a)
     work_b = None
