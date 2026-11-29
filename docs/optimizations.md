@@ -578,7 +578,9 @@ with two players (116 to 105); 779 in the base's first wave with one player (13 
 same by reading: the filters' own tests set the flags as before, and where a filter
 returns on the lookup's flags, a test of the answer gives the same ones. Twelve runs of
 `same.py` on foot in five stages, with one player and two and six weapons: all the same
-game. The whole game (`prove.py`) with all twenty-one: see "Where things stand".
+game. The whole game (`prove.py`) with all twenty-one: 330 runs and 1,104,637 frames of
+game, all the same game, with one run played again because a load fell out of step. The
+sound test wasn't run again; nothing the sound driver uses was changed.
 
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
@@ -781,7 +783,12 @@ shooter's boss. The bots there stand in the enemies' fire with vitality that nev
 out, so a pilot's fight with the walker would say more surely how much of it a player
 sees.
 
-So nearly all of the slowdown is gone. What's left (these figures are the bots', from before changes 14 to 20):
+**Where the work stopped** (2026-11-29). What's left with two players is short bursts of
+late frames when something big blows up, about a second at a time, and nothing to speak
+of with one. Chris's view is that a brief slowdown at such a moment is a nice effect and
+doesn't need fixing, so no more savings are being looked for.
+
+What was left before changes 14 to 21 (these figures are the bots'):
 
 - The space shooter's boss with any setup that has flame in it other than force and
   flame, and with lightning and chaser: 165 to 626 late frames a minute, down from 694

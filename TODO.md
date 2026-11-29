@@ -60,7 +60,12 @@ What's been found so far is in `docs/how-the-game-works.md`.
       driver's track frames. Proven together (`prove.py`, `soundtest.py`). Not merged into
       `main`, and the release files (the BPS, the release texts' figures, the README's
       chart) still describe the build after change 13.
-- [ ] Left from that profile: the sound driver's note frequency by table (needs a table
+- [x] Change 21, the ground test (`patch/ground.s`), proven with the rest (`prove.py`,
+      2026-11-29). The optimization work stops here: the bursts left when something big
+      blows up are fine as they are (Chris). What's open is the release: the BPS, the
+      release texts' figures and the README's chart still describe the build after change
+      13, and `feature/more-speed` isn't merged into `main`.
+- [ ] Not planned, left from that profile: the sound driver's note frequency by table (needs a table
       built from the ROM, about 120 cycles), and the three ideas set aside in
       `docs/optimizations.md` because they aren't exact. The pilot can't see Timeron's
       vitality, and stops after a win where a stage wants something more of the players.
