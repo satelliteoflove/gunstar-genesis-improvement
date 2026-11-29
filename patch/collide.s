@@ -9,8 +9,9 @@
 |
 | Here the role bits pick a short piece of code that writes just the lists needed, by one
 | jump through a table, and the flip bits are looked at once for each box: an object that
-| isn't flipped, as most aren't, runs straight through. A flipped one goes through the
-| game's own steps. Every list gets the same entries in the same order and every box the
+| isn't flipped, as most aren't, runs straight through, and so does each of the three
+| ways of being flipped (the boss of the space shooter has eight flipped pieces a frame).
+| An object with no roles at all is passed by with one short branch. Every list gets the same entries in the same order and every box the
 | same edges.
 |
 | The two players and the object at FFA800 still go through the game's routine (three
@@ -66,8 +67,10 @@ lists:	move.w	(0xfffff75a).w,d1	| how many objects this frame
 	lea	(0xffffed00).w,a4
 next:	movea.w	(a4)+,a5
 	move.b	0x21(a5),d0		| its roles
-	beq.w	skip
-	clr.b	0x22(a5)
+	bne.s	1f
+	dbra	d1,next			| none: it's in no list
+	bra.w	done
+1:	clr.b	0x22(a5)
 	swap	d1
 	move.b	d0,d1
 	move.w	0x10(a5),d2
@@ -122,18 +125,20 @@ first_edges:
 	bne.s	first_flipped
 	edges	0x2a, 0x2b, d2, 0x34, d0
 	edges	0x28, 0x29, d3, 0x30, d0
-	bra.s	second_box
-first_flipped:
-	btst	#3,0xe(a5)
+	bra.w	second_box
+first_flipped:				| D0 is 8 (flipped across), 16 (down) or 24
+	cmpi.b	#8,d0
 	beq.s	1f
+	cmpi.b	#16,d0
+	beq.s	2f
 	flipped_edges 0x2a, 0x2b, d2, 0x34, d0
-	bra.s	2f
-1:	edges	0x2a, 0x2b, d2, 0x34, d0
-2:	btst	#4,0xe(a5)
-	beq.s	3f
 	flipped_edges 0x28, 0x29, d3, 0x30, d0
 	bra.s	second_box
-3:	edges	0x28, 0x29, d3, 0x30, d0
+1:	flipped_edges 0x2a, 0x2b, d2, 0x34, d0
+	edges	0x28, 0x29, d3, 0x30, d0
+	bra.s	second_box
+2:	edges	0x2a, 0x2b, d2, 0x34, d0
+	flipped_edges 0x28, 0x29, d3, 0x30, d0
 
 | ---- the second box's roles: bits 6, 4, 2, 0 ----
 second_box:
@@ -186,21 +191,23 @@ second_edges:
 	bne.s	second_flipped
 	edges	0x2e, 0x2f, d2, 0x3c, d1
 	edges	0x2c, 0x2d, d3, 0x38, d1
-	bra.s	finished
+	bra.w	finished
 second_flipped:
-	btst	#3,0xe(a5)
+	cmpi.b	#8,d0
 	beq.s	1f
+	cmpi.b	#16,d0
+	beq.s	2f
 	flipped_edges 0x2e, 0x2f, d2, 0x3c, d1
-	bra.s	2f
-1:	edges	0x2e, 0x2f, d2, 0x3c, d1
-2:	btst	#4,0xe(a5)
-	beq.s	3f
 	flipped_edges 0x2c, 0x2d, d3, 0x38, d1
 	bra.s	finished
-3:	edges	0x2c, 0x2d, d3, 0x38, d1
+1:	flipped_edges 0x2e, 0x2f, d2, 0x3c, d1
+	edges	0x2c, 0x2d, d3, 0x38, d1
+	bra.s	finished
+2:	edges	0x2e, 0x2f, d2, 0x3c, d1
+	flipped_edges 0x2c, 0x2d, d3, 0x38, d1
 
 finished:
 	swap	d1
-skip:	dbra	d1,next
+	dbra	d1,next
 done:	subi.w	#0xb800,d4		| the instruction that followed the call
 	jmp	(0xb1fa).l

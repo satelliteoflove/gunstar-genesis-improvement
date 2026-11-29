@@ -282,6 +282,14 @@ go through the game's routine.
 **What it saved.** By itself, 680 cycles a frame on the airship and 330 on the jungle,
 less than the 1,640 estimated.
 
+**Later (2026-11-29): the flipped cases straight through.** A flipped object's boxes went
+through the game's own steps, testing each flip bit in memory. Each of the three ways of
+being flipped has its own straight run now, chosen by the value already in a register,
+and an object with no roles is passed by with a short branch. The space shooter's boss
+has about eight flipped pieces a frame and three dozen objects with no roles: about 280
+cycles a frame there (the piece alone against the original: 315 cycles a frame less
+before, 600 after).
+
 ## 10. Moving the objects
 
 `patch/motion.s`
