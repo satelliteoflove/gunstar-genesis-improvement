@@ -73,6 +73,8 @@ which the test harness came from.
     tools/fights_table.py                               # docs/fights.md from those (tags v1.0 and v1.1)
     tools/harness/pilot.py --core trace --rom build/gunstar-patched.md --out scratch/boss/t.json   # a fight to profile
     tools/harness/pilot_replay.py scratch/boss/t.json --prof scratch/prof/x.prof --window 29:35    # its profile
+    tools/harness/transplant.py MOVIE ROM FRAME FRAMES PROF TRACE_STATE   # profile a stretch of a BlastEm movie (its help says how)
+    tools/harness/work.py ROM ROM2 --movie scratch/fights/5-07-2p-flame+flame.json --out FILE   # each frame's work through a pilot's fight
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference

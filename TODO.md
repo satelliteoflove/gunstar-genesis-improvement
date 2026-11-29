@@ -67,6 +67,10 @@ What's been found so far is in `docs/how-the-game-works.md`.
       sphere attack drop into the 30s of frames a second in the reel and asked for a look.
       Proven with the rest and rolled into 1.1, whose files were all made again.
 - [x] The showcase reel (`tools/harness/reel.py`, `scratch/video/gunstar-reel.mp4`).
+- [x] The space shooter's boss with its wings spread (the reel, about 1:25): profiled and
+      left as it is (2026-11-29, Chris agreed). The boss doubles to 29 objects there, the
+      time is spread across code already worked on, and what could still come out is less
+      than the late frames are over by. `docs/optimizations.md`, "looked at and left".
 - [x] Version 1.1 (2026-11-29): the BPS (`tools/make_bps.py` writes
       `build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps`), the readme, the RHDN drafts,
       the README and its chart, and `docs/fights.md` all carry the final build's figures,
