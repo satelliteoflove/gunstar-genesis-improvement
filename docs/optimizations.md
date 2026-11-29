@@ -718,6 +718,30 @@ field's lines in groups of equal speed (about 1,650) rests on lines sixteen apar
 having the same speed. And taking the Z80's bus once for a new note's three writes (150
 to 250) would shift when sampled sounds are fed by a little.
 
+**The whole game again, with all twenty** (2026-11-29, `tools/frame_times.py` with flame
+and flame; `docs/data/frame-times-2p-flame+flame-new.json` and the one-player file). A
+minute of the bots in each of the 66 sections: with two players 13.6% of the original's
+frames of game were late and 0.44% of the new build's; with one player 1.2% and 0.05%.
+With one player no section has as many as 1% of its frames late. With two, twelve
+sections do, and all of them come in bursts of a few seconds:
+
+| Two players, flame and flame, the bots' minute | Original | Changes 1 to 20 | Where the burst is |
+|---|---|---|---|
+| Empire's base: the third wave | 18.8% | 4.3% | The walker with soldiers riding it, seven seconds |
+| Airship: the run to the boss | 34.6% | 2.8% | The helicopter's arrival |
+| Dice palace: the boss on square 18 | 23.3% | 2.6% | Three bursts in the second half minute |
+| Jungle: the forest | 22.2% | 2.6% | Two bursts |
+| Final battle: the boss in the orange room | 8.4% | 2.1% | |
+| Airship: the fight at the top of the climb | 45.2% | 2.1% | |
+| Empire's base: the run to the checkpoint | 18.5% | 2.0% | The same walker, the first ten seconds |
+
+The late frames in the Empire's base are about 30 scanlines over, some 15,000 cycles,
+which is further over than anything left in the boss fights. Nothing has been profiled
+there since the patch: the profiles so far were of the airship's climb and the space
+shooter's boss. The bots there stand in the enemies' fire with vitality that never runs
+out, so a pilot's fight with the walker would say more surely how much of it a player
+sees.
+
 So nearly all of the slowdown is gone. What's left (these figures are the bots', from before changes 14 to 20):
 
 - The space shooter's boss with any setup that has flame in it other than force and

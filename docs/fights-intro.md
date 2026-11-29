@@ -24,7 +24,10 @@ frame of its own. Video frames in which the game was loading graphics aren't cou
 either way: the game waits for those on any ROM. One fight has slow motion of its own:
 when the boss on the final stage's ledge is beaten it falls for 84 frames of game with a
 delay loop in each (`docs/notes/stages.md`), which is about 170 late frames on every ROM
-and is nearly all of that fight's count.
+and is nearly all of that fight's count. Two fights end on a change of scene that is one
+frame of game lasting about a second on every ROM (the "long frames" in
+`docs/notes/stages.md`): the space shooter's boss (52 video frames) and the last boss
+(16). Those are in the counts too.
 
 **Where a fight ends.** A fight is over when the stage's script moves on, when the dice
 palace's board comes back, or when the screen changes. No player ran out of vitality in
