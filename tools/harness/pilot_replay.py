@@ -49,7 +49,8 @@ def main():
     base = play(None, movie, state, movie['players'], shots)
     def report(name, r):
         t = r['track']
-        won = next((x for x in t if x[2] is None or x[2] < 0), None)
+        alive = next((i for i, x in enumerate(t) if x[2] is not None and x[2] > 0), None)
+        won = None if alive is None else next((x for x in t[alive:] if x[2] is None or x[2] <= 0), None)
         print(f'{name}: {r["frames"]} frames of game in {r["video"]} video frames; late {r["late"]} '
               f'({100 * r["late"] / max(1, r["video"] - r["held"]):.1f}% of those not held for a load), held for loads {r["held"]}; '
               + (f'boss beaten at frame {won[0]} of game ({won[1] / 59.92:.1f} s of real time), ' if won else 'boss not beaten, ')

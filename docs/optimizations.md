@@ -483,17 +483,25 @@ ROMs, checking that they play the same game, and `video.py --movie` records.
 
 | The fight | Original | Patched |
 |---|---|---|
-| Two players, flame and flame: real time to beat the boss | 69.1 seconds | 53.5 seconds |
-| late video frames | 1,315 of 4,203 (31%) | 378 of 3,266 (12%) |
+| **Two players, flame and flame**: real time until the boss's vitality is gone | 62.9 seconds | 48.2 seconds |
+| late video frames, to the end of its explosion | 1,315 of 4,203 (31%) | 378 of 3,266 (12%) |
 | speed | 69% | 88% |
-| Two players, flame and lightning: real time to beat the boss | 37.8 seconds | 34.3 seconds |
-| late video frames | 267 of 2,635 (10%) | 62 of 2,430 (3%) |
+| **One player, flame and flame**: real time until the boss's vitality is gone | 56.1 seconds | 45.8 seconds |
+| late video frames, to the end of its explosion | 657 of 3,697 (18%) | 25 of 3,064 (0.8%) |
+| speed | 82% | 99% |
+| **Two players, flame and lightning**: late video frames | 267 of 2,635 (10%) | 62 of 2,430 (3%) |
 
-The two-flame fight is 48 seconds of game; player 1 ends it with 86 vitality of 100. With
-flame and lightning, whose short beam does far more damage up close, the boss is beaten in
-34 seconds of game with no vitality lost. Both ROMs play the same game through each fight.
-The game is held for the loader during these runs, as in `same.py`, for 9 video frames in
-each fight; those aren't counted as late.
+With two players the boss's vitality is gone after 42.8 seconds of game, and player 1 has
+86 vitality of 100 left; with one player it takes 45.3 seconds of game, and 88 is left.
+With flame and lightning, whose short beam does far more damage up close, two players
+beat it in 34 seconds of game with no vitality lost. Both ROMs play the same game through
+each fight. The game is held for the loader during these runs, as in `same.py`, for 8 or 9
+video frames in each fight; those aren't counted as late.
+
+A fight fought properly is heavier than the bots' minute at the boss. One player with
+flame and flame loses 18% of the original's video frames here, where the bots' minute
+with one flame player lost 7%. So the boss is slow in the original for one player too,
+and that is the fight the patch brings to full speed.
 
 So nearly all of the slowdown is gone. What's left:
 
