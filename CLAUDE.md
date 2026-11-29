@@ -65,6 +65,7 @@ which the test harness came from.
     tools/harness/pilot.py --out scratch/boss/m.json    # fight the stage 6 boss properly; writes the buttons as a movie
     tools/harness/pilot_replay.py scratch/boss/m.json build/gunstar-patched.md   # the same fight on both ROMs
     tools/harness/video.py --movie scratch/boss/m.json  # and recorded side by side
+    tools/harness/reel.py                               # the showcase reel: six fights side by side, with cards (scratch/video/gunstar-reel.mp4)
     tools/harness/pilot.py --stage 0 --section 7 --players 1    # any section's fight, on foot or in the ship
     tools/harness/pilot.py --stage 4 --section 4 --limit 600    # stop after so many frames of game; --until 30 flies on to that step
     tools/harness/fights.py --rom ROM --tag NAME        # every fight, one player and two, original against ROM

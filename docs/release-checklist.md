@@ -41,6 +41,9 @@ the original has 0.6% of its frames late with one flame player and 6.7% with two
    - screenshots for the page: taken 2026-11-29 from the 1.0 build, twelve of them in
      `scratch/rhdn/`, listed in `docs/release/rhdn.md`. The 1.1 build shows the same
      pictures at the same frames of game;
+   - the video: `tools/harness/reel.py` writes `scratch/video/gunstar-reel.mp4`, about two and a
+     half minutes: a title card, six fights on the original and on 1.1 side by side, and an
+     end card. The cards' wording is a draft for Chris to edit (it's at the top of the script);
    - the release date in the readme: not set.
 4. **`README.md`.** Its figures and chart are the 1.1 build's (2026-11-29).
 5. **Merge into `main`.** Done 2026-11-29 at Chris's word, for 1.0 and again for 1.1.
