@@ -65,6 +65,11 @@ which the test harness came from.
     tools/harness/pilot.py --out scratch/boss/m.json    # fight the stage 6 boss properly; writes the buttons as a movie
     tools/harness/pilot_replay.py scratch/boss/m.json build/gunstar-patched.md   # the same fight on both ROMs
     tools/harness/video.py --movie scratch/boss/m.json  # and recorded side by side
+    tools/harness/pilot.py --stage 0 --section 7 --players 1    # any section's fight, on foot or in the ship
+    tools/harness/fights.py --rom ROM --tag NAME        # every fight, one player and two, original against ROM
+    tools/fights_table.py                               # docs/fights.md from those (tags v1.0 and new)
+    tools/harness/pilot.py --core trace --rom build/gunstar-patched.md --out scratch/boss/t.json   # a fight to profile
+    tools/harness/pilot_replay.py scratch/boss/t.json --prof scratch/prof/x.prof --window 29:35    # its profile
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference
@@ -106,5 +111,14 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
   bigger. Compare the two from power-on with that shift.
 - `Game.sound()` and `Game.section()` hang if called in the first frames after power-on
   (BlastEm can't save its state yet). Run 120 frames first.
+- `tools/build_rom.py` keeps its working files in `build/patch/` even with `-o`, so two
+  builds at once can mix their pieces. One build at a time, or point `asm.OUT` somewhere
+  else first (`scratch/mine/build_head.py` does).
+- On the profiling core a video frame ends while the game is at work, so the game's rest
+  can't be seen there (`same.py` and the loader hold need BlastEm), and saving the
+  machine's state shifts its timing slightly: a run with saves in it isn't the run
+  without them.
+- Late frames that no patch changes are usually loads (the loader has a job, `F720`) or
+  the game's own delay loops (`docs/notes/stages.md`). `fights.py` counts loads apart.
 - BlastEm's libretro core ignores cheat codes (its `retro_cheat_set` is empty). PicoDrive
   and Genesis Plus GX take Pro Action Replay codes such as `FFA424:03E7`.

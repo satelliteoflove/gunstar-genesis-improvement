@@ -683,7 +683,42 @@ flame and flame loses 18% of the original's video frames here, where the bots' m
 with one flame player lost 7%. So the boss is slow in the original for one player too,
 and that is the fight the patch brings to full speed.
 
-So nearly all of the slowdown is gone. What's left:
+**Every fight, played properly, and changes 14 to 20** (2026-11-29). The pilot was then
+given every boss and mid-boss, 27 fights with one player and with two, and each was
+played back on the original, on the patch as it stood after change 13 and on the build
+with changes 14 to 20 (`docs/fights.md` has every fight). Over all of them, with two
+players holding flame and flame, 10.8% of video frames were late in the original, 2.5%
+with the first thirteen changes and 1.0% with all twenty; with one player 1.6%, 0.4% and
+0.3%. About a fifth of what's left in the two-player figure is the slow motion the game
+itself gives one boss's defeat. The fights that were still plainly slow:
+
+| Two players, flame and flame | Original | Changes 1 to 13 | Changes 1 to 20 |
+|---|---|---|---|
+| The space shooter's boss | 34.2% | 9.4% | 4.1% |
+| The boss rush room (two minutes of it) | 34.3% | 10.6% | 3.2% |
+| The boss in the orange room, final stage | 10.2% | 5.1% | 2.8% |
+| The last boss | 14.5% | 3.7% | 1.4% |
+| The fight at the top of the airship's climb | 18.0% | 3.2% | 1.2% |
+| The helicopter | 20.6% | 2.5% | 0.7% |
+| Seven Force in the mine | 13.5% | 1.5% | 0.2% |
+
+A profile of the patched game in the heaviest six seconds of the space shooter's boss
+fight (`pilot.py --core trace`, `pilot_replay.py --prof`) is where changes 14 to 20 came
+from. It showed that the frames still late there were 0 to 12,000 cycles over, with a
+late frame costing about 20,000 cycles more than one on time because the sound driver
+and the video updates run a second time in it; so each 1,000 cycles saved cleared about
+a tenth of them. The bots' minute at that boss (`work.py`, two players, flame and flame)
+went from 470 late frames in 3,120 to 267 in 3,323 with changes 14 to 19, before the
+sound driver's.
+
+Three things found in that profile weren't done. Skipping the flame's test against the
+background while the owner is a ship (about 1,000 cycles a frame) rests on the stage's
+table of tile kinds being all zero, which was seen and not proven. Moving the star
+field's lines in groups of equal speed (about 1,650) rests on lines sixteen apart always
+having the same speed. And taking the Z80's bus once for a new note's three writes (150
+to 250) would shift when sampled sounds are fed by a little.
+
+So nearly all of the slowdown is gone. What's left (these figures are the bots', from before changes 14 to 20):
 
 - The space shooter's boss with any setup that has flame in it other than force and
   flame, and with lightning and chaser: 165 to 626 late frames a minute, down from 694
@@ -707,6 +742,14 @@ against the music. Up to the first of those, about 20 seconds in, the sound chip
 the same thing in both ROMs frame for frame, through a song that moves four channels
 between left, right and center several hundred times. The sound driver runs exactly
 once a video frame through the story in both.
+
+**How changes 14 to 20 were proven** (2026-11-29). Each piece was built alone and played
+against the original in five to eight runs of `same.py`. Then all twenty together: the
+whole game (`prove.py`), 330 runs and 1,104,635 frames of game, all the same game, with
+one run played again because a load fell out of step; the sound test, 128 tests and 23
+minutes of sound on each ROM, all the same, with the sample-end bug striking twice in
+the original and not at all in the patched ROM; and the 54 fights above, the same game
+in each.
 
 **How it was all proven.** The whole game (`tools/harness/prove.py`): 330 runs, about
 1,100,000 frames of game, all the same game, with everything in the ROM. One run had a

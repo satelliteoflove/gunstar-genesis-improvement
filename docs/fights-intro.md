@@ -28,10 +28,15 @@ and is nearly all of that fight's count.
 
 **Where a fight ends.** A fight is over when the stage's script moves on, when the dice
 palace's board comes back, or when the screen changes. No player ran out of vitality in
-any of them. Some fights weren't over after two minutes of game, where the pilot stops:
-in most of those the enemy was beaten and the pilot didn't do whatever the stage wanted
-next, and the boss rush room is several bosses one after another. Their figures are for
-the two minutes played.
+any of them. Nine weren't over after two minutes of game, where the pilot stops, and
+their figures are for the two minutes played:
+
+- The dice palace's boss and the boss on the final stage's ledge were beaten (in about 40
+  and 75 seconds) and the pilot then didn't do whatever the stage wanted next.
+- The boss rush room is several bosses one after another, and it was still going.
+- The green frog's room wasn't cleared with one player (two cleared it in 20 seconds).
+- Timeron's vitality isn't kept where the pilot looks, so it fought without knowing
+  whether it was doing damage, and the stage didn't move on.
 
 The pilot plays better than a person would in one way: it doesn't make mistakes of
 timing, so fights end sooner and with less on the screen than they might. And it is one
