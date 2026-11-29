@@ -61,6 +61,7 @@ which the test harness came from.
     tools/frame_times.py                        # every frame's work in all 66 sections, both ROMs (docs/data/)
     tools/readme_chart.py                       # the README's chart from that (docs/img/)
     tools/harness/heavy_shots.py 5-7 2-1        # screenshots at a section's heaviest second (scratch/rhdn/)
+    tools/harness/video.py --stage 5 --section 7 --players 2 --weapon flame   # both ROMs side by side (scratch/video/)
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference

@@ -9,6 +9,11 @@ game, as in same.py, so they play the same game. Each is recorded for the same n
 video frames, which is the same length of real time. Where the original runs late it falls
 behind, and the patched game gets further in the time.
 
+The saved state is the original's, and it carries the original's copy of the Z80's
+sample player, which the game loads only when the machine is switched on. So that the
+patched game is heard as it is from power-on, the fix patch/sample_end.s makes to that
+program is written into the state the patched ROM starts from (if the ROM has the fix).
+
 Writes NAME-side-by-side.mp4 (the two next to each other, with each one's game clock and
 count of late frames underneath, no sound), and NAME-original.mp4 and NAME-patched.mp4
 (each alone, with its own sound). They show the game, so they go in scratch/, which git
@@ -32,6 +37,38 @@ W, H = 640, 448                                   # the runner's pictures: 320 b
 STRIP, HEAD = 76, 44
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+
+
+# patch/sample_end.s: the Z80's unguarded write at 0156 becomes a jump to 1F28, where the
+# same write is done with the "write under way" flag set around it.
+FAULT, SPARE = 0x0156, 0x1F28
+UNGUARDED = bytes.fromhex('2100403 62b233600'.replace(' ', ''))
+GUARDED = bytes.fromhex('3e80 32fd1f 210040 362b 23 3600 af 32fd1f c35e01'.replace(' ', ''))
+
+
+def with_sample_fix(state, rom, path):
+    """A copy of a BlastEm state with the Z80's program changed as the ROM changes it at
+    power-on. Returns the copy's path, or the state's own if the ROM hasn't the fix or the
+    state doesn't hold the program as expected."""
+    if GUARDED not in open(rom, 'rb').read():
+        return state
+    data = bytearray(open(state, 'rb').read())
+    at = 8
+    while at + 6 <= len(data):
+        number, length = data[at] << 8 | data[at + 1], int.from_bytes(data[at + 2:at + 6], 'big')
+        if not number and not length:
+            break
+        if number == 11 and length == 0x2001:           # the Z80's RAM, after one byte
+            ram = at + 6 + 1
+            if (data[ram + FAULT:ram + FAULT + 8] != UNGUARDED
+                    or any(data[ram + SPARE:ram + SPARE + len(GUARDED)])):
+                return state
+            data[ram + FAULT:ram + FAULT + 3] = bytes([0xC3, SPARE & 0xFF, SPARE >> 8])
+            data[ram + SPARE:ram + SPARE + len(GUARDED)] = GUARDED
+            open(path, 'wb').write(data)
+            return path
+        at += 6 + length
+    return state
 
 
 def record(rom, a, state, folder, tag):
@@ -99,7 +136,9 @@ def main():
     os.makedirs(folder, exist_ok=True)
     state = os.path.join(folder, 'start.state')
     same.starting_state(a, state)
-    runs = [record(None, a, state, folder, 'original'), record(a.rom, a, state, folder, 'patched')]
+    fixed = with_sample_fix(state, a.rom, os.path.join(folder, 'start-fixed.state'))
+    print('the patched ROM starts with the sample player ' + ('fixed, as from power-on' if fixed != state else "as the original's state has it"))
+    runs = [record(None, a, state, folder, 'original'), record(a.rom, a, fixed, folder, 'patched')]
     frames = min(len(run[3]) for run in runs)
 
     # Each alone, with its own sound. The sound file holds everything the core played,
@@ -141,6 +180,8 @@ def main():
         os.rmdir(run[0])
         os.remove(run[1])
     os.remove(state)
+    if fixed != state:
+        os.remove(fixed)
     os.rmdir(folder)
     print(f'wrote {name}-side-by-side.mp4, {name}-original.mp4, {name}-patched.mp4')
 
