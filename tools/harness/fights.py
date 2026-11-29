@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """fights.py [--only S-NN ...] [--players 1 2] [--weapon flame+flame] [--jobs 14] [--again]
+             [--rom ROM --tag NAME]
 
 Has the pilot (pilot.py) play each of the game's fights properly, with one player and with two, then plays each
 movie back on the original and on the patched ROM (pilot_replay.py) and logs the difference. The movies, their
-states and each fight's result are kept in scratch/fights/ and reused unless --again is given; the table is
-written to docs/data/fights.json and printed.
+states are kept in scratch/fights/ and reused unless --again is given (a movie fits any ROM that plays the same
+game). --rom is the patched ROM to compare (build/gunstar-patched.md if not given) and --tag a name for it; each
+fight's result is kept under that tag, and the table is written to docs/data/fights-WEAPON-TAG.json and printed.
 """
 import argparse, json, os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -20,12 +22,12 @@ FIGHTS = ['0-1', '0-7', '1-6', '2-1', '2-3', '2-5', '2-7', '3-4', '3-5', '3-7', 
           '3-16', '3-17', '4-5', '4-6', '5-1', '5-7', '5-9', '6-2', '6-4', '6-5', '6-6', '6-7']
 
 
-def one(fight, players, weapon, limit, again):
+def one(fight, players, weapon, limit, again, rom=PATCHED, tag='patched'):
     import pilot_replay
     stage, section = map(int, fight.split('-'))
     name = os.path.join(FOLDER, f'{stage}-{section:02d}-{players}p-{weapon}')
-    movie, result = name + '.json', name + '.result.json'
-    if os.path.exists(result) and not again:
+    movie, result = name + '.json', name + f'.result-{tag}.json'
+    if os.path.exists(result) and not again and os.path.getmtime(result) > os.path.getmtime(rom):
         return json.load(open(result))
     if not os.path.exists(movie) or again:
         log = open(name + '.txt', 'w')
@@ -34,7 +36,7 @@ def one(fight, players, weapon, limit, again):
         if code or not os.path.exists(movie):
             return dict(fight=fight, players=players, failed=f'the pilot stopped (see {name}.txt)')
     m = json.load(open(movie))
-    runs = [pilot_replay.play(rom, m, movie + '.state', players) for rom in (None, PATCHED)]
+    runs = [pilot_replay.play(rom, m, movie + '.state', players) for rom in (None, rom)]
     count, bad = pilot_replay.compare(*runs)
     row = dict(fight=fight, players=players, weapon=weapon, outcome=m['outcome'], game_frames=runs[0]['frames'],
                vitality=m['vitality'], compared=count, differs_from=bad)
@@ -58,17 +60,18 @@ def main():
     ap.add_argument('--only', nargs='*'); ap.add_argument('--players', nargs='*', type=int, default=[1, 2])
     ap.add_argument('--weapon', default='flame+flame'); ap.add_argument('--jobs', type=int, default=14)
     ap.add_argument('--limit', type=int, default=7200); ap.add_argument('--again', action='store_true')
+    ap.add_argument('--rom', default=PATCHED); ap.add_argument('--tag', default='patched')
     a = ap.parse_args()
     os.makedirs(FOLDER, exist_ok=True)
     rows = []
     with ProcessPoolExecutor(a.jobs) as pool:
-        jobs = [pool.submit(one, f, p, a.weapon, a.limit, a.again) for p in sorted(a.players, reverse=True) for f in (a.only or FIGHTS)]
+        jobs = [pool.submit(one, f, p, a.weapon, a.limit, a.again, os.path.abspath(a.rom), a.tag) for p in sorted(a.players, reverse=True) for f in (a.only or FIGHTS)]
         for job in as_completed(jobs):
             row = job.result(); rows.append(row)
             print('done', row['fight'], row['players'], row.get('outcome') or row.get('failed'), flush=True)
     rows.sort(key=lambda r: (r['players'], [int(x) for x in r['fight'].split('-')]))
     if not a.only:
-        json.dump(rows, open(os.path.join(ROOT, 'docs', 'data', f'fights-{a.weapon}.json'), 'w'), indent=1)
+        json.dump(rows, open(os.path.join(ROOT, 'docs', 'data', f'fights-{a.weapon}-{a.tag}.json'), 'w'), indent=1)
     for row in rows:
         if 'failed' in row:
             print(f'{row["fight"]:5} {row["players"]}p  {row["failed"]}'); continue

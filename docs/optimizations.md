@@ -303,6 +303,13 @@ jungle, the airship and the space shooter. It should be worth more in the fights
 the list is longer, but two runs of a fight drift apart too much to measure a change
 this small.
 
+**Later (2026-11-29): four objects to a round.** The loop is written out four times
+over, so its count and branch back are paid once for four objects, and the first round
+starts partway in to make the number come out. About 36 cycles an object passed by, from
+44. At the space shooter's boss, where the list holds about 44 objects, that is about
+260 cycles a frame (the piece alone against the original: 1,030 cycles a frame less
+before, 1,290 after).
+
 ## 11. The sound driver doesn't write the chip what it already holds
 
 `patch/sound.s`
