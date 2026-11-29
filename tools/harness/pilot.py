@@ -220,6 +220,8 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--limit', type=int, default=7200, help='frames of game to stop after')
     ap.add_argument('--reach', type=int, default=80)
+    ap.add_argument('--until', type=lambda v: int(v, 16),
+                    help="keep going until the stage's script reaches this step (hex), not just its next one")
     ap.add_argument('--core', default='blastem', choices=sorted(bot.CORES),
                     help='trace: fly it on the profiling core, so that pilot_replay.py --prof can profile it')
     ap.add_argument('--rom', help='with --core trace, the ROM to fly and profile (the original if not given)')
@@ -254,7 +256,7 @@ def main():
             outcome = f'player {dead[0]} ran out of vitality'; break
         if a.stage == 3 and a.section >= 4 and g.word(sections.BOARD) == 0x260:
             outcome = 'the room was cleared (the board came back)'; break
-        if now['step'] != first_look['step']:
+        if now['step'] != first_look['step'] and (a.until is None or now['step'] == a.until):
             moved_on += 1
             if moved_on > 12:                                            # a second and a half into what follows
                 outcome = f'the stage moved on (step {first_look["step"]:02x} to {now["step"]:02x})'; break

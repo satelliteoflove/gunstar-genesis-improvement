@@ -66,6 +66,7 @@ which the test harness came from.
     tools/harness/pilot_replay.py scratch/boss/m.json build/gunstar-patched.md   # the same fight on both ROMs
     tools/harness/video.py --movie scratch/boss/m.json  # and recorded side by side
     tools/harness/pilot.py --stage 0 --section 7 --players 1    # any section's fight, on foot or in the ship
+    tools/harness/pilot.py --stage 4 --section 4 --limit 600    # stop after so many frames of game; --until 30 flies on to that step
     tools/harness/fights.py --rom ROM --tag NAME        # every fight, one player and two, original against ROM
     tools/fights_table.py                               # docs/fights.md from those (tags v1.0 and new)
     tools/harness/pilot.py --core trace --rom build/gunstar-patched.md --out scratch/boss/t.json   # a fight to profile

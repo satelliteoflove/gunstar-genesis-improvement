@@ -552,6 +552,34 @@ this change the loads on the way to that point finish two frames sooner, so the 
 stopped at a different place and left the chips in a different state; the test now stops
 the second ROM's song where the driver's memory matches the first's.
 
+## 21. The ground test written straight through
+
+`patch/ground.s`
+
+**What was slow.** Players, soldiers and other things on foot ask what kind of ground is
+at a point on the screen: about ten times a frame for two players, and nineteen in the
+Empire's base with its soldiers (a profile of the new build at the walker there,
+`scratch/prof/base3-new.prof`). Each asking went through three routines: a filter for the
+sort of question (`00BA4C` and four like it), a wrapper that saved three registers
+(`00B94A`), and the lookup (`00B95A`). The saving, calling and returning came to 106
+cycles around a lookup of 175. `docs/notes/players.md` had this down as a lead (6.4).
+
+**The change.** Each of the five filters holds the lookup. It works in D2, where the
+answer goes anyway, and saves only what it changes of the other registers: D0's low word
+and A0. The wrapper's other callers get the same lookup without a filter. `00B95A` is
+left for the routines that call it directly.
+
+**What it saved.** Frame for frame against the build with changes 1 to 20 (`work.py`,
+flame and flame, a minute of the bots): 1,047 cycles a frame in the Empire's base's third
+wave with two players, where late frames went from 131 to 106; 859 in the jungle's forest
+with two players (116 to 105); 779 in the base's first wave with one player (13 to 9).
+
+**How it was proven.** The answer, the registers and the flags a caller can see are the
+same by reading: the filters' own tests set the flags as before, and where a filter
+returns on the lookup's flags, a test of the answer gives the same ones. Twelve runs of
+`same.py` on foot in five stages, with one player and two and six weapons: all the same
+game. The whole game (`prove.py`) with all twenty-one: see "Where things stand".
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
@@ -734,6 +762,17 @@ sections do, and all of them come in bursts of a few seconds:
 | Final battle: the boss in the orange room | 8.4% | 2.1% | |
 | Airship: the fight at the top of the climb | 45.2% | 2.1% | |
 | Empire's base: the run to the checkpoint | 18.5% | 2.0% | The same walker, the first ten seconds |
+
+**The walker, played properly** (2026-11-29). The pilot flew the first ten seconds of the
+run to the checkpoint, where the walker is waiting. With two players the walker is
+beaten in about two seconds, and the ten seconds have 79 late frames in the original, 30
+after change 13 and 16 after change 20, fifteen of them in the 70 frames of game in which
+the walker is being hit and blows up. With one player there are 6, 0 and 0. So what the
+bots show there for seven seconds, a player sees for about one. A profile of that burst
+on the new build shows nothing large: sprites, objects, collisions, the shots and the
+players are each 14,000 to 28,000 cycles, in code this patch has already been through,
+and the sound driver is busier than usual (83 new notes a second, mostly effects). Change
+21 came from it.
 
 The late frames in the Empire's base are about 30 scanlines over, some 15,000 cycles,
 which is further over than anything left in the boss fights. Nothing has been profiled
