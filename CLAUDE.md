@@ -62,6 +62,9 @@ which the test harness came from.
     tools/readme_chart.py                       # the README's chart from that (docs/img/)
     tools/harness/heavy_shots.py 5-7 2-1        # screenshots at a section's heaviest second (scratch/rhdn/)
     tools/harness/video.py --stage 5 --section 7 --players 2 --weapon flame   # both ROMs side by side (scratch/video/)
+    tools/harness/pilot.py --out scratch/boss/m.json    # fight the stage 6 boss properly; writes the buttons as a movie
+    tools/harness/pilot_replay.py scratch/boss/m.json build/gunstar-patched.md   # the same fight on both ROMs
+    tools/harness/video.py --movie scratch/boss/m.json  # and recorded side by side
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference

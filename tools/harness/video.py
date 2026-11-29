@@ -14,6 +14,12 @@ sample player, which the game loads only when the machine is switched on. So tha
 patched game is heard as it is from power-on, the fix patch/sample_end.s makes to that
 program is written into the state the patched ROM starts from (if the ROM has the fix).
 
+With --movie the buttons come from a file a pilot wrote (one entry for each frame of
+game, and the state it starts from beside it as FILE.state), each ROM is recorded until the
+movie ends, and the game is held for the loader as same.py holds it, so that both play
+the movie's game exactly. The one that finishes first then stands still in the side-by-side
+picture while the other catches up.
+
 Writes NAME-side-by-side.mp4 (the two next to each other, with each one's game clock and
 count of late frames underneath, no sound), and NAME-original.mp4 and NAME-patched.mp4
 (each alone, with its own sound). They show the game, so they go in scratch/, which git
@@ -71,9 +77,9 @@ def with_sample_fix(state, rom, path):
     return state
 
 
-def record(rom, a, state, folder, tag):
-    """Play a.frames video frames. Returns the pictures' folder, the sound file, and for
-    each video frame how many frames of game had finished."""
+def record(rom, a, state, folder, tag, movie=None):
+    """Play a.frames video frames, or a movie to its end. Returns the pictures' folder, the
+    sound file, and for each video frame how many frames of game had finished."""
     pictures = os.path.join(folder, tag)
     os.makedirs(pictures, exist_ok=True)
     sound = os.path.join(folder, f'{tag}.pcm')
@@ -83,12 +89,26 @@ def record(rom, a, state, folder, tag):
     before = os.path.getsize(sound) if os.path.exists(sound) else 0
     start = g.done
     finished = []
-    for frame in range(a.frames):
+    held = False
+    for frame in range(a.frames if movie is None else 100000):
         game_frame = (g.done - start) & 0xFFFF
-        rnd = random.Random(a.seed * 100003 + game_frame // 60)
-        buttons = rnd.choice(bot.STYLES[a.style])
-        buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
+        if movie is None:
+            rnd = random.Random(a.seed * 100003 + game_frame // 60)
+            buttons = rnd.choice(bot.STYLES[a.style])
+            buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
+        else:
+            if game_frame >= len(movie) - 1:
+                break
+            buttons, buttons2 = movie[game_frame]
         g.both(1, buttons, buttons2)
+        if movie is not None:                         # hold the game for the loader, as same.py does
+            if g.word(same.LOADER_JOB) and not g.byte(same.LOADER_WAITS):
+                if g.byte(same.FINISHED) == 1:
+                    g.poke(same.FINISHED, 0)
+                    held = True
+            elif held:
+                g.poke(same.FINISHED, 1)
+                held = False
         g.shot(os.path.join(pictures, f'{frame:05d}.png'))
         finished.append((g.done - start) & 0xFFFF)
         if g.screen != PLAYING:
@@ -97,10 +117,12 @@ def record(rom, a, state, folder, tag):
     return pictures, sound, before, finished
 
 
-def caption(draw, x, name, color, finished, frame, fonts):
+def caption(draw, x, name, color, finished, frame, fonts, ended=None):
     seconds = finished / 60
     late = frame + 1 - finished
     draw.text((x + 14, H + HEAD + 8), name, font=fonts[0], fill=color)
+    if ended is not None:
+        draw.text((x + 170, H + HEAD + 10), f'finished after {ended / float(FPS):.1f} seconds', font=fonts[1], fill=color)
     draw.text((x + 14, H + HEAD + 40), f'game clock {int(seconds // 60)}:{seconds % 60:04.1f}', font=fonts[1], fill=(235, 235, 235))
     draw.text((x + 250, H + HEAD + 40), f'late frames {late:,}', font=fonts[1], fill=(235, 235, 235))
     speed = 100 * finished / (frame + 1)
@@ -128,18 +150,28 @@ def main():
     ap.add_argument('--frames', type=int, default=3600, help='video frames to record: 3600 is a minute')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--title')
+    ap.add_argument('--movie', help="a pilot's movie to play, in place of the scripted buttons")
     ap.add_argument('--out')
     a = ap.parse_args()
     a.rom_a, a.core_a, a.mortal = None, 'blastem', False
+    movie = None
+    if a.movie:
+        import json
+        import shutil
+        loaded = json.load(open(a.movie))
+        movie, a.players, a.weapon = loaded['buttons'], loaded['players'], loaded['weapon']
     name = a.out or os.path.join(ROOT, 'scratch', 'video', f'{a.stage}-{a.section:02d}-{a.players}p-{a.weapon}')
     folder = name + '-work'
     os.makedirs(folder, exist_ok=True)
     state = os.path.join(folder, 'start.state')
-    same.starting_state(a, state)
+    if movie:
+        shutil.copy(a.movie + '.state', state)
+    else:
+        same.starting_state(a, state)
     fixed = with_sample_fix(state, a.rom, os.path.join(folder, 'start-fixed.state'))
     print('the patched ROM starts with the sample player ' + ('fixed, as from power-on' if fixed != state else "as the original's state has it"))
-    runs = [record(None, a, state, folder, 'original'), record(a.rom, a, fixed, folder, 'patched')]
-    frames = min(len(run[3]) for run in runs)
+    runs = [record(None, a, state, folder, 'original', movie), record(a.rom, a, fixed, folder, 'patched', movie)]
+    frames = max(len(run[3]) for run in runs) if movie else min(len(run[3]) for run in runs)
 
     # Each alone, with its own sound. The sound file holds everything the core played,
     # so the samples from before the state was loaded are skipped.
@@ -148,7 +180,7 @@ def main():
         rate = round(samples / len(finished) * float(FPS))
         encode(['-framerate', FPS, '-i', os.path.join(pictures, '%05d.png'),
                 '-f', 's16le', '-ar', str(rate), '-ac', '2', '-skip_initial_bytes', str(before), '-i', sound,
-                '-frames:v', str(frames), '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                '-frames:v', str(min(frames, len(finished))), '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                 '-vf', 'scale=iw:ih:flags=neighbor', '-c:a', 'aac', '-b:a', '160k', '-shortest', f'{name}-{tag}.mp4'])
 
     # The two side by side.
@@ -162,8 +194,10 @@ def main():
             draw = ImageDraw.Draw(sheet)
             draw.text((14, 10), title, font=fonts[2], fill=(235, 235, 235))
             for i, (run, label, color) in enumerate(zip(runs, ('ORIGINAL', 'PATCHED'), ((170, 170, 170), (90, 160, 240)))):
-                sheet.paste(Image.open(os.path.join(run[0], f'{frame:05d}.png')).convert('RGB'), (i * W, HEAD))
-                caption(draw, i * W, label, color, run[3][frame], frame, fonts)
+                last = len(run[3]) - 1                # a run that has ended stands still
+                shown = min(frame, last)
+                sheet.paste(Image.open(os.path.join(run[0], f'{shown:05d}.png')).convert('RGB'), (i * W, HEAD))
+                caption(draw, i * W, label, color, run[3][shown], shown, fonts, last + 1 if frame > last else None)
             draw.line((W, HEAD, W, HEAD + H + STRIP), fill=(18, 18, 18), width=2)
             yield sheet.tobytes()
 
@@ -172,9 +206,10 @@ def main():
            pictures_side_by_side())
 
     for run, tag in zip(runs, ('original', 'patched')):
-        finished = run[3][frames - 1]
-        print(f'{tag}: {frames} video frames ({frames / float(FPS):.0f} seconds), {finished} frames of game, '
-              f'{frames - finished} late ({100 * finished / frames:.0f}% speed)')
+        video = min(frames, len(run[3]))
+        finished = run[3][video - 1]
+        print(f'{tag}: {video} video frames ({video / float(FPS):.1f} seconds), {finished} frames of game, '
+              f'{video - finished} late ({100 * finished / video:.0f}% speed)')
         for f in os.listdir(run[0]):
             os.remove(os.path.join(run[0], f))
         os.rmdir(run[0])

@@ -471,6 +471,30 @@ boss (255, and 4 with the patch). The one-player runs start from the force state
 flame written into the weapon slot. `tools/readme_chart.py` draws the README's chart from
 the two-player figures.
 
+**The space shooter's boss, played to win** (`tools/harness/pilot.py`, 2026-11-29). The
+figures above come from bots that hold fire and move at random. They don't aim at the boss
+or avoid its attacks, so they don't show what a real fight puts on the screen. The pilot
+does: at each decision it keeps the emulator's state, plays each plan it could follow (a
+way to face, a way to move) ahead for about three quarters of a second, scores what
+happened (vitality lost, damage done, where the ship ended up), puts the state back and
+plays the best one. It writes nothing to the game's memory during the fight. What comes
+out is a movie, the buttons for each frame of game, which `pilot_replay.py` plays on both
+ROMs, checking that they play the same game, and `video.py --movie` records.
+
+| The fight | Original | Patched |
+|---|---|---|
+| Two players, flame and flame: real time to beat the boss | 69.1 seconds | 53.5 seconds |
+| late video frames | 1,315 of 4,203 (31%) | 378 of 3,266 (12%) |
+| speed | 69% | 88% |
+| Two players, flame and lightning: real time to beat the boss | 37.8 seconds | 34.3 seconds |
+| late video frames | 267 of 2,635 (10%) | 62 of 2,430 (3%) |
+
+The two-flame fight is 48 seconds of game; player 1 ends it with 86 vitality of 100. With
+flame and lightning, whose short beam does far more damage up close, the boss is beaten in
+34 seconds of game with no vitality lost. Both ROMs play the same game through each fight.
+The game is held for the loader during these runs, as in `same.py`, for 9 video frames in
+each fight; those aren't counted as late.
+
 So nearly all of the slowdown is gone. What's left:
 
 - The space shooter's boss with any setup that has flame in it other than force and
