@@ -612,6 +612,82 @@ whole-game test starts from the original's saved states, so it tests the 68000's
 
 ## Where things stand
 
+### Version 1.1: all twenty-one changes (2026-11-29)
+
+The build that is released as 1.1, against the original. Its proof: the whole game
+(`prove.py`), 330 runs and 1,104,637 frames of game, all the same game; the sound test,
+128 tests and 23 minutes of sound on each ROM, all the same, with the sample-end bug
+striking twice in the original and not at all in the patched ROM; and the 54 fights of
+`docs/fights.md`, the same game in each. From power-on with no buttons, the game's
+memory through the logos and the story is the original's a few video frames later on
+BlastEm and Genesis Plus GX (13 frames at first, for the longer checksum, then 9, as the
+story's loads finish sooner); on PicoDrive it runs the same screens, and the two can't
+be matched frame for frame there with either version of the patch.
+
+Late frames over a minute on BlastEm (`tools/harness/work.py`), two players holding right
+and fire with flame. One minute from the start of each stage:
+
+| Stage | Late frames, original | Version 1.0 | Version 1.1 | Work saved per frame by 1.1 |
+|---|---|---|---|---|
+| 1, jungle | 80 | 3 | 3 | 18,190 cycles (14.2% of a frame) |
+| 2, mine | 237 | 1 | 0 | 19,880 (15.5%) |
+| 3, airship | 473 | 9 | 2 | 22,250 (17.4%) |
+| 4, dice palace | 31 | 1 | 0 | 17,210 (13.5%) |
+| 5, Empire's base | 45 | 1 | 0 | 18,320 (14.3%) |
+| 6, space shooter | 427 | 12 | 2 | 25,920 (20.3%) |
+| 7, final battle | 74 | 3 | 1 | 18,160 (14.2%) |
+
+A minute of each of the heaviest scenes:
+
+| Scene | Late frames, original | Version 1.0 | Version 1.1 | Work saved per frame by 1.1 |
+|---|---|---|---|---|
+| The space shooter's boss | 1,214 | 400 | 116 | 29,230 cycles (22.9%) |
+| The shooter's hangars | 1,056 | 7 | 2 | 33,230 (26.0%) |
+| The boss rush room | 851 | 38 | 4 | 21,480 (16.8%) |
+| The last boss | 806 | 31 | 6 | 22,070 (17.3%) |
+| Pinky Roader | 765 | 75 | 5 | 19,890 (15.6%) |
+| The fight at the top of the airship climb | 656 | 67 | 23 | 21,060 (16.5%) |
+
+The fourteen weapon setups in three scenes, late frames in the original and then with
+1.1. The runs were made afresh, and a few of the original's counts differ from the
+older table further down, because a fight's saved state isn't made the same way twice:
+
+| Setup | Airship, first minute | The space shooter's boss | The last boss |
+|---|---|---|---|
+| Force | 2, 0 | 148, 0 | 6, 3 |
+| Lightning | 20, 2 | 629, 8 | 68, 4 |
+| Chaser | 20, 0 | 774, 7 | 91, 5 |
+| Flame | 473, 2 | 1,214, 116 | 806, 6 |
+| Force and force | 10, 0 | 87, 1 | 6, 3 |
+| Force and lightning | 23, 0 | not measured | 42, 4 |
+| Force and chaser | 36, 0 | 296, 2 | 36, 5 |
+| Force and flame | 2, 0 | 147, 0 | 4, 1 |
+| Lightning and lightning | 26, 1 | not measured | 31, 4 |
+| Lightning and chaser | 10, 0 | 1,179, 33 | 735, 25 |
+| Lightning and flame | 7, 1 | 657, 15 | 36, 4 |
+| Chaser and chaser | 39, 0 | 211, 1 | 76, 4 |
+| Chaser and flame | 550, 3 | 1,320, 202 | 981, 6 |
+| Flame and flame | 742, 6 | 1,495, 246 | 1,413, 23 |
+
+(The two not measured: the harness couldn't start those runs at the shooter's boss.)
+
+The whole game frame by frame (`tools/frame_times.py`, the same frames of game on both
+ROMs, a minute from the start of each of the 66 sections). Two players with flame:
+221,854 frames, 6.71% late in the original, 0.55% with 1.0 and 0.15% with 1.1; the
+middle frame takes 81% of a video frame in the original and 67% with 1.1. One player
+with flame: 235,573 frames, 0.60%, 0.09% and 0.03% (67% and 56%). The README's chart is
+drawn from the two-player figures.
+
+The fights played properly (`docs/fights.md`), 27 of them, flame and flame: with two
+players 10.8% of video frames late in the original, 2.5% with 1.0 and 0.9% with 1.1;
+with one player 1.6%, 0.4% and 0.3%. In the two-player figure for 1.1, 161 of the 664
+late frames are the slow motion the game itself gives the ledge boss's defeat, and 68
+are the two scene changes that last a second on any ROM.
+
+What follows is the record as it was written at each point, oldest first.
+
+### Version 1.0: after change 13
+
 All of the above together (`tools/build_rom.py` with no arguments), against the original.
 Late frames are counted over a minute on BlastEm by `tools/harness/work.py`, with two
 players holding right and fire, using flame unless it says otherwise.

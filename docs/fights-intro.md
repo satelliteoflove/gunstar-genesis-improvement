@@ -12,8 +12,9 @@ the best choice. It writes nothing to the game's memory while it fights, and eac
 starts with the vitality the section's saved state has (100, or 220 at the last boss) and
 is never topped up. What comes out is a list of the buttons pressed on each frame of game.
 
-**How the ROMs are compared.** That list is played back on the original, on the released
-patch (version 1.0) and on the new build, each from the same saved state
+**How the ROMs are compared.** That list is played back on the original, on version 1.0
+of the patch (its first thirteen changes, never released) and on version 1.1 (all
+twenty-one), each from the same saved state
 (`tools/harness/fights.py`). The players' and the objects' memory is compared on every
 frame of game, and all three play the same game in every fight below. While the game is
 loading graphics in the background the test holds it still, as `same.py` does, so that a

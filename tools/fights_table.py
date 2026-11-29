@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """fights_table.py: write docs/fights.md from the fights' results (tools/harness/fights.py).
 
-Reads docs/data/fights-flame+flame-v1.0.json (the released patch) and docs/data/fights-flame+flame-new.json (the
-current build); both hold the original's figures too.
+Reads docs/data/fights-flame+flame-v1.0.json (the patch's first version, changes 1 to 13) and
+docs/data/fights-flame+flame-v1.1.json (version 1.1, all twenty-one); both hold the original's figures too.
+fights.py writes them: --rom ROM --tag v1.1.
 """
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,7 +30,7 @@ def ended(row):
 
 
 def table(old, new, players, out):
-    out.append('| Fight | Game time | Original | Released patch | New build | Ended |')
+    out.append('| Fight | Game time | Original | Version 1.0 | Version 1.1 | Ended |')
     out.append('|---|---|---|---|---|---|')
     totals = [[0, 0], [0, 0], [0, 0]]
     for key in sorted((k for k in old if k[1] == players), key=lambda k: [int(x) for x in k[0].split('-')]):
@@ -47,8 +48,8 @@ def table(old, new, players, out):
 
 
 def main():
-    old, new = load('v1.0'), load('new')
-    out = ['# Every fight, played properly: the original, the released patch and the new build', '',
+    old, new = load('v1.0'), load('v1.1')
+    out = ['# Every fight, played properly: the original and the two versions of the patch', '',
            open(os.path.join(ROOT, 'docs', 'fights-intro.md')).read().strip(), '']
     for players in (2, 1):
         out += [f'## {"Two players" if players == 2 else "One player"}, flame and flame', '',

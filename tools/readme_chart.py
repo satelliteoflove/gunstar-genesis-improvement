@@ -73,7 +73,7 @@ def draw(title, orig, new, c):
     tx = X(1.0) + 10
     s.append('<text x="%.1f" y="%d" font-weight="600">Too late: the game slows down</text>' % (tx, T + 16))
     s.append('<text class="d" x="%.1f" y="%d">Original: %.1f%% of frames</text>' % (tx, T + 35, 100 * late_o))
-    s.append('<text class="d" x="%.1f" y="%d">Patched: %.1f%%</text>' % (tx, T + 53, 100 * late_n))
+    s.append('<text class="d" x="%.1f" y="%d">Patched: %s%%</text>' % (tx, T + 53, ('%.2f' if late_n < 0.01 else '%.1f') % (100 * late_n)))
     s.append('</svg>')
     return '\n'.join(s) + '\n'
 

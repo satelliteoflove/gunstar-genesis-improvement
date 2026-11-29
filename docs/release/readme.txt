@@ -1,5 +1,5 @@
 Gunstar Heroes (Genesis) Improvement Patch
-Version 1.0
+Version 1.1
 by Christopher Childress (satelliteoflove)
 
 
@@ -34,39 +34,48 @@ Performance, two players
   stage, bosses included, and the same frames of game compared.
 
                                  Original    Patched
-    Stage 1 (jungle)                8.8%       0.7%
-    Stage 2 (mine)                  5.8%       0.1%
-    Stage 3 (airship)               9.1%       1.1%
-    Stage 4 (dice palace)           0.9%       0.2%
-    Stage 5 (Empire's base)         5.3%       0.9%
-    Stage 6 (space shooter)        17.4%       0.8%
-    Stage 7 (final battle)          6.1%       0.7%
-    The whole game                  6.7%       0.55%
+    Stage 1 (jungle)                8.8%       0.1%
+    Stage 2 (mine)                  5.8%       under 0.1%
+    Stage 3 (airship)               9.1%       0.2%
+    Stage 4 (dice palace)           0.9%       under 0.1%
+    Stage 5 (Empire's base)         5.3%       0.3%
+    Stage 6 (space shooter)        17.4%       0.1%
+    Stage 7 (final battle)          6.1%       0.3%
+    The whole game                  6.7%       0.15%
 
   The slowdown comes in patches, so a stage's figure hides how bad its worst
   places were. These are the worst of them, as late frames out of the 3,600
   in a minute:
 
                                         Original    Patched
-    Pinky Roader                            765         75
-    The fight at the top of the airship     656         67
-    The space shooter's hangars           1,056          7
-    The space shooter's boss              1,214        400
-    The boss rush                           851         38
-    The last boss                           806         31
+    Pinky Roader                            765          5
+    The fight at the top of the airship     656         23
+    The space shooter's hangars           1,056          2
+    The space shooter's boss              1,214        116
+    The boss rush                           851          4
+    The last boss                           806          6
 
-  The space shooter's boss is the one place still plainly slower than it
-  should be when both players use flame, or flame together with a second
-  weapon. With other weapons it's close to full speed: two players with
-  chaser lost 774 frames a minute there in the original, and lose 45 now.
+  The space shooter's boss has the most slowdown left, when both players
+  use flame, or flame together with a second weapon. With other weapons it
+  is at or near full speed: two players with chaser lost 774 frames a
+  minute there in the original, and lose 7 now.
+
+  The test scripts above hold fire and move at random. A second kind of
+  script fought each of the game's 27 boss and mid-boss fights the way a
+  player would, aiming at the boss and getting out of the way of its
+  attacks, with no cheats. With two players each holding two flame weapons,
+  the heaviest setup there is, 10.8% of the frames in those fights ran late
+  in the original and 0.9% do with the patch. What is left comes in short
+  bursts, about a second at a time, when something big blows up.
 
 Performance, one player
 
   With one player using flame, 0.6% of the original's frames ran late across
-  the whole game, and 0.09% do with the patch. The original only slows down
+  the whole game, and 0.03% do with the patch. The original only slows down
   much in a few places: the waves of enemies in stage 5, and the space
-  shooter's boss, where 255 frames a minute were late and 4 are now. In a
-  full play-through by hand with one player, no slowdown stood out anywhere.
+  shooter's boss, where 255 frames a minute were late and 2 are now. In a
+  full play-through by hand with one player, on version 1.0 of the patch, no
+  slowdown stood out anywhere.
 
   Because the game now runs at full speed where it used to slow down, busy
   scenes move faster than you may remember, and they're harder for it.
@@ -113,14 +122,14 @@ REQUIRED ROM
 
   After patching:
   Size:    1,179,648 bytes
-  CRC32:   3C702FD4
-  SHA-1:   2B6B83E1A8FB5D18348EE1BE053D668D244D8D9C
+  CRC32:   DA1D9621
+  SHA-1:   94C02B9456B2F8A0EDE7BB6207A6F846C61D1E3F
 
 
 HOW TO APPLY
 ------------
 
-  The patch is a BPS file, Gunstar-Heroes-Genesis-Improvement-v1.0.bps.
+  The patch is a BPS file, Gunstar-Heroes-Genesis-Improvement-v1.1.bps.
   Apply it with Flips, or in a browser with Rom Patcher JS
   (https://www.marcrobledo.com/RomPatcher.js/). Both check that you've given
   them the right ROM.
@@ -132,9 +141,10 @@ HOW TO APPLY
 EMULATORS AND HARDWARE
 ----------------------
 
-  The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX, and
-  the play-through by hand was in BlastEm. It hasn't been tried on a real
-  console or a flash cartridge, and it hasn't been tried at 50 Hz (PAL).
+  The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX. The
+  play-through by hand was in BlastEm, on version 1.0; what 1.1 adds was
+  checked by the test scripts. It hasn't been tried on a real console or a
+  flash cartridge, and it hasn't been tried at 50 Hz (PAL).
 
   Game Genie codes for the original may not work with the patched game,
   since they change the game's code and some of that code has moved. Codes
@@ -159,4 +169,11 @@ CREDITS
 VERSION HISTORY
 ---------------
 
-  1.0 (date to be set at release)  First release.
+  1.1 (date to be set at release)  First public release. Eight more
+      changes to the game's code, found by profiling boss fights played
+      properly: sprites, collisions, the status bars, the flame weapon,
+      the sound driver and the ground tests. About a quarter as many late
+      frames as 1.0 with two players.
+
+  1.0  Thirteen changes to the game's code and the sound fix. Not
+      released.

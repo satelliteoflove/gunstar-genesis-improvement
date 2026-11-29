@@ -62,9 +62,13 @@ What's been found so far is in `docs/how-the-game-works.md`.
       chart) still describe the build after change 13.
 - [x] Change 21, the ground test (`patch/ground.s`), proven with the rest (`prove.py`,
       2026-11-29). The optimization work stops here: the bursts left when something big
-      blows up are fine as they are (Chris). What's open is the release: the BPS, the
-      release texts' figures and the README's chart still describe the build after change
-      13, and `feature/more-speed` isn't merged into `main`.
+      blows up are fine as they are (Chris).
+- [x] Version 1.1 (2026-11-29): the BPS (`tools/make_bps.py` writes
+      `build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps`), the readme, the RHDN drafts,
+      the README and its chart, and `docs/fights.md` all carry the final build's figures,
+      and everything is merged into `main`. What the release still needs is in
+      `docs/release-checklist.md`; the first thing on it is that nobody has played 1.1
+      by hand.
 - [ ] Not planned, left from that profile: the sound driver's note frequency by table (needs a table
       built from the ROM, about 120 cycles), and the three ideas set aside in
       `docs/optimizations.md` because they aren't exact. The pilot can't see Timeron's

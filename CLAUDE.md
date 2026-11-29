@@ -57,7 +57,7 @@ which the test harness came from.
     tools/harness/sections.py                   # the 66 sections; --section N on bot, load, same, work
     tools/harness/prove.py build/gunstar-patched.md     # same.py on every section, five ways (over an hour)
     tools/harness/soundtest.py build/gunstar-patched.md --fixed   # every song and effect: same chip state?
-    tools/make_bps.py                           # build/gunstar-heroes-improvement.bps, checked by applying it
+    tools/make_bps.py                           # build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps, checked by applying it
     tools/frame_times.py                        # every frame's work in all 66 sections, both ROMs (docs/data/)
     tools/readme_chart.py                       # the README's chart from that (docs/img/)
     tools/harness/heavy_shots.py 5-7 2-1        # screenshots at a section's heaviest second (scratch/rhdn/)
@@ -68,7 +68,7 @@ which the test harness came from.
     tools/harness/pilot.py --stage 0 --section 7 --players 1    # any section's fight, on foot or in the ship
     tools/harness/pilot.py --stage 4 --section 4 --limit 600    # stop after so many frames of game; --until 30 flies on to that step
     tools/harness/fights.py --rom ROM --tag NAME        # every fight, one player and two, original against ROM
-    tools/fights_table.py                               # docs/fights.md from those (tags v1.0 and new)
+    tools/fights_table.py                               # docs/fights.md from those (tags v1.0 and v1.1)
     tools/harness/pilot.py --core trace --rom build/gunstar-patched.md --out scratch/boss/t.json   # a fight to profile
     tools/harness/pilot_replay.py scratch/boss/t.json --prof scratch/prof/x.prof --window 29:35    # its profile
     tools/peek.py -p 100000 40                  # disassemble the patched ROM

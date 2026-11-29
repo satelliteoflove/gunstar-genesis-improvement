@@ -8,7 +8,7 @@ slows down, so the patch is mostly an improvement for two.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">
-  <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 55% to 85%, and 0.6% run past 100%.">
+  <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 50% to 80%, and 0.15% run past 100%.">
 </picture>
 
 The game does a frame's work (reading the controllers, moving everything, building the
@@ -18,23 +18,33 @@ that much slower. That's all the slowdown is. The chart is a minute of play from
 of each of the game's 66 sections, every stretch of every stage and every boss, with two
 players both holding fire with flame, which is about the hardest thing you can ask of the
 game. It compares the same 222,000 frames of game in the original and with the patch. In
-the original, 6.7% of them were late; with the patch, 0.55% are, and the usual frame has a
-quarter of a video frame to spare.
+the original, 6.7% of them were late; with the patch, 0.15% are, and the usual frame has a
+third of a video frame to spare.
 
 The slowdown isn't spread evenly, so the averages hide how bad the worst places were. In
 the original's fight with the space shooter's boss, more than half of those frames were
 late. It is also mostly a two-player problem. The same test with one player using flame
-has 0.6% of the original's frames late and 0.09% of the patched game's, and the original
-only slows down much in a handful of places. `docs/optimizations.md` has the figures scene by scene, each change, what it saved
+has 0.6% of the original's frames late and 0.03% of the patched game's, and the original
+only slows down much in a handful of places.
+
+Those figures come from test scripts that hold fire and move at random. `docs/fights.md`
+has the game's 27 boss and mid-boss fights played the way a player would play them, by a
+script that aims and dodges, on the original and on the patch: with two players each
+holding two flame weapons, 10.8% of the frames in those fights were late in the original
+and 0.9% are with the patch. What's left is short bursts, about a second at a time, when
+something big blows up.
+
+`docs/optimizations.md` has the figures scene by scene, each change, what it saved
 and how it was shown to leave the game the same; `docs/how-the-game-works.md` has what was
 learned about the game; `docs/bugs.md` has the bugs found in the original along the way,
 one of which (a sound glitch) the patch fixes.
 
     tools/build_rom.py          # build/gunstar-patched.md, from your own copy of the ROM
-    tools/make_bps.py           # build/gunstar-heroes-improvement.bps
+    tools/make_bps.py           # build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps
 
 The patched ROM is 1,179,648 bytes; the original has only about 2.6 KB free, and the new
-code is about 17 KB.
+code is about 21 KB. This is version 1.1 of the patch: twenty-one changes to the game's
+code and one bug fix. `docs/release/` has the release's readme.
 
 ## The ROM
 
