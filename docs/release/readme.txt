@@ -6,35 +6,48 @@ by Christopher Childress (satelliteoflove)
 ABOUT
 -----
 
-Gunstar Heroes puts a lot on the screen, and the Genesis can't always keep
-up with it. When a frame's work takes too long the game slows down, and with
-two players and the heavier weapons that happens a lot, in some boss fights
-for a third of the time or more.
+Gunstar Heroes puts a lot on the screen, and with two players the Genesis
+can't always keep up with it. When a frame's work takes too long, the game
+slows down. Playing alone you'll rarely see it. With two players it happens
+through much of the game, most of all with the flame weapon, and in the
+worst boss fights half of the frames ran late.
 
 This patch makes the game's own code do the same work in less time, so that
-it slows down far less often. It doesn't change how the game plays. Enemies,
-weapons, damage, the stages and the bosses are all as they were.
+it slows down far less often. It is mostly an improvement for two-player
+games. With one player the original only slows down in a few places, and
+while the patch takes most of that away too, you may not notice the
+difference.
+
+It doesn't change how the game plays. Enemies, weapons, damage, the stages
+and the bosses are all as they were.
 
 
 WHAT THE PATCH CHANGES
 ----------------------
 
-Performance
+Performance, two players
 
-  Most of the slowdown is gone. The figures below are frames that ran late
-  out of the 3,600 in a minute, with two players both holding fire with the
-  flame weapon, which is about the hardest thing you can ask of the game.
-  They were measured with test scripts that play the same way every time.
+  The figures below are the share of frames that ran late, with two players
+  both holding fire with the flame weapon, which is about the hardest thing
+  you can ask of the game. They were measured with test scripts that play
+  the same way every time: a minute from the start of every part of each
+  stage, bosses included, and the same frames of game compared.
+
+                                 Original    Patched
+    Stage 1 (jungle)                8.8%       0.7%
+    Stage 2 (mine)                  5.8%       0.1%
+    Stage 3 (airship)               9.1%       1.1%
+    Stage 4 (dice palace)           0.9%       0.2%
+    Stage 5 (Empire's base)         5.3%       0.9%
+    Stage 6 (space shooter)        17.4%       0.8%
+    Stage 7 (final battle)          6.1%       0.7%
+    The whole game                  6.7%       0.55%
+
+  The slowdown comes in patches, so a stage's figure hides how bad its worst
+  places were. These are the worst of them, as late frames out of the 3,600
+  in a minute:
 
                                         Original    Patched
-    Stage 1 (jungle), first minute           80          3
-    Stage 2 (mine), first minute            237          1
-    Stage 3 (airship), first minute         473          9
-    Stage 4 (dice palace), first minute      31          1
-    Stage 5 (Empire's base), first minute    45          1
-    Stage 6 (space shooter), first minute   427         12
-    Stage 7 (final battle), first minute     74          3
-
     Pinky Roader                            765         75
     The fight at the top of the airship     656         67
     The space shooter's hangars           1,056          7
@@ -44,18 +57,16 @@ Performance
 
   The space shooter's boss is the one place still plainly slower than it
   should be when both players use flame, or flame together with a second
-  weapon.
+  weapon. With other weapons it's close to full speed: two players with
+  chaser lost 774 frames a minute there in the original, and lose 45 now.
 
-  The slowdown is mostly a two-player problem. With one player using flame,
-  the original only slows down much in a few places (the waves of enemies
-  in stage 5, and the space shooter's boss, where 255 frames a minute were
-  late and 4 are now). In a full play-through by hand with one player, no
-  slowdown stood out anywhere.
+Performance, one player
 
-  Taking a minute from the start of every part of every stage and every
-  boss together, 6.7% of the original's frames were late with two players
-  using flame, and 0.55% are with the patch. With one player it was 0.6%,
-  and is now 0.09%.
+  With one player using flame, 0.6% of the original's frames ran late across
+  the whole game, and 0.09% do with the patch. The original only slows down
+  much in a few places: the waves of enemies in stage 5, and the space
+  shooter's boss, where 255 frames a minute were late and 4 are now. In a
+  full play-through by hand with one player, no slowdown stood out anywhere.
 
   Because the game now runs at full speed where it used to slow down, busy
   scenes move faster than you may remember, and they're harder for it.

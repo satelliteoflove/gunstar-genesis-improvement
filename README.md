@@ -1,9 +1,10 @@
 # Gunstar Heroes: a Genesis performance patch
 
-Gunstar Heroes is known for slowing down when the screen fills with enemies and explosions.
-This project worked out why, routine by routine, and patches the game's code so that it
-gets the same work done in less time on a stock Genesis. Nothing about how the game plays
-is changed.
+Gunstar Heroes is known for slowing down when the screen fills with enemies and explosions,
+and it does so mostly in two-player games. This project worked out why, routine by routine,
+and patches the game's code so that it gets the same work done in less time on a stock
+Genesis. Nothing about how the game plays is changed. With one player the original rarely
+slows down, so the patch is mostly an improvement for two.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">

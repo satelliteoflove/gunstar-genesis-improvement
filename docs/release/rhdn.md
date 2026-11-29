@@ -6,15 +6,18 @@ person, as the Immortal's were. The screenshots are listed at the end.
 
 ## Hack page description
 
-Gunstar Heroes puts more on the screen than most Genesis games, and the console can't always
-keep up with it. The game is meant to update 60 times a second. When a frame's work takes too
-long, that frame is shown twice and everything slows down. With two players and the heavier
-weapons this happens a lot, and in some boss fights a third of the frames or more were late.
+Gunstar Heroes puts more on the screen than most Genesis games, and with two players the
+console can't always keep up with it. The game is meant to update 60 times a second. When a
+frame's work takes too long, that frame is shown twice and everything slows down. Playing alone
+you'll rarely see it. With two players it happens through much of the game, most of all with
+the flame weapon, and in the worst boss fights half of the frames ran late.
 
-This patch makes the game's own code do the same work in less time, so the game slows down far
-less often. It doesn't change how the game plays: enemies, weapons, damage, stages and bosses
-are all as they were. Because it now runs at full speed where it used to slow down, busy scenes
-are faster than you may remember, and harder for it.
+This patch makes the game's own code do the same work in less time. It is mostly an improvement
+for two-player games: with one player the original only slows down in a few places, and while
+the patch takes most of that away too, you may not notice the difference. It doesn't change how
+the game plays: enemies, weapons, damage, stages and bosses are all as they were. Because it
+now runs at full speed where it used to slow down, busy scenes are faster than you may
+remember, and harder for it.
 
 The patch was made with Claude, Anthropic's AI model, which wrote most of the code and the
 testing tools under the author's direction. The author played the game through on the finished
@@ -22,19 +25,22 @@ patch.
 
 What it changes:
 
-- Much less slowdown. It was measured with test scripts that play the same way every time,
-  with two players both holding fire with the flame weapon, which is about the hardest thing
-  you can ask of the game. In the first minute of stage 3 (the airship), 473 of the 3,600
-  frames were late in the original and 9 are with the patch. In the first minute of the space
-  shooter stage it went from 427 to 12, in the boss rush from 851 to 38, and at the last boss
-  from 806 to 31. With every other weapon and pair of weapons the numbers are lower still.
+- Much less slowdown with two players. It was measured with test scripts that play the same way
+  every time, with two players both holding fire with the flame weapon, which is about the
+  hardest thing you can ask of the game. Across the whole game, 6.7% of the original's frames
+  ran late, and 0.55% do with the patch. The space shooter stage went from 17.4% to 0.8%, the
+  airship from 9.1% to 1.1%, and the jungle from 8.8% to 0.7%.
+- The slowdown came in patches, and the worst of them were boss fights. Counting late frames
+  out of the 3,600 in a minute: the space shooter's hangars went from 1,056 to 7, the boss rush
+  from 851 to 38, the last boss from 806 to 31, and Pinky Roader from 765 to 75.
 - The one place that is still plainly slower than it should be is the space shooter's boss
   when both players use flame, or flame together with a second weapon. That fight went from
-  1,214 late frames a minute to 400.
-- The slowdown is mostly a two-player problem. With one player using flame, the original only
-  slows down much in a few places, such as the waves of enemies in stage 5 and the space
-  shooter's boss (255 late frames a minute in the original, 4 with the patch). In a full
-  play-through by hand with one player, no slowdown stood out anywhere.
+  1,214 late frames a minute to 400. With other weapons it's close to full speed.
+- With one player, less changes, because there was less to fix. With one player using flame,
+  0.6% of the original's frames ran late across the whole game, and 0.09% do with the patch.
+  The original only slows down much in a few places, such as the waves of enemies in stage 5
+  and the space shooter's boss (255 late frames a minute in the original, 4 with the patch).
+  In a full play-through by hand with one player, no slowdown stood out anywhere.
 - One bug in the original's sound is fixed. Now and then a note in the music or a sound effect
   would go flat for a moment when a sampled sound, such as a voice or an explosion, finished
   playing. Whether it happened depended on very exact timing, so it came and went.
@@ -56,11 +62,12 @@ https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 ## News post
 
-Gunstar Heroes is one of the busiest games on the Genesis, and it has always paid for that with
-slowdown. The game is meant to update 60 times a second, and when a frame's work takes too long
-the whole game slows down for it. With two players and the heavier weapons that happens a lot.
-The Gunstar Heroes (Genesis) Improvement Patch goes after that slowdown by making the game's own
-code faster, and it leaves the rest of the game alone.
+Gunstar Heroes is one of the busiest games on the Genesis, and in a two-player game it has
+always paid for that with slowdown. The game is meant to update 60 times a second, and when a
+frame's work takes too long the whole game slows down for it. Playing alone you'll rarely see
+it. With two players, and most of all with the flame weapon, it happens through much of the
+game. The Gunstar Heroes (Genesis) Improvement Patch goes after that slowdown by making the
+game's own code faster, and it leaves the rest of the game alone.
 
 There turned out to be no single cause. The game rebuilt the edge of its scrolling background
 and sent it to the video chip on every frame the camera was moving, though a new row or column
@@ -71,14 +78,18 @@ string of calls to small routines. The patch has thirteen changes of that kind, 
 they save between a tenth and a fifth of the work in a frame.
 
 It was measured with test scripts that play the same way every time, with two players both
-holding fire with the flame weapon. In the first minute of stage 3 (the airship), 473 of the
-3,600 frames were late in the original, and 9 are with the patch. The boss rush went from 851
-late frames a minute to 38, and the last boss from 806 to 31. The space shooter's boss is the
-one fight still plainly slower than it should be with flame: it went from 1,214 to 400. Taking
-a minute from every part of the game together, 6.7% of the original's frames were late with
-two players, and 0.55% are with the patch. With one player the original slows down far less
-(0.6% of frames), and the patched game hardly at all (0.09%). The author played the whole game
-through with one player on the finished patch and didn't notice any slowdown.
+holding fire with the flame weapon. Across the whole game, 6.7% of the original's frames ran
+late, and 0.55% do with the patch. The slowdown came in patches, though, and the worst were
+much worse than that. In the original's space shooter stage, 17.4% of the frames were late, and
+in the fight with its boss more than half were. Counting late frames out of the 3,600 in a
+minute, the boss rush went from 851 to 38 and the last boss from 806 to 31. The space shooter's
+boss is the one fight still plainly slower than it should be with flame: it went from 1,214 to
+400.
+
+With one player there was much less to fix. The original has 0.6% of its frames late across the
+whole game with one player using flame, and the patched game 0.09%. The author played the whole
+game through with one player on the finished patch and didn't notice any slowdown, but a
+single player may not notice much of it in the original either, outside a few places.
 
 The game itself isn't changed. Every change was checked by running the original and the patched
 game side by side with the same button presses and comparing the game's memory after every
@@ -101,12 +112,12 @@ works are on GitHub: https://github.com/satelliteoflove/gunstar-genesis-improvem
 **Gunstar Heroes (Genesis) Improvement Patch**
 
 I've just released a patch for Gunstar Heroes on the Genesis that takes out most of its
-slowdown, and I wanted to say a bit about how it went.
+slowdown in two-player games, and I wanted to say a bit about how it went.
 
 I know I'm late to the party, but this game is *fantastic*. It's also very, very difficult...you
 have to get seriously good to beat it properly. The one thing that holds it back is that the
-Genesis can't always keep up with everything it throws on the screen, especially with two
-players and the flame weapon, and when that happens the whole game slows down.
+Genesis can't always keep up with everything it throws on the screen once there are two players
+on it, especially with the flame weapon, and when that happens the whole game slows down.
 
 I want to be up front that I built this with Claude, Anthropic's AI model. It wrote most of the
 code and the testing tools, working under my direction, and I set the goals and made final
@@ -137,11 +148,12 @@ That last one is the fight that's still slower than it should be if both players
 Nothing big is left in it to fix; the time is spread thin across everything the game does
 there.
 
-One thing the testing made clear is that the slowdown is mostly a two-player problem. With one
-player using flame, the original only slows down much in a few places, like the waves of
-enemies in stage 5 and the space shooter's boss. I played it through with one player, in
-BlastEm, and didn't notice any slowdown, there or anywhere else. I'm sure there were a few late
-frames, but they were rare and mild enough that I didn't see them.
+One thing the testing made clear is that this is mostly a two-player patch. With one player
+using flame, the original only slows down much in a few places, like the waves of enemies in
+stage 5 and the space shooter's boss. Across the whole game it's 0.6% of the frames with one
+player and 6.7% with two. I played it through with one player, in BlastEm, and didn't notice
+any slowdown, but if you only ever play alone, I'm not sure how much of a difference you'll
+see. If you play it with a friend, you should.
 
 Since the whole point was to leave the game alone, most of the work went into proving that.
 Every change was checked by running the original and the patched game side by side with the
@@ -156,9 +168,10 @@ sound chip, and there was one spot where they could step on each other.
 
 I should say that I played it through with a vitality cheat on, since I was testing the patch
 and not my own skill. It's been tested in BlastEm, PicoDrive and Genesis Plus GX. I haven't been
-able to try it on real hardware, so if anyone runs it on a console or a flash cart, I'd really
-like to hear how it goes. The source, the testing tools and a lot of notes on how the game
-works are on GitHub: https://github.com/satelliteoflove/gunstar-genesis-improvement
+able to try it on real hardware, and I haven't played it two-player by hand, so if anyone runs
+it on a console or a flash cart, or just plays it through with a friend, I'd really like to
+hear how it goes. The source, the testing tools and a lot of notes on how the game works are on
+GitHub: https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 If you run into anything odd, feel free to post here or open an issue there.
 
