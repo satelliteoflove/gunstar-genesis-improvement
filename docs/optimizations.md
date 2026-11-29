@@ -372,6 +372,31 @@ three times. The first shot of a stream still calls the game's code to steer.
 and 3,200 to 3,800 in the last boss's and the shooter boss's fights, with two players
 holding the pair.
 
+## 14. The loop over the objects to draw
+
+`patch/sprites.s` (the part at `draw`)
+
+**What was slow.** Each frame the game goes through the list of objects to draw
+(`001C6E`) and calls one routine for an object that is a single sprite and another
+(`001F50`) for an object made of several pieces. A profile of the space shooter's boss
+fight played properly (`tools/harness/pilot.py`) showed that all of the boss's two dozen
+pieces go through the second routine with exactly one piece each, so the call, the
+return and the setting up cost more than the piece itself: 540 to 600 cycles an object.
+
+**The change.** The loop is in the patch now and holds both routines. An object of
+several pieces gets `001F50`'s first part and then its own copy of the four piece loops,
+each ending with the loop's own step to the next object; an object of one sprite gets
+its instructions in line, with one test where there were two for a position at the left
+edge or off the side. `001F50` used to leave one of two addresses in A0 for its loop to
+jump through, and that isn't done: nothing reads A0 before it is loaded again. Every
+other register is as the game's loop left it. The players' own sprites still go through
+`001F50` as before.
+
+**What it saved.** 1,670 cycles a frame at the space shooter's boss with two players
+holding flame and flame (`work.py`, the bots' minute there: 25,470 cycles a frame less
+than the original before, 27,150 after), and late frames in that minute went from 470
+to 414.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
