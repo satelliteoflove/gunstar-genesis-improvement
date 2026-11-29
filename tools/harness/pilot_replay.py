@@ -16,14 +16,16 @@ FPS = 59.9227
 
 def play(rom, movie, state, players, shots=None, prof=None, window=None):
     """Play the movie. seen: a checksum of the game's memory for each frame of game seen at rest. late_at: the
-    frames of game during which a video frame ran late (one entry for each late video frame)."""
+    frames of game during which a video frame ran late (one entry for each late video frame). loading: the video
+    frames in which no frame of game was counted while the loader had a job, which is the game waiting for
+    graphics and not slowdown; they aren't in late_at."""
     f = pilot.Fight(rom, state, players, movie.get('core', 'blastem'), movie.get('hold', True))
     g = f.g
     first, last_second = window or (0, 1 << 30)
     marks = {}                                     # video frames gone by at each five seconds of game
     writing = None
     buttons = movie['buttons']
-    seen = {}; late_at = []; held = video = 0
+    seen = {}; late_at = []; held = video = loading = 0
     last = -1
     vitality = None
     decided = 0
@@ -45,7 +47,9 @@ def play(rom, movie, state, players, shots=None, prof=None, window=None):
         was_held = f.advance(b[0], b[1])
         video += 1
         if was_held: held += 1
-        elif g.done == before: late_at.append(f.frame())
+        elif g.done == before:
+            if g.word(same.LOADER_JOB): loading += 1
+            else: late_at.append(f.frame())
         n = f.frame()
         if n != last and (g.byte(same.FINISHED) == 1 or not f.hold) and not was_held:
             ram = g.ram
@@ -61,7 +65,7 @@ def play(rom, movie, state, players, shots=None, prof=None, window=None):
         os.remove(f.handover)
     f.close()
     marks[f.frame() // 300 + 1] = video
-    return dict(marks=marks, seen=seen, late_at=late_at, late=len(late_at), held=held, video=video, frames=f.frame(), vitality=vitality)
+    return dict(marks=marks, seen=seen, late_at=late_at, late=len(late_at), held=held + loading, video=video, frames=f.frame(), vitality=vitality)
 
 
 def compare(base, other):
@@ -99,7 +103,7 @@ def main():
     print(f'the fight: {movie.get("outcome", "")}')
     def report(name, r):
         print(f'{name}: {r["frames"]} frames of game in {r["video"]} video frames ({r["video"] / FPS:.1f} s); late {r["late"]} '
-              f'({share(r):.1f}% of those not held for a load), held for loads {r["held"]}; vitality at the end {r["vitality"]}')
+              f'({share(r):.1f}% of those not spent on a load), on loads {r["held"]}; vitality at the end {r["vitality"]}')
     report('original', base)
     for rom in a.roms:
         r = play(rom, movie, state, movie['players'])
