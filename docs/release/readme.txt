@@ -44,7 +44,18 @@ Performance
 
   The space shooter's boss is the one place still plainly slower than it
   should be when both players use flame, or flame together with a second
-  weapon. In a full play-through by hand, no slowdown stood out anywhere.
+  weapon.
+
+  The slowdown is mostly a two-player problem. With one player using flame,
+  the original only slows down much in a few places (the waves of enemies
+  in stage 5, and the space shooter's boss, where 255 frames a minute were
+  late and 4 are now). In a full play-through by hand with one player, no
+  slowdown stood out anywhere.
+
+  Taking a minute from the start of every part of every stage and every
+  boss together, 6.7% of the original's frames were late with two players
+  using flame, and 0.55% are with the patch. With one player it was 0.6%,
+  and is now 0.09%.
 
   Because the game now runs at full speed where it used to slow down, busy
   scenes move faster than you may remember, and they're harder for it.
@@ -110,9 +121,9 @@ HOW TO APPLY
 EMULATORS AND HARDWARE
 ----------------------
 
-  The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX. It
-  hasn't been tried on a real console or a flash cartridge, and it hasn't
-  been tried at 50 Hz (PAL).
+  The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX, and
+  the play-through by hand was in BlastEm. It hasn't been tried on a real
+  console or a flash cartridge, and it hasn't been tried at 50 Hz (PAL).
 
   Game Genie codes for the original may not work with the patched game,
   since they change the game's code and some of that code has moved. Codes

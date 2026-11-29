@@ -457,6 +457,20 @@ same minute in three scenes, late frames in the original and then patched:
 (Lightning and lightning at the shooter's boss is from the build before change 13, which
 doesn't touch that pair; the harness couldn't start that one run on the final build.)
 
+**The whole game, frame by frame** (`tools/frame_times.py`, 2026-11-29). A minute from the
+start of each of the 66 sections, the work of every frame of game measured on both ROMs,
+and the same frames of game compared (a ROM that runs late gets through fewer frames of
+game in its minute, so the figures above, which count a minute of video, aren't the same
+thing). With two players using flame: 221,854 frames, 6.71% late in the original and 0.55%
+with the patch; the middle frame takes 81% of a video frame in the original and 71% with
+the patch. With one player using flame: 235,573 frames, 0.60% late in the original and
+0.09% with the patch (67% and 60%). So the slowdown is mostly a two-player matter. With
+one player the original's worst sections are the Empire's base's first and second waves
+(232 and 278 late frames in the minute, 41 and 71 with the patch) and the space shooter's
+boss (255, and 4 with the patch). The one-player runs start from the force states with
+flame written into the weapon slot. `tools/readme_chart.py` draws the README's chart from
+the two-player figures.
+
 So nearly all of the slowdown is gone. What's left:
 
 - The space shooter's boss with any setup that has flame in it other than force and

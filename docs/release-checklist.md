@@ -6,7 +6,7 @@ still needs, in the form the Immortal patch's checklist took.
 
 ## Where things stand
 
-On `feature/analysis` (nothing is on `main` yet): thirteen optimizations and one bug fix,
+On `main` since 2026-11-29: thirteen optimizations and one bug fix,
 all in the default build. `docs/optimizations.md` has each one and the measurements.
 
 Checked by script: the whole-game test (330 runs of a minute, 1.1 million frames of game,
@@ -14,27 +14,33 @@ all the same game as the original), the sound test (every song and effect, and 8
 medleys), and the intro from power-on. It runs from power-on on BlastEm, PicoDrive and
 Genesis Plus GX.
 
-Chris played the whole game through on 2026-11-28 in RetroArch with a vitality cheat, and
-noticed no slowdown anywhere, the space shooter included.
+Chris played the whole game through on 2026-11-28 in RetroArch on BlastEm's core, one
+player, with a vitality cheat, and noticed no slowdown anywhere, the space shooter
+included. One player is much lighter than two: across the whole game the original has
+0.6% of its frames late with one flame player and 6.7% with two
+(`docs/data/frame-times-*.json`). So the play-through shows the patched game works from
+start to finish, and the two-player figures rest on the scripts.
 
 ## Should hold up the release
 
-1. **A full play-through by hand.** Done 2026-11-28 (above). Which core it was on, and
-   whether it was one player or two, isn't written down yet.
-2. **Patchers.** Not done. The BPS has only been applied with our own code in
-   `tools/make_bps.py`, which checks the patch's three checksums and gives back the patched
-   ROM (CRC32 3C702FD4). Flips isn't installed here, and Rom Patcher JS has to be tried by
-   hand.
+1. **A full play-through by hand.** Done 2026-11-28 (above), one player on BlastEm. Nobody
+   has played it by hand with two players.
+2. **Patchers.** Flips done 2026-11-29: built from its source (commit ff216a7) and installed
+   as `~/.local/bin/flips`. It applies the BPS to the original and gives the tested ROM
+   byte for byte (CRC32 3C702FD4), and it refuses a ROM that isn't the original. Rom
+   Patcher JS still has to be tried by hand in a browser.
 3. **Release notes and package.**
    - the readme: drafted, `docs/release/readme.txt`. Its hashes are the current build's;
      if the ROM changes, update them;
    - the BPS's name: `Gunstar-Heroes-Genesis-Improvement-v1.0.bps` in the readme.
      `tools/make_bps.py` still writes `build/gunstar-heroes-improvement.bps`;
    - the RHDN texts: drafted, `docs/release/rhdn.md`, for Chris to edit;
-   - screenshots for the page: not taken;
+   - screenshots for the page: taken 2026-11-29, twelve of them in `scratch/rhdn/`, listed
+     in `docs/release/rhdn.md`;
    - the release date in the readme: not set.
-4. **`README.md`.** Brought up to date on 2026-11-22.
-5. **Merge into `main`.** Everything is on `feature/analysis`. Chris's go-ahead needed.
+4. **`README.md`.** Brought up to date on 2026-11-22; the chart of frame times added on
+   2026-11-29.
+5. **Merge into `main`.** Done 2026-11-29 at Chris's word.
 
 ## Chris's decisions
 

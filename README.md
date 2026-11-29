@@ -22,7 +22,9 @@ quarter of a video frame to spare.
 
 The slowdown isn't spread evenly, so the averages hide how bad the worst places were. In
 the original's fight with the space shooter's boss, more than half of those frames were
-late. `docs/optimizations.md` has the figures scene by scene, each change, what it saved
+late. It is also mostly a two-player problem. The same test with one player using flame
+has 0.6% of the original's frames late and 0.09% of the patched game's, and the original
+only slows down much in a handful of places. `docs/optimizations.md` has the figures scene by scene, each change, what it saved
 and how it was shown to leave the game the same; `docs/how-the-game-works.md` has what was
 learned about the game; `docs/bugs.md` has the bugs found in the original along the way,
 one of which (a sound glitch) the patch fixes.

@@ -58,6 +58,9 @@ which the test harness came from.
     tools/harness/prove.py build/gunstar-patched.md     # same.py on every section, five ways (over an hour)
     tools/harness/soundtest.py build/gunstar-patched.md --fixed   # every song and effect: same chip state?
     tools/make_bps.py                           # build/gunstar-heroes-improvement.bps, checked by applying it
+    tools/frame_times.py                        # every frame's work in all 66 sections, both ROMs (docs/data/)
+    tools/readme_chart.py                       # the README's chart from that (docs/img/)
+    tools/harness/heavy_shots.py 5-7 2-1        # screenshots at a section's heaviest second (scratch/rhdn/)
     tools/peek.py -p 100000 40                  # disassemble the patched ROM
 
 Stages are numbered 0 to 3 as the stage select lists them. BlastEm's core is the reference

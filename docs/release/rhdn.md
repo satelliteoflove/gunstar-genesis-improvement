@@ -2,7 +2,7 @@
 
 Three texts for the release: the hack page's description, the news post, and the Personal
 Projects forum post. They are drafts for Chris to edit. The first two are in the third
-person, as the Immortal's were. Screenshots haven't been taken yet (`docs/release-checklist.md`).
+person, as the Immortal's were. The screenshots are listed at the end.
 
 ## Hack page description
 
@@ -30,8 +30,11 @@ What it changes:
   from 806 to 31. With every other weapon and pair of weapons the numbers are lower still.
 - The one place that is still plainly slower than it should be is the space shooter's boss
   when both players use flame, or flame together with a second weapon. That fight went from
-  1,214 late frames a minute to 400. In a full play-through by hand, no slowdown stood out
-  anywhere.
+  1,214 late frames a minute to 400.
+- The slowdown is mostly a two-player problem. With one player using flame, the original only
+  slows down much in a few places, such as the waves of enemies in stage 5 and the space
+  shooter's boss (255 late frames a minute in the original, 4 with the patch). In a full
+  play-through by hand with one player, no slowdown stood out anywhere.
 - One bug in the original's sound is fixed. Now and then a note in the music or a sound effect
   would go flat for a moment when a sampled sound, such as a voice or an explosion, finished
   playing. Whether it happened depended on very exact timing, so it came and went.
@@ -71,8 +74,11 @@ It was measured with test scripts that play the same way every time, with two pl
 holding fire with the flame weapon. In the first minute of stage 3 (the airship), 473 of the
 3,600 frames were late in the original, and 9 are with the patch. The boss rush went from 851
 late frames a minute to 38, and the last boss from 806 to 31. The space shooter's boss is the
-one fight still plainly slower than it should be with flame: it went from 1,214 to 400. The
-author played the whole game through on the finished patch and didn't notice any slowdown.
+one fight still plainly slower than it should be with flame: it went from 1,214 to 400. Taking
+a minute from every part of the game together, 6.7% of the original's frames were late with
+two players, and 0.55% are with the patch. With one player the original slows down far less
+(0.6% of frames), and the patched game hardly at all (0.09%). The author played the whole game
+through with one player on the finished patch and didn't notice any slowdown.
 
 The game itself isn't changed. Every change was checked by running the original and the patched
 game side by side with the same button presses and comparing the game's memory after every
@@ -129,8 +135,13 @@ The space shooter's boss: 1,214 and 400
 
 That last one is the fight that's still slower than it should be if both players use flame.
 Nothing big is left in it to fix; the time is spread thin across everything the game does
-there. When I played it through I didn't notice any slowdown, there or anywhere else. I'm sure
-there were a few late frames, but they were rare and mild enough that I didn't see them.
+there.
+
+One thing the testing made clear is that the slowdown is mostly a two-player problem. With one
+player using flame, the original only slows down much in a few places, like the waves of
+enemies in stage 5 and the space shooter's boss. I played it through with one player, in
+BlastEm, and didn't notice any slowdown, there or anywhere else. I'm sure there were a few late
+frames, but they were rare and mild enough that I didn't see them.
 
 Since the whole point was to leave the game alone, most of the work went into proving that.
 Every change was checked by running the original and the patched game side by side with the
@@ -153,6 +164,26 @@ If you run into anything odd, feel free to post here or open an issue there.
 
 ## Screenshots
 
-Not taken yet. Suggested, from the patched ROM at the game's own 320 by 224, kept in
-`scratch/rhdn/` (out of git, since they're the game's graphics): the title screen, the airship
-with two flame players, the space shooter's boss, the boss rush, and the last boss.
+Taken on 2026-11-29 from the patched ROM at the game's own 320 by 224, in `scratch/rhdn/` (kept
+out of git, since they're the game's graphics). Apart from the title, each is two players with
+flame at the heaviest second of that part of the game in the original, found from the frame
+measurements by `tools/harness/heavy_shots.py`. The figure is how long the original's frames
+took in that second, as a share of a video frame.
+
+| File | What it shows | Original's frames |
+|---|---|---|
+| `title.png` | The title screen | |
+| `pinky-roader.png` | Stage 1's boss | 122% |
+| `mine-long-train.png` | Stage 2, the long train | 109% |
+| `seven-force.png` | Stage 2's boss | 96% |
+| `airship-climb.png` | Stage 3, the climb | 113% |
+| `airship-top-of-climb.png` | Stage 3, the fight at the top of the climb | 117% |
+| `airship-helicopter.png` | Stage 3, the run to the boss | 116% |
+| `shooter-under-the-big-ship.png` | The space shooter, under the big ship | 120% |
+| `shooter-hangars.png` | The space shooter's hangars | 119% |
+| `shooter-boss.png` | The space shooter's boss | 126% |
+| `boss-rush.png` | The boss rush room, caught in a red flash | 119% |
+| `last-boss.png` | The last boss | 121% |
+
+The players' vitality is set to an ordinary amount for the picture; the test runs keep it
+topped up.
