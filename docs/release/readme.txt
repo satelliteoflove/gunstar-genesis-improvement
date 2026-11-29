@@ -1,0 +1,151 @@
+Gunstar Heroes (Genesis) Improvement Patch
+Version 1.0
+by Christopher Childress (satelliteoflove)
+
+
+ABOUT
+-----
+
+Gunstar Heroes puts a lot on the screen, and the Genesis can't always keep
+up with it. When a frame's work takes too long the game slows down, and with
+two players and the heavier weapons that happens a lot, in some boss fights
+for a third of the time or more.
+
+This patch makes the game's own code do the same work in less time, so that
+it slows down far less often. It doesn't change how the game plays. Enemies,
+weapons, damage, the stages and the bosses are all as they were.
+
+
+WHAT THE PATCH CHANGES
+----------------------
+
+Performance
+
+  Most of the slowdown is gone. The figures below are frames that ran late
+  out of the 3,600 in a minute, with two players both holding fire with the
+  flame weapon, which is about the hardest thing you can ask of the game.
+  They were measured with test scripts that play the same way every time.
+
+                                        Original    Patched
+    Stage 1 (jungle), first minute           80          3
+    Stage 2 (mine), first minute            237          1
+    Stage 3 (airship), first minute         473          9
+    Stage 4 (dice palace), first minute      31          1
+    Stage 5 (Empire's base), first minute    45          1
+    Stage 6 (space shooter), first minute   427         12
+    Stage 7 (final battle), first minute     74          3
+
+    Pinky Roader                            765         75
+    The fight at the top of the airship     656         67
+    The space shooter's hangars           1,056          7
+    The space shooter's boss              1,214        400
+    The boss rush                           851         38
+    The last boss                           806         31
+
+  The space shooter's boss is the one place still plainly slower than it
+  should be when both players use flame, or flame together with a second
+  weapon.
+
+  The slowdown is mostly a two-player problem. With one player using flame,
+  the original only slows down much in a few places (the waves of enemies
+  in stage 5, and the space shooter's boss, where 255 frames a minute were
+  late and 4 are now). In a full play-through by hand with one player, no
+  slowdown stood out anywhere.
+
+  Taking a minute from the start of every part of every stage and every
+  boss together, 6.7% of the original's frames were late with two players
+  using flame, and 0.55% are with the patch. With one player it was 0.6%,
+  and is now 0.09%.
+
+  Because the game now runs at full speed where it used to slow down, busy
+  scenes move faster than you may remember, and they're harder for it.
+
+A sound bug
+
+  In the original, a note in the music or a sound effect would now and then
+  go flat for a moment when a sampled sound (a voice or an explosion)
+  finished playing. Whether it happened depended on timing down to a few
+  millionths of a second, so it came and went. The patch fixes it.
+
+
+WHAT IT DOESN'T CHANGE
+----------------------
+
+  - Nothing about how the game plays. Every change was checked by running
+    the original and the patched game side by side with the same button
+    presses and comparing the game's memory after every frame: 330 runs of
+    a minute each, covering every part of every stage and every boss.
+  - The graphics, music and sounds are the game's own.
+  - The difficulty settings, the weapons and the two shot types.
+
+
+THE PATCHED ROM
+---------------
+
+  The patched ROM is 1,179,648 bytes, 128 KB bigger than the original. The
+  original has almost no free space, and the new code needed room.
+
+  The game checks its whole ROM when it starts, so the patched game takes
+  about a fifth of a second longer to show its first screen.
+
+
+REQUIRED ROM
+------------
+
+  Gunstar Heroes (USA).md
+  Size:    1,048,576 bytes
+  CRC32:   B813CF0D
+  SHA-1:   7721E302555F16E3242AD4A47ED87A1DE1882122
+
+  The patch won't apply to any other dump. A .bin with the same contents is
+  the same ROM.
+
+  After patching:
+  Size:    1,179,648 bytes
+  CRC32:   3C702FD4
+  SHA-1:   2B6B83E1A8FB5D18348EE1BE053D668D244D8D9C
+
+
+HOW TO APPLY
+------------
+
+  The patch is a BPS file, Gunstar-Heroes-Genesis-Improvement-v1.0.bps.
+  Apply it with Flips, or in a browser with Rom Patcher JS
+  (https://www.marcrobledo.com/RomPatcher.js/). Both check that you've given
+  them the right ROM.
+
+  Keep a copy of your original ROM. The patch is applied to the original, not
+  to an already patched copy.
+
+
+EMULATORS AND HARDWARE
+----------------------
+
+  The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX, and
+  the play-through by hand was in BlastEm. It hasn't been tried on a real
+  console or a flash cartridge, and it hasn't been tried at 50 Hz (PAL).
+
+  Game Genie codes for the original may not work with the patched game,
+  since they change the game's code and some of that code has moved. Codes
+  that write to RAM (Pro Action Replay codes starting with FF) work as
+  before.
+
+
+CREDITS
+-------
+
+  Patch by Christopher Childress (satelliteoflove).
+
+  Gunstar Heroes was developed by Treasure and published by Sega.
+
+  Thanks to the authors of BlastEm, PicoDrive, Genesis Plus GX, Flips and
+  Rom Patcher JS, all of which were a big help in making and testing this.
+
+  The source and notes are at
+  https://github.com/satelliteoflove/gunstar-genesis-improvement
+
+
+VERSION HISTORY
+---------------
+
+  1.0 (date to be set at release)  First release.

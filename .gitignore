@@ -1,2 +1,50 @@
 # The original ROM is copyrighted and stays out of version control.
 Gunstar Heroes (USA).md
+
+# Anything made from the game stays out too: builds, listings, scratch work.
+/build/
+/disasm/
+/scratch/
+
+# ROMs and archives, wherever they turn up. (.md is a ROM extension too, but it
+# is also Markdown, so a .md ROM is only kept out by name or by living in build/.)
+*.gen
+*.smd
+*.bin
+*.68k
+*.zip
+*.rar
+*.7z
+*.bps
+*.ips
+
+# Saves and emulator states hold copies of the game's memory.
+*.srm
+*.sav
+*.state
+*.state[0-9]*
+*.savestate
+
+# Disassembly listings.
+*.dis
+*.lst
+
+# Sound and pictures are ignored by default, since most will be the game's.
+*.vgm
+*.vgz
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.webm
+
+# Charts and diagrams of our own go here to be tracked.
+!/docs/progress/ours/**
+
+__pycache__/
+*.pyc

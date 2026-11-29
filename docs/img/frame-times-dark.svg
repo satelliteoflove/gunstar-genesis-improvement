@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="The whole game, two players with flame: share of frames by how long they take, original and patched">
+<style>text{font:13px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#efefef}.d{fill:#9c9c9c}.t{font-size:15px;font-weight:600}.g{stroke:#303030;stroke-width:1}</style>
+<text class="t" x="52" y="20">The whole game, two players with flame: how long each frame of the game's work takes</text>
+<rect x="52" y="38" width="12" height="12" rx="3" fill="#8a8a8a"/><text class="d" x="70" y="49">Original</text>
+<rect x="144" y="38" width="12" height="12" rx="3" fill="#338ced"/><text class="d" x="162" y="49">Patched</text>
+<rect x="513.3" y="74" width="230.7" height="244" fill="#161b22"/>
+<line class="g" x1="52" x2="744" y1="318.0" y2="318.0"/><text class="d" x="44" y="322.0" text-anchor="end">0%</text>
+<line class="g" x1="52" x2="744" y1="257.0" y2="257.0"/><text class="d" x="44" y="261.0" text-anchor="end">4%</text>
+<line class="g" x1="52" x2="744" y1="196.0" y2="196.0"/><text class="d" x="44" y="200.0" text-anchor="end">8%</text>
+<line class="g" x1="52" x2="744" y1="135.0" y2="135.0"/><text class="d" x="44" y="139.0" text-anchor="end">12%</text>
+<line class="g" x1="52" x2="744" y1="74.0" y2="74.0"/><text class="d" x="44" y="78.0" text-anchor="end">16%</text>
+<path d="M54.0,318.0 V318.0 Q54.0,317.5 54.5,317.5 H64.9 Q65.4,317.5 65.4,318.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M67.4,318.0 V318.0 Q67.4,317.4 68.0,317.4 H78.2 Q78.8,317.4 78.8,318.0 V318.0 Z" fill="#338ced"/>
+<path d="M82.8,318.0 V318.0 Q82.8,316.6 84.2,316.6 H92.9 Q94.2,316.6 94.2,318.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M96.2,318.0 V313.4 Q96.2,310.4 99.2,310.4 H104.7 Q107.7,310.4 107.7,313.4 V318.0 Z" fill="#338ced"/>
+<path d="M111.7,318.0 V313.2 Q111.7,310.2 114.7,310.2 H120.1 Q123.1,310.2 123.1,313.2 V318.0 Z" fill="#8a8a8a"/>
+<path d="M125.1,318.0 V316.5 Q125.1,313.5 128.1,313.5 H133.5 Q136.5,313.5 136.5,316.5 V318.0 Z" fill="#338ced"/>
+<path d="M140.5,318.0 V316.8 Q140.5,313.8 143.5,313.8 H148.9 Q151.9,313.8 151.9,316.8 V318.0 Z" fill="#8a8a8a"/>
+<path d="M153.9,318.0 V311.0 Q153.9,308.0 156.9,308.0 H162.3 Q165.3,308.0 165.3,311.0 V318.0 Z" fill="#338ced"/>
+<path d="M169.3,318.0 V307.3 Q169.3,304.3 172.3,304.3 H177.7 Q180.7,304.3 180.7,307.3 V318.0 Z" fill="#8a8a8a"/>
+<path d="M182.7,318.0 V261.8 Q182.7,258.8 185.7,258.8 H191.2 Q194.2,258.8 194.2,261.8 V318.0 Z" fill="#338ced"/>
+<path d="M198.2,318.0 V259.9 Q198.2,256.9 201.2,256.9 H206.6 Q209.6,256.9 209.6,259.9 V318.0 Z" fill="#8a8a8a"/>
+<path d="M211.6,318.0 V249.3 Q211.6,246.3 214.6,246.3 H220.0 Q223.0,246.3 223.0,249.3 V318.0 Z" fill="#338ced"/>
+<path d="M227.0,318.0 V263.4 Q227.0,260.4 230.0,260.4 H235.4 Q238.4,260.4 238.4,263.4 V318.0 Z" fill="#8a8a8a"/>
+<path d="M240.4,318.0 V223.8 Q240.4,220.8 243.4,220.8 H248.8 Q251.8,220.8 251.8,223.8 V318.0 Z" fill="#338ced"/>
+<path d="M255.8,318.0 V249.1 Q255.8,246.1 258.8,246.1 H264.2 Q267.2,246.1 267.2,249.1 V318.0 Z" fill="#8a8a8a"/>
+<path d="M269.2,318.0 V176.5 Q269.2,173.5 272.2,173.5 H277.7 Q280.7,173.5 280.7,176.5 V318.0 Z" fill="#338ced"/>
+<path d="M284.7,318.0 V209.3 Q284.7,206.3 287.7,206.3 H293.1 Q296.1,206.3 296.1,209.3 V318.0 Z" fill="#8a8a8a"/>
+<path d="M298.1,318.0 V171.5 Q298.1,168.5 301.1,168.5 H306.5 Q309.5,168.5 309.5,171.5 V318.0 Z" fill="#338ced"/>
+<path d="M313.5,318.0 V197.0 Q313.5,194.0 316.5,194.0 H321.9 Q324.9,194.0 324.9,197.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M326.9,318.0 V153.8 Q326.9,150.8 329.9,150.8 H335.3 Q338.3,150.8 338.3,153.8 V318.0 Z" fill="#338ced"/>
+<path d="M342.3,318.0 V193.0 Q342.3,190.0 345.3,190.0 H350.8 Q353.8,190.0 353.8,193.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M355.8,318.0 V133.7 Q355.8,130.7 358.8,130.7 H364.2 Q367.2,130.7 367.2,133.7 V318.0 Z" fill="#338ced"/>
+<path d="M371.2,318.0 V176.5 Q371.2,173.5 374.2,173.5 H379.6 Q382.6,173.5 382.6,176.5 V318.0 Z" fill="#8a8a8a"/>
+<path d="M384.6,318.0 V87.1 Q384.6,84.1 387.6,84.1 H393.0 Q396.0,84.1 396.0,87.1 V318.0 Z" fill="#338ced"/>
+<path d="M400.0,318.0 V129.9 Q400.0,126.9 403.0,126.9 H408.4 Q411.4,126.9 411.4,129.9 V318.0 Z" fill="#8a8a8a"/>
+<path d="M413.4,318.0 V133.2 Q413.4,130.2 416.4,130.2 H421.8 Q424.8,130.2 424.8,133.2 V318.0 Z" fill="#338ced"/>
+<path d="M428.8,318.0 V128.1 Q428.8,125.1 431.8,125.1 H437.2 Q440.2,125.1 440.2,128.1 V318.0 Z" fill="#8a8a8a"/>
+<path d="M442.2,318.0 V216.2 Q442.2,213.2 445.2,213.2 H450.7 Q453.7,213.2 453.7,216.2 V318.0 Z" fill="#338ced"/>
+<path d="M457.7,318.0 V139.3 Q457.7,136.3 460.7,136.3 H466.1 Q469.1,136.3 469.1,139.3 V318.0 Z" fill="#8a8a8a"/>
+<path d="M471.1,318.0 V256.4 Q471.1,253.4 474.1,253.4 H479.5 Q482.5,253.4 482.5,256.4 V318.0 Z" fill="#338ced"/>
+<path d="M486.5,318.0 V191.2 Q486.5,188.2 489.5,188.2 H494.9 Q497.9,188.2 497.9,191.2 V318.0 Z" fill="#8a8a8a"/>
+<path d="M499.9,318.0 V295.0 Q499.9,292.0 502.9,292.0 H508.3 Q511.3,292.0 511.3,295.0 V318.0 Z" fill="#338ced"/>
+<path d="M515.3,318.0 V318.0 Q515.3,317.3 516.0,317.3 H526.1 Q526.7,317.3 526.7,318.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M544.2,318.0 V311.3 Q544.2,308.3 547.2,308.3 H552.6 Q555.6,308.3 555.6,311.3 V318.0 Z" fill="#8a8a8a"/>
+<path d="M557.6,318.0 V318.0 Q557.6,316.5 559.1,316.5 H567.5 Q569.0,316.5 569.0,318.0 V318.0 Z" fill="#338ced"/>
+<path d="M573.0,318.0 V297.6 Q573.0,294.6 576.0,294.6 H581.4 Q584.4,294.6 584.4,297.6 V318.0 Z" fill="#8a8a8a"/>
+<path d="M586.4,318.0 V317.1 Q586.4,314.1 589.4,314.1 H594.8 Q597.8,314.1 597.8,317.1 V318.0 Z" fill="#338ced"/>
+<path d="M601.8,318.0 V290.4 Q601.8,287.4 604.8,287.4 H610.2 Q613.2,287.4 613.2,290.4 V318.0 Z" fill="#8a8a8a"/>
+<path d="M615.2,318.0 V318.0 Q615.2,316.3 616.9,316.3 H625.0 Q626.7,316.3 626.7,318.0 V318.0 Z" fill="#338ced"/>
+<path d="M630.7,318.0 V294.1 Q630.7,291.1 633.7,291.1 H639.1 Q642.1,291.1 642.1,294.1 V318.0 Z" fill="#8a8a8a"/>
+<path d="M644.1,318.0 V318.0 Q644.1,317.2 644.8,317.2 H654.7 Q655.5,317.2 655.5,318.0 V318.0 Z" fill="#338ced"/>
+<path d="M659.5,318.0 V312.1 Q659.5,309.1 662.5,309.1 H667.9 Q670.9,309.1 670.9,312.1 V318.0 Z" fill="#8a8a8a"/>
+<path d="M688.3,318.0 V318.0 Q688.3,316.4 689.9,316.4 H698.2 Q699.7,316.4 699.7,318.0 V318.0 Z" fill="#8a8a8a"/>
+<path d="M717.2,318.0 V318.0 Q717.2,316.8 718.3,316.8 H727.4 Q728.6,316.8 728.6,318.0 V318.0 Z" fill="#8a8a8a"/>
+<line x1="52" x2="744" y1="318.0" y2="318.0" stroke="#9c9c9c" stroke-width="1"/>
+<text class="d" x="52.0" y="336" text-anchor="start">20%</text>
+<text class="d" x="167.3" y="336" text-anchor="middle">40%</text>
+<text class="d" x="282.7" y="336" text-anchor="middle">60%</text>
+<text class="d" x="398.0" y="336" text-anchor="middle">80%</text>
+<text class="d" x="513.3" y="336" text-anchor="middle">100%</text>
+<text class="d" x="628.7" y="336" text-anchor="middle">120%</text>
+<text class="d" x="744.0" y="336" text-anchor="end">140%</text>
+<text class="d" x="398.0" y="368" text-anchor="middle">time to finish one frame's work, as a share of one video frame (a 60th of a second)</text>
+<text class="d" x="8" y="64">share of frames</text>
+<line x1="513.3" x2="513.3" y1="74" y2="318.0" stroke="#efefef" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="523.3" y="90" font-weight="600">Too late: the game slows down</text>
+<text class="d" x="523.3" y="109">Original: 6.7% of frames</text>
+<text class="d" x="523.3" y="127">Patched: 0.6%</text>
+</svg>
