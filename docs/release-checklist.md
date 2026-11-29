@@ -2,13 +2,13 @@
 
 Written 2026-11-28 for v1.0, after Chris played the patched game through, and brought up
 to date on 2026-11-29 for v1.1. Version 1.0 (thirteen optimizations and one bug fix) was
-never put on RHDN; 1.1 adds eight more optimizations and is the first release. `TODO.md`
+never put on RHDN; 1.1 adds nine more optimizations and is the first release. `TODO.md`
 remains the working list; this sorts what the release still needs, in the form the
 Immortal patch's checklist took.
 
 ## Where things stand
 
-On `main` since 2026-11-29: twenty-one optimizations and one bug fix, all in the default
+On `main` since 2026-11-29: twenty-two optimizations and one bug fix, all in the default
 build. `docs/optimizations.md` has each one and the measurements.
 
 Checked by script, on the 1.1 build: the whole-game test (330 runs of a minute, 1.1
@@ -18,9 +18,11 @@ and the intro from power-on on BlastEm, PicoDrive and Genesis Plus GX.
 
 Chris played the whole game through on 2026-11-28 in RetroArch on BlastEm's core, one
 player, with a vitality cheat, and noticed no slowdown anywhere, the space shooter
-included. That was version 1.0. **Nobody has played 1.1 by hand**: its eight further
-changes rest on the scripts. One player is much lighter than two: across the whole game
-the original has 0.6% of its frames late with one flame player and 6.7% with two
+included. That was version 1.0. **Nobody has played 1.1 by hand**: its nine further
+changes rest on the scripts. The ninth (the boss rush's sphere chain) came from Chris
+watching the reel of the build with the first eight, and the build was made again with
+it. One player is much lighter than two: across the whole game the original has 0.6% of
+its frames late with one flame player and 6.7% with two
 (`docs/data/frame-times-*.json`).
 
 ## Should hold up the release
@@ -30,7 +32,7 @@ the original has 0.6% of its frames late with one flame player and 6.7% with two
    has played either by hand with two players.
 2. **Patchers.** Flips (built from its source, commit ff216a7, `~/.local/bin/flips`)
    applies the 1.1 BPS to the original and gives the tested ROM byte for byte (CRC32
-   DA1D9621), and it refuses a ROM that isn't the original. Checked 2026-11-29. Rom
+   127AF503), and it refuses a ROM that isn't the original. Checked 2026-11-29. Rom
    Patcher JS still has to be tried by hand in a browser.
 3. **Release notes and package.**
    - the readme: `docs/release/readme.txt`, with the 1.1 build's figures and hashes. If
@@ -50,7 +52,7 @@ the original has 0.6% of its frames late with one flame player and 6.7% with two
 
 ## Chris's decisions
 
-- **The ROM's size.** It grew by 128 KB for 21 KB of code. Trimming it to 24 KB would cut
+- **The ROM's size.** It grew by 128 KB for 24 KB of code. Trimming it to 24 KB would cut
   the extra fifth of a second at start-up (the game checksums the whole ROM) to almost
   nothing, and would mean running the whole-game test again. Recommended: leave it.
 - **The other bugs in `docs/bugs.md`.** One is fixed (the sample-end sound bug). The rest

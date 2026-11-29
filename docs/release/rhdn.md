@@ -32,7 +32,7 @@ What it changes:
   airship from 9.1% to 0.2%, and the jungle from 8.8% to 0.1%.
 - The slowdown came in patches, and the worst of them were boss fights. Counting late frames
   out of the 3,600 in a minute: the space shooter's hangars went from 1,056 to 2, the boss rush
-  from 851 to 4, the last boss from 806 to 6, and Pinky Roader from 765 to 5.
+  from 851 to 1, the last boss from 806 to 6, and Pinky Roader from 765 to 5.
 - The space shooter's boss has the most slowdown left, when both players use flame, or flame
   together with a second weapon. That fight went from 1,214 late frames a minute to 116. With
   other weapons it is at or near full speed.
@@ -40,7 +40,7 @@ What it changes:
   script fought each of the game's 27 boss and mid-boss fights like a player would, aiming at
   the boss and getting out of the way of its attacks, with no cheats. With two players each
   holding two flame weapons, the heaviest setup there is, 10.8% of the frames in those fights
-  ran late in the original, and 0.9% do with the patch. What is left comes in short bursts,
+  ran late in the original, and 0.7% do with the patch. What is left comes in short bursts,
   about a second at a time, when something big blows up.
 - With one player, less changes, because there was less to fix. With one player using flame,
   0.6% of the original's frames ran late across the whole game, and 0.03% do with the patch.
@@ -81,7 +81,7 @@ and sent it to the video chip on every frame the camera was moving, though a new
 only comes into view every 8 or 16 pixels. The sound driver wrote values to the sound chip that
 the chip already held, and each of those writes is slow. On the space shooter stage it moved
 all 200 lines of the star field one line at a time. Each segment of a flame shot ran as a
-string of calls to small routines. The patch has twenty-one changes of that kind, and together
+string of calls to small routines. The patch has twenty-two changes of that kind, and together
 they save between a seventh and a quarter of the work in a frame.
 
 It was measured with test scripts that play the same way every time, with two players both
@@ -89,14 +89,14 @@ holding fire with the flame weapon. Across the whole game, 6.7% of the original'
 late, and 0.15% do with the patch. The slowdown came in patches, though, and the worst were
 much worse than that. In the original's space shooter stage, 17.4% of the frames were late, and
 in the fight with its boss more than half were. Counting late frames out of the 3,600 in a
-minute, the boss rush went from 851 to 4 and the last boss from 806 to 6. The space shooter's
+minute, the boss rush went from 851 to 1 and the last boss from 806 to 6. The space shooter's
 boss has the most slowdown left with flame: it went from 1,214 to 116.
 
 Those scripts only hold fire and move at random, so the boss fights were also measured the way
 they're meant to be played. A second kind of script fought each of the game's 27 boss and
 mid-boss fights like a player would, aiming at the boss and getting out of the way of its
 attacks, with no cheats. With two players each holding two flame weapons, the heaviest setup
-there is, 10.8% of the frames in those fights ran late in the original, and 0.9% do with the
+there is, 10.8% of the frames in those fights ran late in the original, and 0.7% do with the
 patch. What is left comes in short bursts, about a second at a time, when something big blows
 up.
 
@@ -144,7 +144,7 @@ sent it to the video chip on every frame the camera moved, when a new row or col
 into view every 8 or 16 pixels. The sound driver kept writing values to the sound chip that the
 chip already had, and every one of those writes is slow. The space shooter stage moved its star
 field one line at a time, 200 lines a frame. Flame shots ran through a string of little
-routines for every segment. There are twenty-one changes like that in the patch, and together
+routines for every segment. There are twenty-two changes like that in the patch, and together
 they save between a seventh and a quarter of each frame's work.
 
 Below are some numbers, just because I think they help put the improvement into perspective.
@@ -154,7 +154,7 @@ with flame, measured by scripts that play the same way every time:
 Stage 3 (the airship), first minute: 473 in the original, 2 with the patch
 Space shooter stage, first minute: 427 and 2
 The space shooter's hangars: 1,056 and 2
-The boss rush: 851 and 4
+The boss rush: 851 and 1
 The last boss: 806 and 6
 The space shooter's boss: 1,214 and 116
 
@@ -166,7 +166,7 @@ Those scripts just hold fire and move around at random, which isn't how anybody 
 So there's a second kind of script that fights each boss properly, aiming at it and dodging
 what it throws, with no cheats. Across the game's 27 boss and mid-boss fights, with two players
 each holding two flame weapons (the heaviest setup there is), 10.8% of the frames ran late in
-the original and 0.9% do with the patch. What's left is mostly a second or so of slowdown when
+the original and 0.7% do with the patch. What's left is mostly a second or so of slowdown when
 something big blows up, and honestly I think that's a nice effect in a spot like that.
 
 One thing the testing made clear is that this is mostly a two-player patch. With one player

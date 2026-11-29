@@ -1100,7 +1100,7 @@
     86
    ]
   ],
-  "compared": 6957,
+  "compared": 6958,
   "differs_from": null,
   "original": {
    "video": 7439,
@@ -1135,8 +1135,8 @@
    ]
   },
   "patched": {
-   "video": 7204,
-   "late": 5,
+   "video": 7200,
+   "late": 1,
    "held": 0,
    "frames": 7199,
    "late_by_five_seconds": [
@@ -1151,12 +1151,12 @@
     0,
     0,
     0,
-    2,
     0,
     0,
     0,
     0,
-    2,
+    0,
+    0,
     0,
     0,
     0,
@@ -2547,7 +2547,7 @@
     57
    ]
   ],
-  "compared": 3426,
+  "compared": 3429,
   "differs_from": null,
   "original": {
    "video": 10958,
@@ -2582,35 +2582,35 @@
    ]
   },
   "patched": {
-   "video": 7402,
-   "late": 203,
+   "video": 7220,
+   "late": 21,
    "held": 0,
    "frames": 7199,
    "late_by_five_seconds": [
-    1,
+    0,
     0,
     1,
-    10,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    8,
     4,
+    0,
+    0,
+    0,
     2,
+    0,
+    0,
+    0,
     2,
     0,
     1,
-    4,
-    50,
-    24,
-    2,
-    0,
-    46,
-    36,
-    1,
-    4,
-    4,
-    2,
-    0,
-    3,
-    6
+    2
    ]
   }
  },

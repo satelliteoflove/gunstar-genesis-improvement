@@ -52,7 +52,7 @@ Performance, two players
     The fight at the top of the airship     656         23
     The space shooter's hangars           1,056          2
     The space shooter's boss              1,214        116
-    The boss rush                           851          4
+    The boss rush                           851          1
     The last boss                           806          6
 
   The space shooter's boss has the most slowdown left, when both players
@@ -65,7 +65,7 @@ Performance, two players
   player would, aiming at the boss and getting out of the way of its
   attacks, with no cheats. With two players each holding two flame weapons,
   the heaviest setup there is, 10.8% of the frames in those fights ran late
-  in the original and 0.9% do with the patch. What is left comes in short
+  in the original and 0.7% do with the patch. What is left comes in short
   bursts, about a second at a time, when something big blows up.
 
 Performance, one player
@@ -122,8 +122,8 @@ REQUIRED ROM
 
   After patching:
   Size:    1,179,648 bytes
-  CRC32:   DA1D9621
-  SHA-1:   94C02B9456B2F8A0EDE7BB6207A6F846C61D1E3F
+  CRC32:   127AF503
+  SHA-1:   B70171E241BEB0CCF3B5F32F87F44706534504F2
 
 
 HOW TO APPLY
@@ -169,11 +169,11 @@ CREDITS
 VERSION HISTORY
 ---------------
 
-  1.1 (date to be set at release)  First public release. Eight more
+  1.1 (date to be set at release)  First public release. Nine more
       changes to the game's code, found by profiling boss fights played
       properly: sprites, collisions, the status bars, the flame weapon,
-      the sound driver and the ground tests. About a quarter as many late
-      frames as 1.0 with two players.
+      the sound driver, the ground tests and the boss rush's sphere
+      chain. About a quarter as many late frames as 1.0 with two players.
 
   1.0  Thirteen changes to the game's code and the sound fix. Not
       released.

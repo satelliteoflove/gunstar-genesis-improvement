@@ -52,6 +52,7 @@ which the test harness came from.
     tools/build_rom.py                          # build/gunstar-patched.md (--only NAME for one piece)
     tools/harness/same.py --rom-b build/gunstar-patched.md --stage 2 --players 2 --weapon flame \
         --style right --frames 3600             # does it still play the same game?
+    tools/harness/same.py --rom-b build/gunstar-patched.md --movie scratch/fights/5-09-2p-flame+flame.json   # the same test over a pilot's fight
     tools/harness/work.py "Gunstar Heroes (USA).md" build/gunstar-patched.md --stage 2 --players 2 \
         --weapon flame --style right            # work per frame, before and after
     tools/harness/sections.py                   # the 66 sections; --section N on bot, load, same, work
@@ -108,6 +109,8 @@ for whether a frame is late. The profiling core is PicoDrive with our patch
   loaded once, at power-on, so the fix isn't in effect in a run started from a state saved
   with the original ROM; `soundtest.py` starts each ROM from power-on for that reason.
 - In the patch's assembly, don't write `||` in a `.if`: `|` starts a comment.
+- `replace` takes the address as six hex digits and the length in decimal (`replace 055640, 56`).
+  `tools/asm.py` stops if it can't read one.
 - From power-on the patched ROM reaches every screen 13 video frames after the original:
   the game checksums the whole ROM at start-up (`000356`), and the ROM is an eighth
   bigger. Compare the two from power-on with that shift.

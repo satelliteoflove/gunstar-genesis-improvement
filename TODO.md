@@ -63,6 +63,10 @@ What's been found so far is in `docs/how-the-game-works.md`.
 - [x] Change 21, the ground test (`patch/ground.s`), proven with the rest (`prove.py`,
       2026-11-29). The optimization work stops here: the bursts left when something big
       blows up are fine as they are (Chris).
+- [x] Change 22, the boss rush's core (`patch/core_boss.s`, 2026-11-29): Chris saw the
+      sphere attack drop into the 30s of frames a second in the reel and asked for a look.
+      Proven with the rest and rolled into 1.1, whose files were all made again.
+- [x] The showcase reel (`tools/harness/reel.py`, `scratch/video/gunstar-reel.mp4`).
 - [x] Version 1.1 (2026-11-29): the BPS (`tools/make_bps.py` writes
       `build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps`), the readme, the RHDN drafts,
       the README and its chart, and `docs/fights.md` all carry the final build's figures,
