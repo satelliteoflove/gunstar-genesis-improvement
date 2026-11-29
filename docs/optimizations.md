@@ -953,8 +953,9 @@ piece from the pieces' handler (900); the flame's test against the background, s
 for ships (1,000, and it rests on the stage's table of tile kinds being all zero); and
 the star field by speed group (700 to 1,700 against the present eight-at-a-time loop,
 and it rests on the speeds repeating every sixteen lines, `docs/notes/shooter.md` 6.1).
-That would clear a third to a half of those 25 late frames and leave the dip there. Not
-done.
+That would clear a third to a half of those 25 late frames and leave the dip there, and
+two of the three would rest the patch's "same game" on conditions that aren't proven.
+Chris agreed to leave it as it is.
 
 What was left before changes 14 to 21 (these figures are the bots'):
 
