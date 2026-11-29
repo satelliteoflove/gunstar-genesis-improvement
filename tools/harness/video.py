@@ -160,6 +160,7 @@ def main():
         import shutil
         loaded = json.load(open(a.movie))
         movie, a.players, a.weapon = loaded['buttons'], loaded['players'], loaded['weapon']
+        a.stage, a.section = loaded.get('stage', 5), loaded.get('section', 7)
     name = a.out or os.path.join(ROOT, 'scratch', 'video', f'{a.stage}-{a.section:02d}-{a.players}p-{a.weapon}')
     folder = name + '-work'
     os.makedirs(folder, exist_ok=True)
