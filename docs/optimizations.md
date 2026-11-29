@@ -412,6 +412,50 @@ holding flame and flame (`work.py`, the bots' minute there: 25,470 cycles a fram
 than the original before, 27,150 after), and late frames in that minute went from 470
 to 414.
 
+## 15. The players' sprite pieces
+
+`patch/player_pieces.s`
+
+**What was slow.** A player's picture is four or five pieces, drawn by a routine of its
+own (`002010`) whose loop tested for each piece whether the player is flipped top to
+bottom and jumped through a register to the code for flipped left to right or not: the
+same answer for every piece.
+
+**The change.** The loop twice, flipped left to right or not, chosen once for a player,
+as the other sprite loops were done in change 6. A player flipped top to bottom, which
+no test has seen, and a sprite table that is already full go to the game's own loop. The
+position across is tested once for both rare cases (0, and off the side) where the game
+tested for each; the two ways agree on all 65,536 positions. Every register is as the
+game's loop left it.
+
+**What it saved.** About 42 cycles a piece: 280 to 300 cycles a frame with two players,
+in the jungle and at the space shooter's boss.
+
+**How it was proven.** Besides the runs of `same.py`, both ROMs were run from one state
+with the same values written into both (positions at the screen's edges, each flip, a
+sprite table filling up at the players): 46 cases, all the same. The rare paths for a
+piece off the top or the side of the screen were never reached, in this or in any profile
+of the original.
+
+## 16. The commands that send a player's tiles
+
+`patch/tile_dma.s`
+
+**What was slow.** When a player's picture changes, the game queues a command for each
+piece's tiles to be copied to video memory (`001B86`), building the command's seven
+register bytes with shifts and single writes: 314 cycles a command, and they come in
+bursts on the frames where a player's animation steps.
+
+**The change.** The same bytes written as longs and with `movep`, in the routine itself
+(it is shorter than the game's, so it fits in place) and in line in the two loops that
+call it most (`001D08`, `001D7A`). The queue gets the same words and the registers and
+flags are left the same.
+
+**What it saved.** 256 cycles a command from 314, and about 94 less for each in the two
+loops: about 170 cycles a frame in the jungle with two players, more on the frames
+where both players' pictures change. The routine's other callers (six of them) weren't
+reached in the runs compared; they get the same code as the two loops that were.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
