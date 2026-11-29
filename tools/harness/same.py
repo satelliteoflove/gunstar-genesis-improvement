@@ -5,6 +5,7 @@
                           [--stage N] [--section N] [--frames N] [--seed N] [--style NAME]
                           [--players 2] [--weapon NAME] [--state FILE] [--ignore FILE]
                           [--mortal] [--free] [--no-video] [--sound] [--verbose]
+    tools/harness/same.py --rom-b ROM --movie scratch/fights/5-09-2p-flame+flame.json
 
 This is the test an optimized ROM has to pass: given the same buttons for the same frame
 of game, it must leave the same memory behind as the original. The two runs won't keep
@@ -193,9 +194,15 @@ def run(rom, core, a, state):
     last_rest, job_before, out_of_step = None, 0, None
     for _ in range(a.frames):
         game_frame = (g.done - start) & 0xFFFF
-        rnd = random.Random(a.seed * 100003 + game_frame // 60)
-        buttons = rnd.choice(bot.STYLES[a.style])
-        buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
+        movie = getattr(a, 'buttons', None)
+        if movie:
+            if game_frame >= len(movie) - 1:
+                break
+            buttons, buttons2 = movie[game_frame]
+        else:
+            rnd = random.Random(a.seed * 100003 + game_frame // 60)
+            buttons = rnd.choice(bot.STYLES[a.style])
+            buttons2 = rnd.choice(bot.STYLES[a.style]) if a.players == 2 else ''
         g.both(1, buttons, buttons2)
         if g.screen != PLAYING:
             break
@@ -245,6 +252,7 @@ def main():
     ap.add_argument('--weapon', default='force', help='force, lightning, chaser or flame; or a pair such as flame+chaser')
     ap.add_argument('--mortal', action='store_true', help='leave the players their ordinary vitality')
     ap.add_argument('--state', help='a BlastEm state to start both runs from')
+    ap.add_argument('--movie', help="a pilot's movie (pilot.py --out): its buttons, from its state, to its end")
     ap.add_argument('--free', action='store_true', help="don't hold the game still during loads")
     ap.add_argument('--no-video', action='store_true')
     ap.add_argument('--sound', action='store_true', help="compare the sound chips and the driver's RAM too")
@@ -252,6 +260,10 @@ def main():
     ap.add_argument('--verbose', action='store_true')
     a = ap.parse_args()
     core_b = a.core_b or 'blastem'
+    if a.movie:
+        import json
+        movie = json.load(open(a.movie))
+        a.buttons, a.players, a.state, a.frames = movie['buttons'], movie['players'], a.movie + '.state', 100000
     state = a.state or os.path.join(ROOT, 'scratch', 'same', f'start_{os.getpid()}.state')
     if not a.state:
         starting_state(a, state)

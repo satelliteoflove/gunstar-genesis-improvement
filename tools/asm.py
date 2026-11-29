@@ -77,6 +77,8 @@ def assemble(paths):
         for name, _, flags, data in sections(obj)[0]:
             if REPLACES.match(name):
                 placed.append(name)
+            elif name.startswith('.at_'):
+                sys.exit(f"{os.path.basename(path)}: can't place {name}: replace takes six hex digits and a length in decimal")
     if len(placed) != len(set(placed)):
         sys.exit('two pieces of the patch replace the same spot: ' +
                  ' '.join(sorted(n for n in set(placed) if placed.count(n) > 1)))
