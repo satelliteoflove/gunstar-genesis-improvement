@@ -75,13 +75,13 @@ Late video frames, and their share of the video frames not spent on loads.
 | Empire's base: the boss | 70 s | 1 (0.0%) | 1 (0.0%) | 1 (0.0%) | won |
 | space: Timeron, the mid-boss | 120 s | 43 (0.6%) | 0 (0.0%) | 0 (0.0%) | not over after two minutes |
 | space: the shooter's boss | 44 s | 1,357 (34.2%) | 270 (9.4%) | 111 (4.1%) | won |
-| space: the boss rush room | 120 s | 3,759 (34.3%) | 851 (10.6%) | 203 (2.7%) | not over after two minutes |
+| space: the boss rush room | 120 s | 3,759 (34.3%) | 851 (10.6%) | 21 (0.3%) | not over after two minutes |
 | final battle: the boss at the window | 37 s | 87 (3.8%) | 3 (0.1%) | 1 (0.0%) | won |
 | final battle: the boss in the orange room | 50 s | 337 (10.2%) | 158 (5.1%) | 75 (2.5%) | won |
 | final battle: the boss on the ledge | 120 s | 166 (2.3%) | 162 (2.2%) | 161 (2.2%) | not over after two minutes |
 | final battle: the fight in the blue room | 3 s | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | won |
 | final battle: the last boss | 90 s | 915 (14.5%) | 209 (3.7%) | 67 (1.2%) | won |
-| **All of them** | | **8,758 (10.8%)** | **1,872 (2.5%)** | **664 (0.9%)** | |
+| **All of them** | | **8,758 (10.8%)** | **1,872 (2.5%)** | **482 (0.7%)** | |
 
 ## One player, flame and flame
 
@@ -110,10 +110,10 @@ Late video frames, and their share of the video frames not spent on loads.
 | Empire's base: the boss | 91 s | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | won |
 | space: Timeron, the mid-boss | 120 s | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | not over after two minutes |
 | space: the shooter's boss | 58 s | 754 (17.9%) | 67 (1.9%) | 53 (1.5%) | won |
-| space: the boss rush room | 120 s | 240 (3.2%) | 14 (0.2%) | 5 (0.1%) | not over after two minutes |
+| space: the boss rush room | 120 s | 240 (3.2%) | 14 (0.2%) | 1 (0.0%) | not over after two minutes |
 | final battle: the boss at the window | 42 s | 7 (0.3%) | 6 (0.2%) | 6 (0.2%) | won |
 | final battle: the boss in the orange room | 51 s | 1 (0.0%) | 0 (0.0%) | 0 (0.0%) | won |
 | final battle: the boss on the ledge | 120 s | 170 (2.3%) | 170 (2.3%) | 170 (2.3%) | not over after two minutes |
 | final battle: the fight in the blue room | 3 s | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | won |
 | final battle: the last boss | 90 s | 43 (0.8%) | 24 (0.4%) | 22 (0.4%) | won |
-| **All of them** | | **1,346 (1.6%)** | **296 (0.4%)** | **263 (0.3%)** | |
+| **All of them** | | **1,346 (1.6%)** | **296 (0.4%)** | **259 (0.3%)** | |

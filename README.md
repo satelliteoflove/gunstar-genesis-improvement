@@ -31,7 +31,7 @@ Those figures come from test scripts that hold fire and move at random. `docs/fi
 has the game's 27 boss and mid-boss fights played the way a player would play them, by a
 script that aims and dodges, on the original and on the patch: with two players each
 holding two flame weapons, 10.8% of the frames in those fights were late in the original
-and 0.9% are with the patch. What's left is short bursts, about a second at a time, when
+and 0.7% are with the patch. What's left is short bursts, about a second at a time, when
 something big blows up.
 
 `docs/optimizations.md` has the figures scene by scene, each change, what it saved
@@ -43,7 +43,7 @@ one of which (a sound glitch) the patch fixes.
     tools/make_bps.py           # build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps
 
 The patched ROM is 1,179,648 bytes; the original has only about 2.6 KB free, and the new
-code is about 21 KB. This is version 1.1 of the patch: twenty-one changes to the game's
+code is about 24 KB. This is version 1.1 of the patch: twenty-two changes to the game's
 code and one bug fix. `docs/release/` has the release's readme.
 
 ## The ROM

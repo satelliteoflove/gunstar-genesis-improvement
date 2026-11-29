@@ -2,7 +2,7 @@
 """fights_table.py: write docs/fights.md from the fights' results (tools/harness/fights.py).
 
 Reads docs/data/fights-flame+flame-v1.0.json (the patch's first version, changes 1 to 13) and
-docs/data/fights-flame+flame-v1.1.json (version 1.1, all twenty-one); both hold the original's figures too.
+docs/data/fights-flame+flame-v1.1.json (version 1.1, all twenty-two); both hold the original's figures too.
 fights.py writes them: --rom ROM --tag v1.1.
 """
 import json, os, sys

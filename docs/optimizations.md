@@ -582,6 +582,72 @@ game. The whole game (`prove.py`) with all twenty-one: 330 runs and 1,104,637 fr
 game, all the same game, with one run played again because a load fell out of step. The
 sound test wasn't run again; nothing the sound driver uses was changed.
 
+## 22. The boss rush's core: its chain of spheres, its floor and its middle
+
+`patch/core_boss.s`
+
+**What was slow.** Chris saw the patched game drop into the 30s of frames a second in the
+boss rush room, where the core swings its chain of big spheres. A profile of version 1.1
+in three seconds of that attack (the pilot's fight with two players, flame and flame,
+flown on the profiling core; `scratch/prof/spheres.prof`) showed the frames averaging
+98% of a video frame, with 78 of 258 late, and the core's own code taking a quarter of
+each. Three stretches of it stood out:
+
+- The chain's head keeps a history of where it has been: four lists of 160 entries side
+  by side at `FF9800` (across, down, which picture, a byte of flags), and each sphere
+  takes its place from an entry further back. Every frame the head (`055638`) moved each
+  list along one entry to make room for the newest, an entry at a time in two loops:
+  12,100 cycles.
+- The core redraws its own middle every frame (`05424A`): eight blocks of four cells by
+  four, each cell row a transfer of four words to video memory, so 32 transfers. Each
+  block went through a routine of the boss's to the game's general one for queuing a
+  block (`001AB0`), which works the first transfer's register writes out with long
+  shifts and makes the other three by copying and adding in memory: 8,900 cycles to
+  queue 256 bytes. This runs through the whole fight, not only while the chain is out.
+- The floor's line scroll (`0543DE`), also every frame of the fight: 64 lines stepping
+  by a fraction and 47 all the same, a line at a time through moving pointers, 4,700
+  cycles.
+
+**The change.** The history's three lists of words are moved as one block, 28 words at a
+time through the registers, and the two entries the block's move carries from the end of
+one list into the start of the next are put back; the list of bytes is moved eight at a
+time with `movep`. The middle's 32 transfers are written straight into the queue from
+registers; their places in video memory never change, so those are constants. The
+floor's step is added as two words with the carry between them, which saves two swaps a
+line, and each line is written at its own offset from one pointer.
+
+**What it saved.** Measured in a new flight of the same fight on the new build
+(`scratch/prof/spheres-v13-72-75.prof`): the history takes 6,500 cycles, the middle
+3,600 and the floor 2,500, so 13,100 cycles a frame less while the chain is out, a
+tenth of a frame, and 7,500 less through the rest of the fight. On BlastEm:
+
+| The boss rush room, two players | Original | Version 1.1 before this | With it |
+|---|---|---|---|
+| The pilot's fight, flame and flame, two minutes of game: late frames | 3,759 | 203 | 21 |
+| The five seconds of game with the sphere attack Chris saw | | 46 | 4 |
+| A minute of the bots with flame: late frames | 851 | 4 | 1 |
+| A minute of the bots with flame and flame | 1,336 | 26 | 3 |
+| The bots with flame: a frame's work, on average | 97% of a video frame | 81% | 76% |
+
+With one player the pilot's fight went from 5 late frames to 1.
+
+**How it was proven.** Each of the three leaves the registers its caller can see and the
+flags as the game's code did, by reading: the pointers and D7 end on the values the
+game's loops ended on, borrowed registers are put back, and each ends on the game's own
+last flag-setting instruction or on none the next instruction doesn't overwrite.
+`same.py` can now play a pilot's movie (`--movie`), which is how the sphere attack is
+reached: the pilot's fights in the room with two players and with one, all of memory and
+video memory compared, the same game through both; and four two-minute runs of the bots
+there. The queue of transfers isn't among the memory `same.py` compares, because other
+changes queue differently, so a build with only this piece was compared with the queue
+included: the same words in the same order through the two-player fight. The whole game
+(`prove.py`) with all twenty-two: 330 runs and 1,104,637 frames of game, all the same
+game, with one run played again because a load fell out of step. The sound test and the
+54 fights were run again on this build for the release, and passed.
+
+Building this turned up a trap in `tools/asm.py`: a `replace` whose length wasn't
+written in decimal was left out of the ROM without a word. It stops now.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
@@ -612,7 +678,7 @@ whole-game test starts from the original's saved states, so it tests the 68000's
 
 ## Where things stand
 
-### Version 1.1: all twenty-one changes (2026-11-29)
+### Version 1.1: all twenty-two changes (2026-11-29)
 
 The build that is released as 1.1, against the original. Its proof: the whole game
 (`prove.py`), 330 runs and 1,104,637 frames of game, all the same game; the sound test,
@@ -643,7 +709,7 @@ A minute of each of the heaviest scenes:
 |---|---|---|---|---|
 | The space shooter's boss | 1,214 | 400 | 116 | 29,230 cycles (22.9%) |
 | The shooter's hangars | 1,056 | 7 | 2 | 33,230 (26.0%) |
-| The boss rush room | 851 | 38 | 4 | 21,480 (16.8%) |
+| The boss rush room | 851 | 38 | 1 | 28,550 (22.3%) |
 | The last boss | 806 | 31 | 6 | 22,070 (17.3%) |
 | Pinky Roader | 765 | 75 | 5 | 19,890 (15.6%) |
 | The fight at the top of the airship climb | 656 | 67 | 23 | 21,060 (16.5%) |
@@ -679,8 +745,8 @@ with flame: 235,573 frames, 0.60%, 0.09% and 0.03% (67% and 56%). The README's c
 drawn from the two-player figures.
 
 The fights played properly (`docs/fights.md`), 27 of them, flame and flame: with two
-players 10.8% of video frames late in the original, 2.5% with 1.0 and 0.9% with 1.1;
-with one player 1.6%, 0.4% and 0.3%. In the two-player figure for 1.1, 161 of the 664
+players 10.8% of video frames late in the original, 2.5% with 1.0 and 0.7% with 1.1;
+with one player 1.6%, 0.4% and 0.3%. In the two-player figure for 1.1, 161 of the 482
 late frames are the slow motion the game itself gives the ledge boss's defeat, and 68
 are the two scene changes that last a second on any ROM.
 
@@ -862,7 +928,9 @@ sees.
 **Where the work stopped** (2026-11-29). What's left with two players is short bursts of
 late frames when something big blows up, about a second at a time, and nothing to speak
 of with one. Chris's view is that a brief slowdown at such a moment is a nice effect and
-doesn't need fixing, so no more savings are being looked for.
+doesn't need fixing, so no more savings are being looked for. One more was looked into
+later the same day at his asking, the sphere attack in the boss rush room, which wasn't a
+brief burst but several seconds in the 30s of frames a second: change 22.
 
 What was left before changes 14 to 21 (these figures are the bots'):
 
