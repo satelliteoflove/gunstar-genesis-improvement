@@ -1,0 +1,2914 @@
+[
+ {
+  "fight": "0-1",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 0c to 10)",
+  "game_frames": 767,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 767,
+  "differs_from": null,
+  "original": {
+   "video": 767,
+   "late": 0,
+   "held": 0,
+   "frames": 767,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 767,
+   "late": 0,
+   "held": 0,
+   "frames": 767,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "0-7",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the screen changed",
+  "game_frames": 2062,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 2059,
+  "differs_from": null,
+  "original": {
+   "video": 2064,
+   "late": 2,
+   "held": 0,
+   "frames": 2062,
+   "late_by_five_seconds": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 2062,
+   "late": 0,
+   "held": 0,
+   "frames": 2062,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "1-6",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 4c to 54)",
+  "game_frames": 3999,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    94
+   ]
+  ],
+  "compared": 3951,
+  "differs_from": null,
+  "original": {
+   "video": 4047,
+   "late": 4,
+   "held": 88,
+   "frames": 3999,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    1,
+    0
+   ]
+  },
+  "patched": {
+   "video": 4043,
+   "late": 0,
+   "held": 88,
+   "frames": 3999,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-1",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 08 to 10)",
+  "game_frames": 1127,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 1113,
+  "differs_from": null,
+  "original": {
+   "video": 1141,
+   "late": 14,
+   "held": 0,
+   "frames": 1127,
+   "late_by_five_seconds": [
+    0,
+    2,
+    5,
+    7
+   ]
+  },
+  "patched": {
+   "video": 1127,
+   "late": 0,
+   "held": 0,
+   "frames": 1127,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-3",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 20 to 28)",
+  "game_frames": 359,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 353,
+  "differs_from": null,
+  "original": {
+   "video": 367,
+   "late": 0,
+   "held": 14,
+   "frames": 359,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 366,
+   "late": 0,
+   "held": 12,
+   "frames": 359,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-5",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 2c to 30)",
+  "game_frames": 1143,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    96
+   ]
+  ],
+  "compared": 1142,
+  "differs_from": null,
+  "original": {
+   "video": 1144,
+   "late": 1,
+   "held": 0,
+   "frames": 1143,
+   "late_by_five_seconds": [
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "patched": {
+   "video": 1143,
+   "late": 0,
+   "held": 0,
+   "frames": 1143,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-7",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 38 to 3c)",
+  "game_frames": 4719,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    20
+   ]
+  ],
+  "compared": 4669,
+  "differs_from": null,
+  "original": {
+   "video": 4777,
+   "late": 13,
+   "held": 81,
+   "frames": 4719,
+   "late_by_five_seconds": [
+    0,
+    1,
+    0,
+    0,
+    2,
+    2,
+    0,
+    1,
+    1,
+    0,
+    1,
+    3,
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  "patched": {
+   "video": 4769,
+   "late": 7,
+   "held": 79,
+   "frames": 4719,
+   "late_by_five_seconds": [
+    0,
+    1,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "fight": "3-4",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 311,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 257,
+  "differs_from": null,
+  "original": {
+   "video": 365,
+   "late": 54,
+   "held": 0,
+   "frames": 311,
+   "late_by_five_seconds": [
+    54,
+    0
+   ]
+  },
+  "patched": {
+   "video": 311,
+   "late": 0,
+   "held": 0,
+   "frames": 311,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-5",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 831,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 831,
+  "differs_from": null,
+  "original": {
+   "video": 831,
+   "late": 0,
+   "held": 0,
+   "frames": 831,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 831,
+   "late": 0,
+   "held": 0,
+   "frames": 831,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-7",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 791,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 791,
+  "differs_from": null,
+  "original": {
+   "video": 791,
+   "late": 0,
+   "held": 0,
+   "frames": 791,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 791,
+   "late": 0,
+   "held": 0,
+   "frames": 791,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-8",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 447,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 418,
+  "differs_from": null,
+  "original": {
+   "video": 476,
+   "late": 29,
+   "held": 0,
+   "frames": 447,
+   "late_by_five_seconds": [
+    9,
+    20
+   ]
+  },
+  "patched": {
+   "video": 447,
+   "late": 0,
+   "held": 0,
+   "frames": 447,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-9",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 479,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 479,
+  "differs_from": null,
+  "original": {
+   "video": 479,
+   "late": 0,
+   "held": 0,
+   "frames": 479,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 479,
+   "late": 0,
+   "held": 0,
+   "frames": 479,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-10",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 663,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 663,
+  "differs_from": null,
+  "original": {
+   "video": 663,
+   "late": 0,
+   "held": 0,
+   "frames": 663,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 663,
+   "late": 0,
+   "held": 0,
+   "frames": 663,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-12",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 7199,
+  "differs_from": null,
+  "original": {
+   "video": 7199,
+   "late": 0,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7199,
+   "late": 0,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-15",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 791,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 791,
+  "differs_from": null,
+  "original": {
+   "video": 791,
+   "late": 0,
+   "held": 0,
+   "frames": 791,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 791,
+   "late": 0,
+   "held": 0,
+   "frames": 791,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-16",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 1495,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 1494,
+  "differs_from": null,
+  "original": {
+   "video": 1495,
+   "late": 0,
+   "held": 0,
+   "frames": 1495,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 1495,
+   "late": 0,
+   "held": 0,
+   "frames": 1495,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-17",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 7195,
+  "differs_from": null,
+  "original": {
+   "video": 7203,
+   "late": 0,
+   "held": 8,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7203,
+   "late": 0,
+   "held": 8,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "4-5",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 30 to 34)",
+  "game_frames": 6055,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    60
+   ]
+  ],
+  "compared": 6041,
+  "differs_from": null,
+  "original": {
+   "video": 6069,
+   "late": 14,
+   "held": 0,
+   "frames": 6055,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    8,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 6055,
+   "late": 0,
+   "held": 0,
+   "frames": 6055,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "4-6",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 34 to 38)",
+  "game_frames": 5455,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    43
+   ]
+  ],
+  "compared": 5438,
+  "differs_from": null,
+  "original": {
+   "video": 5473,
+   "late": 0,
+   "held": 35,
+   "frames": 5455,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 5471,
+   "late": 0,
+   "held": 32,
+   "frames": 5455,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "5-1",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 7198,
+  "differs_from": null,
+  "original": {
+   "video": 7200,
+   "late": 0,
+   "held": 2,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7200,
+   "late": 0,
+   "held": 2,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "5-7",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 30 to 34)",
+  "game_frames": 3463,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    78
+   ]
+  ],
+  "compared": 2743,
+  "differs_from": null,
+  "original": {
+   "video": 4226,
+   "late": 754,
+   "held": 17,
+   "frames": 3463,
+   "late_by_five_seconds": [
+    0,
+    5,
+    112,
+    104,
+    11,
+    39,
+    178,
+    54,
+    135,
+    39,
+    25,
+    52
+   ]
+  },
+  "patched": {
+   "video": 3524,
+   "late": 53,
+   "held": 16,
+   "frames": 3463,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    51
+   ]
+  }
+ },
+ {
+  "fight": "5-9",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    86
+   ]
+  ],
+  "compared": 6957,
+  "differs_from": null,
+  "original": {
+   "video": 7439,
+   "late": 240,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    15,
+    28,
+    0,
+    1,
+    5,
+    63,
+    22,
+    3,
+    7,
+    1,
+    2,
+    1,
+    1,
+    3,
+    4,
+    1,
+    54,
+    26
+   ]
+  },
+  "patched": {
+   "video": 7204,
+   "late": 5,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ {
+  "fight": "6-2",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 14 to 18)",
+  "game_frames": 2519,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 2517,
+  "differs_from": null,
+  "original": {
+   "video": 2526,
+   "late": 7,
+   "held": 0,
+   "frames": 2519,
+   "late_by_five_seconds": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    6,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 2525,
+   "late": 6,
+   "held": 0,
+   "frames": 2519,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-4",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 24 to 28)",
+  "game_frames": 3055,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 3033,
+  "differs_from": null,
+  "original": {
+   "video": 3081,
+   "late": 1,
+   "held": 46,
+   "frames": 3055,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 3075,
+   "late": 0,
+   "held": 40,
+   "frames": 3055,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-5",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 7101,
+  "differs_from": null,
+  "original": {
+   "video": 7390,
+   "late": 170,
+   "held": 34,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    170,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7384,
+   "late": 170,
+   "held": 28,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    170,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-6",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 38 to 40)",
+  "game_frames": 207,
+  "vitality": [
+   [
+    100
+   ],
+   [
+    100
+   ]
+  ],
+  "compared": 207,
+  "differs_from": null,
+  "original": {
+   "video": 207,
+   "late": 0,
+   "held": 0,
+   "frames": 207,
+   "late_by_five_seconds": [
+    0
+   ]
+  },
+  "patched": {
+   "video": 207,
+   "late": 0,
+   "held": 0,
+   "frames": 207,
+   "late_by_five_seconds": [
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-7",
+  "players": 1,
+  "weapon": "flame+flame",
+  "outcome": "the screen changed",
+  "game_frames": 5405,
+  "vitality": [
+   [
+    220
+   ],
+   [
+    160
+   ]
+  ],
+  "compared": 5376,
+  "differs_from": null,
+  "original": {
+   "video": 5448,
+   "late": 43,
+   "held": 0,
+   "frames": 5405,
+   "late_by_five_seconds": [
+    3,
+    0,
+    0,
+    0,
+    1,
+    4,
+    0,
+    2,
+    1,
+    1,
+    5,
+    1,
+    2,
+    0,
+    0,
+    6,
+    1,
+    16,
+    0
+   ]
+  },
+  "patched": {
+   "video": 5427,
+   "late": 22,
+   "held": 0,
+   "frames": 5405,
+   "late_by_five_seconds": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    1,
+    16,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "0-1",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 0c to 10)",
+  "game_frames": 743,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 726,
+  "differs_from": null,
+  "original": {
+   "video": 760,
+   "late": 17,
+   "held": 0,
+   "frames": 743,
+   "late_by_five_seconds": [
+    0,
+    17,
+    0
+   ]
+  },
+  "patched": {
+   "video": 743,
+   "late": 0,
+   "held": 0,
+   "frames": 743,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "0-7",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the screen changed",
+  "game_frames": 1850,
+  "vitality": [
+   [
+    100,
+    80
+   ],
+   [
+    97,
+    80
+   ]
+  ],
+  "compared": 1776,
+  "differs_from": null,
+  "original": {
+   "video": 1922,
+   "late": 72,
+   "held": 0,
+   "frames": 1850,
+   "late_by_five_seconds": [
+    13,
+    34,
+    24,
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 1851,
+   "late": 1,
+   "held": 0,
+   "frames": 1850,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "1-6",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 4c to 54)",
+  "game_frames": 3839,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    92,
+    96
+   ]
+  ],
+  "compared": 3191,
+  "differs_from": null,
+  "original": {
+   "video": 4487,
+   "late": 591,
+   "held": 103,
+   "frames": 3839,
+   "late_by_five_seconds": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    62,
+    151,
+    120,
+    164,
+    91
+   ]
+  },
+  "patched": {
+   "video": 3893,
+   "late": 9,
+   "held": 89,
+   "frames": 3839,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    2,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-1",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 08 to 10)",
+  "game_frames": 1127,
+  "vitality": [
+   [
+    97,
+    100
+   ],
+   [
+    97,
+    100
+   ]
+  ],
+  "compared": 876,
+  "differs_from": null,
+  "original": {
+   "video": 1375,
+   "late": 248,
+   "held": 0,
+   "frames": 1127,
+   "late_by_five_seconds": [
+    27,
+    66,
+    84,
+    71
+   ]
+  },
+  "patched": {
+   "video": 1135,
+   "late": 8,
+   "held": 0,
+   "frames": 1127,
+   "late_by_five_seconds": [
+    1,
+    2,
+    3,
+    2
+   ]
+  }
+ },
+ {
+  "fight": "2-3",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 20 to 28)",
+  "game_frames": 351,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 345,
+  "differs_from": null,
+  "original": {
+   "video": 360,
+   "late": 0,
+   "held": 15,
+   "frames": 351,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 359,
+   "late": 0,
+   "held": 14,
+   "frames": 351,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-5",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 2c to 30)",
+  "game_frames": 927,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    80
+   ]
+  ],
+  "compared": 922,
+  "differs_from": null,
+  "original": {
+   "video": 932,
+   "late": 5,
+   "held": 0,
+   "frames": 927,
+   "late_by_five_seconds": [
+    1,
+    4,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 927,
+   "late": 0,
+   "held": 0,
+   "frames": 927,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "2-7",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 38 to 3c)",
+  "game_frames": 3631,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    80,
+    40
+   ]
+  ],
+  "compared": 2653,
+  "differs_from": null,
+  "original": {
+   "video": 4619,
+   "late": 931,
+   "held": 95,
+   "frames": 3631,
+   "late_by_five_seconds": [
+    153,
+    221,
+    131,
+    130,
+    73,
+    77,
+    25,
+    21,
+    11,
+    68,
+    19,
+    2,
+    0
+   ]
+  },
+  "patched": {
+   "video": 3702,
+   "late": 22,
+   "held": 85,
+   "frames": 3631,
+   "late_by_five_seconds": [
+    1,
+    1,
+    2,
+    2,
+    4,
+    2,
+    3,
+    2,
+    0,
+    4,
+    0,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-4",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 647,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    92,
+    100
+   ]
+  ],
+  "compared": 603,
+  "differs_from": null,
+  "original": {
+   "video": 690,
+   "late": 43,
+   "held": 0,
+   "frames": 647,
+   "late_by_five_seconds": [
+    21,
+    22,
+    0
+   ]
+  },
+  "patched": {
+   "video": 647,
+   "late": 0,
+   "held": 0,
+   "frames": 647,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-5",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 911,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 911,
+  "differs_from": null,
+  "original": {
+   "video": 911,
+   "late": 0,
+   "held": 0,
+   "frames": 911,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 911,
+   "late": 0,
+   "held": 0,
+   "frames": 911,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-7",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 1063,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    40,
+    100
+   ]
+  ],
+  "compared": 1063,
+  "differs_from": null,
+  "original": {
+   "video": 1063,
+   "late": 0,
+   "held": 0,
+   "frames": 1063,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 1063,
+   "late": 0,
+   "held": 0,
+   "frames": 1063,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-8",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 447,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 425,
+  "differs_from": null,
+  "original": {
+   "video": 467,
+   "late": 20,
+   "held": 0,
+   "frames": 447,
+   "late_by_five_seconds": [
+    8,
+    12
+   ]
+  },
+  "patched": {
+   "video": 447,
+   "late": 0,
+   "held": 0,
+   "frames": 447,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-9",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 439,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 438,
+  "differs_from": null,
+  "original": {
+   "video": 440,
+   "late": 1,
+   "held": 0,
+   "frames": 439,
+   "late_by_five_seconds": [
+    1,
+    0
+   ]
+  },
+  "patched": {
+   "video": 440,
+   "late": 1,
+   "held": 0,
+   "frames": 439,
+   "late_by_five_seconds": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-10",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 559,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 559,
+  "differs_from": null,
+  "original": {
+   "video": 559,
+   "late": 0,
+   "held": 0,
+   "frames": 559,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 559,
+   "late": 0,
+   "held": 0,
+   "frames": 559,
+   "late_by_five_seconds": [
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-12",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 1175,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 1175,
+  "differs_from": null,
+  "original": {
+   "video": 1175,
+   "late": 0,
+   "held": 0,
+   "frames": 1175,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 1175,
+   "late": 0,
+   "held": 0,
+   "frames": 1175,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-15",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 807,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 807,
+  "differs_from": null,
+  "original": {
+   "video": 807,
+   "late": 0,
+   "held": 0,
+   "frames": 807,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 807,
+   "late": 0,
+   "held": 0,
+   "frames": 807,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-16",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the room was cleared (the board came back)",
+  "game_frames": 2543,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 2542,
+  "differs_from": null,
+  "original": {
+   "video": 2544,
+   "late": 1,
+   "held": 0,
+   "frames": 2543,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 2543,
+   "late": 0,
+   "held": 0,
+   "frames": 2543,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "3-17",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 7149,
+  "differs_from": null,
+  "original": {
+   "video": 7250,
+   "late": 45,
+   "held": 10,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    1,
+    0,
+    0,
+    0,
+    36,
+    1,
+    7,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7205,
+   "late": 2,
+   "held": 8,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "4-5",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 30 to 34)",
+  "game_frames": 5063,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 4940,
+  "differs_from": null,
+  "original": {
+   "video": 5182,
+   "late": 119,
+   "held": 0,
+   "frames": 5063,
+   "late_by_five_seconds": [
+    3,
+    1,
+    2,
+    3,
+    3,
+    5,
+    7,
+    4,
+    4,
+    32,
+    3,
+    6,
+    11,
+    15,
+    13,
+    4,
+    3
+   ]
+  },
+  "patched": {
+   "video": 5065,
+   "late": 2,
+   "held": 0,
+   "frames": 5063,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "4-6",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 34 to 38)",
+  "game_frames": 4207,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    40,
+    100
+   ]
+  ],
+  "compared": 4189,
+  "differs_from": null,
+  "original": {
+   "video": 4231,
+   "late": 1,
+   "held": 40,
+   "frames": 4207,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 4227,
+   "late": 1,
+   "held": 36,
+   "frames": 4207,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "5-1",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 7154,
+  "differs_from": null,
+  "original": {
+   "video": 7243,
+   "late": 43,
+   "held": 2,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    38,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7200,
+   "late": 0,
+   "held": 2,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "5-7",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 30 to 34)",
+  "game_frames": 2615,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    94,
+    100
+   ]
+  ],
+  "compared": 1295,
+  "differs_from": null,
+  "original": {
+   "video": 3981,
+   "late": 1357,
+   "held": 17,
+   "frames": 2615,
+   "late_by_five_seconds": [
+    148,
+    286,
+    76,
+    131,
+    173,
+    177,
+    95,
+    215,
+    56
+   ]
+  },
+  "patched": {
+   "video": 2734,
+   "late": 111,
+   "held": 16,
+   "frames": 2615,
+   "late_by_five_seconds": [
+    2,
+    0,
+    0,
+    1,
+    29,
+    3,
+    1,
+    23,
+    52
+   ]
+  }
+ },
+ {
+  "fight": "5-9",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    43,
+    57
+   ]
+  ],
+  "compared": 3426,
+  "differs_from": null,
+  "original": {
+   "video": 10958,
+   "late": 3759,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    19,
+    205,
+    267,
+    155,
+    81,
+    189,
+    126,
+    105,
+    88,
+    53,
+    188,
+    250,
+    105,
+    244,
+    300,
+    247,
+    163,
+    108,
+    211,
+    143,
+    69,
+    140,
+    159,
+    144
+   ]
+  },
+  "patched": {
+   "video": 7402,
+   "late": 203,
+   "held": 0,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    1,
+    0,
+    1,
+    10,
+    0,
+    4,
+    2,
+    2,
+    0,
+    1,
+    4,
+    50,
+    24,
+    2,
+    0,
+    46,
+    36,
+    1,
+    4,
+    4,
+    2,
+    0,
+    3,
+    6
+   ]
+  }
+ },
+ {
+  "fight": "6-2",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 14 to 18)",
+  "game_frames": 2199,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 2107,
+  "differs_from": null,
+  "original": {
+   "video": 2286,
+   "late": 87,
+   "held": 0,
+   "frames": 2199,
+   "late_by_five_seconds": [
+    22,
+    36,
+    5,
+    0,
+    1,
+    13,
+    4,
+    6
+   ]
+  },
+  "patched": {
+   "video": 2200,
+   "late": 1,
+   "held": 0,
+   "frames": 2199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-4",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 24 to 28)",
+  "game_frames": 2975,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    88,
+    68
+   ]
+  ],
+  "compared": 2613,
+  "differs_from": null,
+  "original": {
+   "video": 3345,
+   "late": 337,
+   "held": 54,
+   "frames": 2975,
+   "late_by_five_seconds": [
+    1,
+    0,
+    3,
+    17,
+    84,
+    20,
+    90,
+    116,
+    6,
+    0
+   ]
+  },
+  "patched": {
+   "video": 3076,
+   "late": 75,
+   "held": 46,
+   "frames": 2975,
+   "late_by_five_seconds": [
+    1,
+    0,
+    1,
+    1,
+    29,
+    1,
+    22,
+    20,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-5",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the limit was reached",
+  "game_frames": 7199,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 7100,
+  "differs_from": null,
+  "original": {
+   "video": 7390,
+   "late": 166,
+   "held": 38,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    163,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "patched": {
+   "video": 7383,
+   "late": 161,
+   "held": 36,
+   "frames": 7199,
+   "late_by_five_seconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    160,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-6",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the stage moved on (step 38 to 40)",
+  "game_frames": 207,
+  "vitality": [
+   [
+    100,
+    100
+   ],
+   [
+    100,
+    100
+   ]
+  ],
+  "compared": 207,
+  "differs_from": null,
+  "original": {
+   "video": 207,
+   "late": 0,
+   "held": 0,
+   "frames": 207,
+   "late_by_five_seconds": [
+    0
+   ]
+  },
+  "patched": {
+   "video": 207,
+   "late": 0,
+   "held": 0,
+   "frames": 207,
+   "late_by_five_seconds": [
+    0
+   ]
+  }
+ },
+ {
+  "fight": "6-7",
+  "players": 2,
+  "weapon": "flame+flame",
+  "outcome": "the screen changed",
+  "game_frames": 5393,
+  "vitality": [
+   [
+    220,
+    220
+   ],
+   [
+    129,
+    140
+   ]
+  ],
+  "compared": 4481,
+  "differs_from": null,
+  "original": {
+   "video": 6308,
+   "late": 915,
+   "held": 0,
+   "frames": 5393,
+   "late_by_five_seconds": [
+    56,
+    6,
+    62,
+    30,
+    127,
+    179,
+    63,
+    15,
+    13,
+    68,
+    37,
+    19,
+    28,
+    5,
+    8,
+    135,
+    45,
+    19
+   ]
+  },
+  "patched": {
+   "video": 5460,
+   "late": 67,
+   "held": 0,
+   "frames": 5393,
+   "late_by_five_seconds": [
+    2,
+    0,
+    0,
+    0,
+    14,
+    13,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    16,
+    3,
+    16
+   ]
+  }
+ }
+]

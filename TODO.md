@@ -53,6 +53,26 @@ What's been found so far is in `docs/how-the-game-works.md`.
       it would be many small cuts: the players' sprite pieces (`002010`, the way `001F50`
       was done), the multi-piece sprite writer joined to the object loop, the collision
       pair loops' long branches, the sound driver's write routines.
+- [x] Every fight played properly by the pilot and measured on three ROMs
+      (`docs/fights.md`, 2026-11-29), and changes 14 to 20 from a profile of the patched
+      shooter boss fight: the sprite loop, the players' pieces, the tile commands, the
+      status bars, the flame's animation and firing step, three small ones, and the sound
+      driver's track frames. Proven together (`prove.py`, `soundtest.py`). Not merged into
+      `main`, and the release files (the BPS, the release texts' figures, the README's
+      chart) still describe the build after change 13.
+- [x] Change 21, the ground test (`patch/ground.s`), proven with the rest (`prove.py`,
+      2026-11-29). The optimization work stops here: the bursts left when something big
+      blows up are fine as they are (Chris).
+- [x] Version 1.1 (2026-11-29): the BPS (`tools/make_bps.py` writes
+      `build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps`), the readme, the RHDN drafts,
+      the README and its chart, and `docs/fights.md` all carry the final build's figures,
+      and everything is merged into `main`. What the release still needs is in
+      `docs/release-checklist.md`; the first thing on it is that nobody has played 1.1
+      by hand.
+- [ ] Not planned, left from that profile: the sound driver's note frequency by table (needs a table
+      built from the ROM, about 120 cycles), and the three ideas set aside in
+      `docs/optimizations.md` because they aren't exact. The pilot can't see Timeron's
+      vitality, and stops after a win where a stage wants something more of the players.
 - [ ] Other pairs' shot handlers haven't been touched (force and force `018D1E`, chaser
       and chaser `018EAC`, force and chaser `018F5A`, force and lightning `0195B0`,
       lightning and flame `0194A4`, lightning and lightning `019516`, force and flame

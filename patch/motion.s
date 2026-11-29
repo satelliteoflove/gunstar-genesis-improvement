@@ -12,6 +12,10 @@
 | masked down to those bits first, and one branch passes the object by: 44 cycles. An
 | object that does move goes through the same sums in the same order.
 |
+| The loop is also written out four times over, so that its count and branch back are
+| paid once for four objects (the first time round it starts partway in, to make the
+| number come out). That takes the 44 cycles down to about 36.
+|
 | The last entry of the list is left to the game's own loop, so that d2, d3, d4, a4, a5
 | and the flags come out of the routine exactly as they did. The register borrowed for
 | the mask is put back before that.
@@ -25,12 +29,26 @@
 	jmp	still
 
 	.text
-still:	lea	(LIST).w,a4
-	tst.w	d4
-	beq.s	4f			| one entry: all of it is the game's
-	move.l	d7,-(sp)
-	subq.w	#1,d4
-1:	movea.w	(a4)+,a5
+| Where to start in a loop written four times: `count` holds the number of objects less
+| one, and `spare` is a register to work in. Leaves `count` as the number of full rounds
+| after the first.
+.macro start_at count, spare, name
+	move.w	\count,\spare
+	lsr.w	#2,\count
+	not.w	\spare
+	andi.w	#3,\spare		| 0 to do four in the first round, 3 to do one
+	add.w	\spare,\spare
+	add.w	\spare,\spare
+	jmp	2(pc,\spare\().w)
+1:	bra.w	\name\()_0
+	bra.w	\name\()_1
+	bra.w	\name\()_2
+	bra.w	\name\()_3
+.endm
+
+.macro still_one n
+still_\n:
+	movea.w	(a4)+,a5
 	moveq	#0x0c,d7
 	and.b	2(a5),d7
 	beq.s	3f
@@ -42,7 +60,20 @@ still:	lea	(LIST).w,a4
 	beq.s	3f
 	move.l	0x1c(a5),d3
 	add.l	d3,0x14(a5)
-3:	dbra	d4,1b
+3:
+.endm
+
+still:	lea	(LIST).w,a4
+	tst.w	d4
+	beq.w	4f			| one entry: all of it is the game's
+	move.l	d7,-(sp)
+	subq.w	#1,d4
+	start_at d4, d7, still
+	still_one 0
+	still_one 1
+	still_one 2
+	still_one 3
+	dbra	d4,still_0
 	move.l	(sp)+,d7
 4:	movea.w	(a4)+,a5		| the last entry, in the game's loop
 	clr.w	d4
@@ -53,12 +84,9 @@ still:	lea	(LIST).w,a4
 	jmp	moving
 
 	.text
-moving:	lea	(LIST).w,a4
-	tst.w	d4
-	beq.s	5f
-	move.l	d5,-(sp)
-	subq.w	#1,d4
-1:	movea.w	(a4)+,a5
+.macro moving_one n
+moving_\n:
+	movea.w	(a4)+,a5
 	moveq	#0x0d,d5
 	and.b	2(a5),d5
 	beq.s	4f
@@ -74,7 +102,20 @@ moving:	lea	(LIST).w,a4
 	beq.s	4f
 	sub.w	d0,0x10(a5)
 	sub.w	d1,0x14(a5)
-4:	dbra	d4,1b
+4:
+.endm
+
+moving:	lea	(LIST).w,a4
+	tst.w	d4
+	beq.w	5f
+	move.l	d5,-(sp)
+	subq.w	#1,d4
+	start_at d4, d5, moving
+	moving_one 0
+	moving_one 1
+	moving_one 2
+	moving_one 3
+	dbra	d4,moving_0
 	move.l	(sp)+,d5
 5:	movea.w	(a4)+,a5
 	clr.w	d4

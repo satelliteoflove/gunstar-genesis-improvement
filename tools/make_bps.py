@@ -3,8 +3,8 @@
 
     tools/make_bps.py [PATCHED_ROM] [-o FILE]
 
-Writes build/gunstar-heroes-improvement.bps from build/gunstar-patched.md unless told
-otherwise. The patch holds only what differs: stretches that are the same in both ROMs
+Writes build/Gunstar-Heroes-Genesis-Improvement-vVERSION.bps (the release's file name)
+from build/gunstar-patched.md unless told otherwise. The patch holds only what differs: stretches that are the same in both ROMs
 are copied from the original by whoever applies it, so none of the game is in the file.
 After writing it, the patch is applied to the original here and the result compared with
 the patched ROM.
@@ -26,6 +26,7 @@ import romcheck
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE_READ, TARGET_READ, SOURCE_COPY, TARGET_COPY = range(4)
+VERSION = '1.1'     # the release this build is; it's in the patch's file name
 RUN = 16            # repeat a byte with TargetCopy from this many up
 SAME = 8            # a matching stretch shorter than this isn't worth breaking a TargetRead for
 
@@ -134,7 +135,7 @@ def apply(source, patch):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('rom', nargs='?', default=os.path.join(ROOT, 'build', 'gunstar-patched.md'))
-    ap.add_argument('-o', '--out', default=os.path.join(ROOT, 'build', 'gunstar-heroes-improvement.bps'))
+    ap.add_argument('-o', '--out', default=os.path.join(ROOT, 'build', f'Gunstar-Heroes-Genesis-Improvement-v{VERSION}.bps'))
     a = ap.parse_args()
     source = open(romcheck.find_rom(), 'rb').read()
     target = open(a.rom, 'rb').read()

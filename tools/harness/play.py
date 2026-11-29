@@ -33,9 +33,12 @@ def original():
 
 
 class Game:
-    def __init__(self, rom=None, core=None, pad2=False):
+    def __init__(self, rom=None, core=None, pad2=False, audio=None):
+        """audio names a file to take the core's sound: 16-bit stereo samples, as they come."""
         core = core or CORE
         command = [RUNNER, core, rom or original(), '-q']
+        if audio:
+            command += ['-a', audio]
         if 'blastem' in os.path.basename(core) or 'blastem' in core:
             command += ['-b', '0,8,11']     # BlastEm's core lays A, B and C out its own way
         command += ['-I']

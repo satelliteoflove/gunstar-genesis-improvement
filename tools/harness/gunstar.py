@@ -32,8 +32,8 @@ CORE_NAMES = {'blastem_libretro.so': 'blastem', 'picodrive_trace_libretro.so': '
 
 
 class Gunstar(Game):
-    def __init__(self, rom=None, core=None, pad2=False):
-        Game.__init__(self, rom, core, pad2)
+    def __init__(self, rom=None, core=None, pad2=False, audio=None):
+        Game.__init__(self, rom, core, pad2, audio)
         path = core or play.CORE
         self.core_path = path
         self.core_name = CORE_NAMES.get(os.path.basename(path), os.path.basename(path))

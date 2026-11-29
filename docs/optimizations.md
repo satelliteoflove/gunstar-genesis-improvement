@@ -282,6 +282,14 @@ go through the game's routine.
 **What it saved.** By itself, 680 cycles a frame on the airship and 330 on the jungle,
 less than the 1,640 estimated.
 
+**Later (2026-11-29): the flipped cases straight through.** A flipped object's boxes went
+through the game's own steps, testing each flip bit in memory. Each of the three ways of
+being flipped has its own straight run now, chosen by the value already in a register,
+and an object with no roles is passed by with a short branch. The space shooter's boss
+has about eight flipped pieces a frame and three dozen objects with no roles: about 280
+cycles a frame there (the piece alone against the original: 315 cycles a frame less
+before, 600 after).
+
 ## 10. Moving the objects
 
 `patch/motion.s`
@@ -302,6 +310,13 @@ registers and flags come out of the routine as they did.
 jungle, the airship and the space shooter. It should be worth more in the fights, where
 the list is longer, but two runs of a fight drift apart too much to measure a change
 this small.
+
+**Later (2026-11-29): four objects to a round.** The loop is written out four times
+over, so its count and branch back are paid once for four objects, and the first round
+starts partway in to make the number come out. About 36 cycles an object passed by, from
+44. At the space shooter's boss, where the list holds about 44 objects, that is about
+260 cycles a frame (the piece alone against the original: 1,030 cycles a frame less
+before, 1,290 after).
 
 ## 11. The sound driver doesn't write the chip what it already holds
 
@@ -372,6 +387,201 @@ three times. The first shot of a stream still calls the game's code to steer.
 and 3,200 to 3,800 in the last boss's and the shooter boss's fights, with two players
 holding the pair.
 
+## 14. The loop over the objects to draw
+
+`patch/sprites.s` (the part at `draw`)
+
+**What was slow.** Each frame the game goes through the list of objects to draw
+(`001C6E`) and calls one routine for an object that is a single sprite and another
+(`001F50`) for an object made of several pieces. A profile of the space shooter's boss
+fight played properly (`tools/harness/pilot.py`) showed that all of the boss's two dozen
+pieces go through the second routine with exactly one piece each, so the call, the
+return and the setting up cost more than the piece itself: 540 to 600 cycles an object.
+
+**The change.** The loop is in the patch now and holds both routines. An object of
+several pieces gets `001F50`'s first part and then its own copy of the four piece loops,
+each ending with the loop's own step to the next object; an object of one sprite gets
+its instructions in line, with one test where there were two for a position at the left
+edge or off the side. `001F50` used to leave one of two addresses in A0 for its loop to
+jump through, and that isn't done: nothing reads A0 before it is loaded again. Every
+other register is as the game's loop left it. The players' own sprites still go through
+`001F50` as before.
+
+**What it saved.** 1,670 cycles a frame at the space shooter's boss with two players
+holding flame and flame (`work.py`, the bots' minute there: 25,470 cycles a frame less
+than the original before, 27,150 after), and late frames in that minute went from 470
+to 414.
+
+## 15. The players' sprite pieces
+
+`patch/player_pieces.s`
+
+**What was slow.** A player's picture is four or five pieces, drawn by a routine of its
+own (`002010`) whose loop tested for each piece whether the player is flipped top to
+bottom and jumped through a register to the code for flipped left to right or not: the
+same answer for every piece.
+
+**The change.** The loop twice, flipped left to right or not, chosen once for a player,
+as the other sprite loops were done in change 6. A player flipped top to bottom, which
+no test has seen, and a sprite table that is already full go to the game's own loop. The
+position across is tested once for both rare cases (0, and off the side) where the game
+tested for each; the two ways agree on all 65,536 positions. Every register is as the
+game's loop left it.
+
+**What it saved.** About 42 cycles a piece: 280 to 300 cycles a frame with two players,
+in the jungle and at the space shooter's boss.
+
+**How it was proven.** Besides the runs of `same.py`, both ROMs were run from one state
+with the same values written into both (positions at the screen's edges, each flip, a
+sprite table filling up at the players): 46 cases, all the same. The rare paths for a
+piece off the top or the side of the screen were never reached, in this or in any profile
+of the original.
+
+## 16. The commands that send a player's tiles
+
+`patch/tile_dma.s`
+
+**What was slow.** When a player's picture changes, the game queues a command for each
+piece's tiles to be copied to video memory (`001B86`), building the command's seven
+register bytes with shifts and single writes: 314 cycles a command, and they come in
+bursts on the frames where a player's animation steps.
+
+**The change.** The same bytes written as longs and with `movep`, in the routine itself
+(it is shorter than the game's, so it fits in place) and in line in the two loops that
+call it most (`001D08`, `001D7A`). The queue gets the same words and the registers and
+flags are left the same.
+
+**What it saved.** 256 cycles a command from 314, and about 94 less for each in the two
+loops: about 170 cycles a frame in the jungle with two players, more on the frames
+where both players' pictures change. The routine's other callers (six of them) weren't
+reached in the runs compared; they get the same code as the two loops that were.
+
+## 17. The status bars
+
+`patch/status.s`
+
+**What was slow.** Every frame, for each player, `00AB08` brings that player's part of
+the status bar up to date with seven calls. Four of them do something only when the
+player has just picked up or swapped a weapon (a bit of the record's byte 81) and the
+rest of the time test their bit and return. With the calls, the returns, the long
+branches and the test of which player it is repeated in each, a player's bar took about
+840 cycles a frame, in every stage.
+
+**The change.** When the player is in the game and byte 81 is 0, the work is written
+straight through: the two weapon icons and the vitality bar's color. Anything else goes
+back to the game's own code at the point it would have reached.
+
+**What it saved.** About 360 cycles a player: 740 to 830 a frame with two players.
+
+**How it was proven.** The bots never pick up weapons, so besides the usual runs a
+version of `same.py` was used that, in both runs alike, writes new weapons into the
+players' slots and sets byte 81 every 150 frames, and drops the vitality below the level
+where the bar changes color. A version of the change that ignores byte 81 fails that test
+at once; the real one passes it in three stages.
+
+## 18. The flame: its animation in line, and the firing step
+
+`patch/flame.s`
+
+**What was slow.** Each flame segment called the game's animation routine (`0021E8`)
+every frame, and then loaded its owner's record again only because that routine had used
+the register. And the step that runs once a frame while a player holds fire with flame
+and flame (`0185FC`) made four calls and went sixteen times round a small loop that moves
+the flame's trail along.
+
+**The change.** The animation routine's instructions are in the segment's code, using a
+different register so that the owner needn't be loaded again. The firing step is written
+straight through with its calls in line and the trail's loop written out.
+
+**What it saved.** By the instruction counts, about 550 cycles a frame for the
+animation and 410 for the firing step at the space shooter's boss with two players.
+`work.py` gave 1,180 to 1,670 and 590 to 970 in two runs each; it gives extra when late
+frames become frames on time, because a late frame carries a second run of the sound
+driver.
+
+## 19. Three small ones in the space shooter and the pads
+
+`patch/arena.s`, `patch/pairs.s`, `patch/pads.s`
+
+- **Keeping the ships on the screen** (`012BA0`): two calls and long branches for each
+  ship, written as one piece that the two ships' handlers call. About 150 cycles a frame.
+- **The players' shots against the enemies** (`00B532`): the same comparisons in the same
+  order with short branches, and the code for a hit moved after the loops so they reach.
+  150 to 290 cycles a frame at the boss.
+- **The pads' buttons** (`00311E`): three calls for each pad to a three-instruction
+  routine, written out. About 140 cycles a frame, in every stage. The flags after it
+  differ from the game's, and the next instruction sets them.
+
+## 20. The sound driver: a track's frame written straight through
+
+`patch/sound.s`
+
+**What was slow.** The driver runs every video frame, and twice in a frame of game that
+runs late, and it still took 12,000 to 13,700 cycles a run at the space shooter's boss.
+Most of that is the frames on which a track plays no new note: each such frame, for each
+of ten or so tracks, the driver called a routine for a note's timeout, one for automatic
+panning and one for vibrato, whose usual answer is "nothing to do", then worked out the
+frequency again through more calls. It also went round a loop of eight tracks that can
+never play (`docs/bugs.md`), and every write to the chip jumped out to the patch's copy
+of the register and back.
+
+**The change.** Four things, all leaving the chips told the same things in the same
+order:
+
+- The loop over the tracks is written out, one test for each of the fifteen, and the
+  eight that can't play are left out. Their loop's leftovers (a variable and two
+  registers) are set to what it left.
+- A track's frame with no new note is one routine for the FM tracks and one for the PSG
+  tracks: the timeout, the panning and the PSG's volume envelope are tested for before
+  they are called, the vibrato is in line, and in the usual case the frequency is worked
+  out and compared with the copy in place. Anything unusual (a new note, a pitch
+  envelope, the other panning modes, the mode with four frequencies) goes back to the
+  game's code with the registers it expects.
+- The automatic panning's step, with its check against the copy of the register, in one
+  piece without the jumps out and back.
+- The two routines that write the chip hold the whole wait and write.
+
+**What it saved.** On the same work for both (the test's sixteen medleys back to back,
+on the profiling core), the driver went from 9,650 cycles a run to 7,710, a fifth less:
+470 from the loop, 1,370 from the tracks' frames, 30 from the panning step and 60 from
+the writes. At the space shooter's boss it measured 12,070 to 9,730.
+
+**How it was proven.** `soundtest.py` on every song, every effect and the medleys. The
+test starts each ROM from power-on and stops the title's song before it begins, and with
+this change the loads on the way to that point finish two frames sooner, so the song was
+stopped at a different place and left the chips in a different state; the test now stops
+the second ROM's song where the driver's memory matches the first's.
+
+## 21. The ground test written straight through
+
+`patch/ground.s`
+
+**What was slow.** Players, soldiers and other things on foot ask what kind of ground is
+at a point on the screen: about ten times a frame for two players, and nineteen in the
+Empire's base with its soldiers (a profile of the new build at the walker there,
+`scratch/prof/base3-new.prof`). Each asking went through three routines: a filter for the
+sort of question (`00BA4C` and four like it), a wrapper that saved three registers
+(`00B94A`), and the lookup (`00B95A`). The saving, calling and returning came to 106
+cycles around a lookup of 175. `docs/notes/players.md` had this down as a lead (6.4).
+
+**The change.** Each of the five filters holds the lookup. It works in D2, where the
+answer goes anyway, and saves only what it changes of the other registers: D0's low word
+and A0. The wrapper's other callers get the same lookup without a filter. `00B95A` is
+left for the routines that call it directly.
+
+**What it saved.** Frame for frame against the build with changes 1 to 20 (`work.py`,
+flame and flame, a minute of the bots): 1,047 cycles a frame in the Empire's base's third
+wave with two players, where late frames went from 131 to 106; 859 in the jungle's forest
+with two players (116 to 105); 779 in the base's first wave with one player (13 to 9).
+
+**How it was proven.** The answer, the registers and the flags a caller can see are the
+same by reading: the filters' own tests set the flags as before, and where a filter
+returns on the lookup's flags, a test of the answer gives the same ones. Twelve runs of
+`same.py` on foot in five stages, with one player and two and six weapons: all the same
+game. The whole game (`prove.py`) with all twenty-one: 330 runs and 1,104,637 frames of
+game, all the same game, with one run played again because a load fell out of step. The
+sound test wasn't run again; nothing the sound driver uses was changed.
+
 ## A bug fixed: a sample ending could put 0 in the wrong register
 
 `patch/sample_end.s`. This is the one change that isn't an optimization. Chris decided on
@@ -401,6 +611,82 @@ it, so the fix only shows in a ROM played from power-on. The sound test does tha
 whole-game test starts from the original's saved states, so it tests the 68000's side.
 
 ## Where things stand
+
+### Version 1.1: all twenty-one changes (2026-11-29)
+
+The build that is released as 1.1, against the original. Its proof: the whole game
+(`prove.py`), 330 runs and 1,104,637 frames of game, all the same game; the sound test,
+128 tests and 23 minutes of sound on each ROM, all the same, with the sample-end bug
+striking twice in the original and not at all in the patched ROM; and the 54 fights of
+`docs/fights.md`, the same game in each. From power-on with no buttons, the game's
+memory through the logos and the story is the original's a few video frames later on
+BlastEm and Genesis Plus GX (13 frames at first, for the longer checksum, then 9, as the
+story's loads finish sooner); on PicoDrive it runs the same screens, and the two can't
+be matched frame for frame there with either version of the patch.
+
+Late frames over a minute on BlastEm (`tools/harness/work.py`), two players holding right
+and fire with flame. One minute from the start of each stage:
+
+| Stage | Late frames, original | Version 1.0 | Version 1.1 | Work saved per frame by 1.1 |
+|---|---|---|---|---|
+| 1, jungle | 80 | 3 | 3 | 18,190 cycles (14.2% of a frame) |
+| 2, mine | 237 | 1 | 0 | 19,880 (15.5%) |
+| 3, airship | 473 | 9 | 2 | 22,250 (17.4%) |
+| 4, dice palace | 31 | 1 | 0 | 17,210 (13.5%) |
+| 5, Empire's base | 45 | 1 | 0 | 18,320 (14.3%) |
+| 6, space shooter | 427 | 12 | 2 | 25,920 (20.3%) |
+| 7, final battle | 74 | 3 | 1 | 18,160 (14.2%) |
+
+A minute of each of the heaviest scenes:
+
+| Scene | Late frames, original | Version 1.0 | Version 1.1 | Work saved per frame by 1.1 |
+|---|---|---|---|---|
+| The space shooter's boss | 1,214 | 400 | 116 | 29,230 cycles (22.9%) |
+| The shooter's hangars | 1,056 | 7 | 2 | 33,230 (26.0%) |
+| The boss rush room | 851 | 38 | 4 | 21,480 (16.8%) |
+| The last boss | 806 | 31 | 6 | 22,070 (17.3%) |
+| Pinky Roader | 765 | 75 | 5 | 19,890 (15.6%) |
+| The fight at the top of the airship climb | 656 | 67 | 23 | 21,060 (16.5%) |
+
+The fourteen weapon setups in three scenes, late frames in the original and then with
+1.1. The runs were made afresh, and a few of the original's counts differ from the
+older table further down, because a fight's saved state isn't made the same way twice:
+
+| Setup | Airship, first minute | The space shooter's boss | The last boss |
+|---|---|---|---|
+| Force | 2, 0 | 148, 0 | 6, 3 |
+| Lightning | 20, 2 | 629, 8 | 68, 4 |
+| Chaser | 20, 0 | 774, 7 | 91, 5 |
+| Flame | 473, 2 | 1,214, 116 | 806, 6 |
+| Force and force | 10, 0 | 87, 1 | 6, 3 |
+| Force and lightning | 23, 0 | not measured | 42, 4 |
+| Force and chaser | 36, 0 | 296, 2 | 36, 5 |
+| Force and flame | 2, 0 | 147, 0 | 4, 1 |
+| Lightning and lightning | 26, 1 | not measured | 31, 4 |
+| Lightning and chaser | 10, 0 | 1,179, 33 | 735, 25 |
+| Lightning and flame | 7, 1 | 657, 15 | 36, 4 |
+| Chaser and chaser | 39, 0 | 211, 1 | 76, 4 |
+| Chaser and flame | 550, 3 | 1,320, 202 | 981, 6 |
+| Flame and flame | 742, 6 | 1,495, 246 | 1,413, 23 |
+
+(The two not measured: the harness couldn't start those runs at the shooter's boss.)
+
+The whole game frame by frame (`tools/frame_times.py`, the same frames of game on both
+ROMs, a minute from the start of each of the 66 sections). Two players with flame:
+221,854 frames, 6.71% late in the original, 0.55% with 1.0 and 0.15% with 1.1; the
+middle frame takes 81% of a video frame in the original and 67% with 1.1. One player
+with flame: 235,573 frames, 0.60%, 0.09% and 0.03% (67% and 56%). The README's chart is
+drawn from the two-player figures.
+
+The fights played properly (`docs/fights.md`), 27 of them, flame and flame: with two
+players 10.8% of video frames late in the original, 2.5% with 1.0 and 0.9% with 1.1;
+with one player 1.6%, 0.4% and 0.3%. In the two-player figure for 1.1, 161 of the 664
+late frames are the slow motion the game itself gives the ledge boss's defeat, and 68
+are the two scene changes that last a second on any ROM.
+
+What follows is the record as it was written at each point, oldest first.
+
+### Version 1.0: after change 13
 
 All of the above together (`tools/build_rom.py` with no arguments), against the original.
 Late frames are counted over a minute on BlastEm by `tools/harness/work.py`, with two
@@ -471,7 +757,114 @@ boss (255, and 4 with the patch). The one-player runs start from the force state
 flame written into the weapon slot. `tools/readme_chart.py` draws the README's chart from
 the two-player figures.
 
-So nearly all of the slowdown is gone. What's left:
+**The space shooter's boss, played to win** (`tools/harness/pilot.py`, 2026-11-29). The
+figures above come from bots that hold fire and move at random. They don't aim at the boss
+or avoid its attacks, so they don't show what a real fight puts on the screen. The pilot
+does: at each decision it keeps the emulator's state, plays each plan it could follow (a
+way to face, a way to move) ahead for about three quarters of a second, scores what
+happened (vitality lost, damage done, where the ship ended up), puts the state back and
+plays the best one. It writes nothing to the game's memory during the fight. What comes
+out is a movie, the buttons for each frame of game, which `pilot_replay.py` plays on both
+ROMs, checking that they play the same game, and `video.py --movie` records.
+
+| The fight | Original | Patched |
+|---|---|---|
+| **Two players, flame and flame**: real time until the boss's vitality is gone | 62.9 seconds | 48.2 seconds |
+| late video frames, to the end of its explosion | 1,315 of 4,203 (31%) | 378 of 3,266 (12%) |
+| speed | 69% | 88% |
+| **One player, flame and flame**: real time until the boss's vitality is gone | 56.1 seconds | 45.8 seconds |
+| late video frames, to the end of its explosion | 657 of 3,697 (18%) | 25 of 3,064 (0.8%) |
+| speed | 82% | 99% |
+| **Two players, flame and lightning**: late video frames | 267 of 2,635 (10%) | 62 of 2,430 (3%) |
+
+With two players the boss's vitality is gone after 42.8 seconds of game, and player 1 has
+86 vitality of 100 left; with one player it takes 45.3 seconds of game, and 88 is left.
+With flame and lightning, whose short beam does far more damage up close, two players
+beat it in 34 seconds of game with no vitality lost. Both ROMs play the same game through
+each fight. The game is held for the loader during these runs, as in `same.py`, for 8 or 9
+video frames in each fight; those aren't counted as late.
+
+A fight fought properly is heavier than the bots' minute at the boss. One player with
+flame and flame loses 18% of the original's video frames here, where the bots' minute
+with one flame player lost 7%. So the boss is slow in the original for one player too,
+and that is the fight the patch brings to full speed.
+
+**Every fight, played properly, and changes 14 to 20** (2026-11-29). The pilot was then
+given every boss and mid-boss, 27 fights with one player and with two, and each was
+played back on the original, on the patch as it stood after change 13 and on the build
+with changes 14 to 20 (`docs/fights.md` has every fight). Over all of them, with two
+players holding flame and flame, 10.8% of video frames were late in the original, 2.5%
+with the first thirteen changes and 1.0% with all twenty; with one player 1.6%, 0.4% and
+0.3%. About a fifth of what's left in the two-player figure is the slow motion the game
+itself gives one boss's defeat. The fights that were still plainly slow:
+
+| Two players, flame and flame | Original | Changes 1 to 13 | Changes 1 to 20 |
+|---|---|---|---|
+| The space shooter's boss | 34.2% | 9.4% | 4.1% |
+| The boss rush room (two minutes of it) | 34.3% | 10.6% | 3.2% |
+| The boss in the orange room, final stage | 10.2% | 5.1% | 2.8% |
+| The last boss | 14.5% | 3.7% | 1.4% |
+| The fight at the top of the airship's climb | 18.0% | 3.2% | 1.2% |
+| The helicopter | 20.6% | 2.5% | 0.7% |
+| Seven Force in the mine | 13.5% | 1.5% | 0.2% |
+
+A profile of the patched game in the heaviest six seconds of the space shooter's boss
+fight (`pilot.py --core trace`, `pilot_replay.py --prof`) is where changes 14 to 20 came
+from. It showed that the frames still late there were 0 to 12,000 cycles over, with a
+late frame costing about 20,000 cycles more than one on time because the sound driver
+and the video updates run a second time in it; so each 1,000 cycles saved cleared about
+a tenth of them. The bots' minute at that boss (`work.py`, two players, flame and flame)
+went from 470 late frames in 3,120 to 267 in 3,323 with changes 14 to 19, before the
+sound driver's.
+
+Three things found in that profile weren't done. Skipping the flame's test against the
+background while the owner is a ship (about 1,000 cycles a frame) rests on the stage's
+table of tile kinds being all zero, which was seen and not proven. Moving the star
+field's lines in groups of equal speed (about 1,650) rests on lines sixteen apart always
+having the same speed. And taking the Z80's bus once for a new note's three writes (150
+to 250) would shift when sampled sounds are fed by a little.
+
+**The whole game again, with all twenty** (2026-11-29, `tools/frame_times.py` with flame
+and flame; `docs/data/frame-times-2p-flame+flame-new.json` and the one-player file). A
+minute of the bots in each of the 66 sections: with two players 13.6% of the original's
+frames of game were late and 0.44% of the new build's; with one player 1.2% and 0.05%.
+With one player no section has as many as 1% of its frames late. With two, twelve
+sections do, and all of them come in bursts of a few seconds:
+
+| Two players, flame and flame, the bots' minute | Original | Changes 1 to 20 | Where the burst is |
+|---|---|---|---|
+| Empire's base: the third wave | 18.8% | 4.3% | The walker with soldiers riding it, seven seconds |
+| Airship: the run to the boss | 34.6% | 2.8% | The helicopter's arrival |
+| Dice palace: the boss on square 18 | 23.3% | 2.6% | Three bursts in the second half minute |
+| Jungle: the forest | 22.2% | 2.6% | Two bursts |
+| Final battle: the boss in the orange room | 8.4% | 2.1% | |
+| Airship: the fight at the top of the climb | 45.2% | 2.1% | |
+| Empire's base: the run to the checkpoint | 18.5% | 2.0% | The same walker, the first ten seconds |
+
+**The walker, played properly** (2026-11-29). The pilot flew the first ten seconds of the
+run to the checkpoint, where the walker is waiting. With two players the walker is
+beaten in about two seconds, and the ten seconds have 79 late frames in the original, 30
+after change 13 and 16 after change 20, fifteen of them in the 70 frames of game in which
+the walker is being hit and blows up. With one player there are 6, 0 and 0. So what the
+bots show there for seven seconds, a player sees for about one. A profile of that burst
+on the new build shows nothing large: sprites, objects, collisions, the shots and the
+players are each 14,000 to 28,000 cycles, in code this patch has already been through,
+and the sound driver is busier than usual (83 new notes a second, mostly effects). Change
+21 came from it.
+
+The late frames in the Empire's base are about 30 scanlines over, some 15,000 cycles,
+which is further over than anything left in the boss fights. Nothing has been profiled
+there since the patch: the profiles so far were of the airship's climb and the space
+shooter's boss. The bots there stand in the enemies' fire with vitality that never runs
+out, so a pilot's fight with the walker would say more surely how much of it a player
+sees.
+
+**Where the work stopped** (2026-11-29). What's left with two players is short bursts of
+late frames when something big blows up, about a second at a time, and nothing to speak
+of with one. Chris's view is that a brief slowdown at such a moment is a nice effect and
+doesn't need fixing, so no more savings are being looked for.
+
+What was left before changes 14 to 21 (these figures are the bots'):
 
 - The space shooter's boss with any setup that has flame in it other than force and
   flame, and with lightning and chaser: 165 to 626 late frames a minute, down from 694
@@ -495,6 +888,14 @@ against the music. Up to the first of those, about 20 seconds in, the sound chip
 the same thing in both ROMs frame for frame, through a song that moves four channels
 between left, right and center several hundred times. The sound driver runs exactly
 once a video frame through the story in both.
+
+**How changes 14 to 20 were proven** (2026-11-29). Each piece was built alone and played
+against the original in five to eight runs of `same.py`. Then all twenty together: the
+whole game (`prove.py`), 330 runs and 1,104,635 frames of game, all the same game, with
+one run played again because a load fell out of step; the sound test, 128 tests and 23
+minutes of sound on each ROM, all the same, with the sample-end bug striking twice in
+the original and not at all in the patched ROM; and the 54 fights above, the same game
+in each.
 
 **How it was all proven.** The whole game (`tools/harness/prove.py`): 330 runs, about
 1,100,000 frames of game, all the same game, with everything in the ROM. One run had a

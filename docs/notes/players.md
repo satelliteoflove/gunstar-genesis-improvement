@@ -482,6 +482,8 @@ shots). `019E56` uses `$C0` instead of `$40`.
 
 ### 6.4 The background lookup wrapper
 
+Done, with the filters folded in: change 21 in `docs/optimizations.md` (`patch/ground.s`).
+
 **Where:** `00B94A` (and its 21 callers indirectly).
 
 **What:** `00B94A` saves `d0`, `d1`, `a0` with `movem.l` (32 cycles), calls `00B95A` (`jsr` 18,
