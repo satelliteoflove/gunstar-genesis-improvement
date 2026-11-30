@@ -15,7 +15,9 @@ Runs start from one saved state and take their buttons from the game's own frame
 in same.py, so frame 500 of one ROM is the same moment of the game as frame 500 of the
 other, and their work can be set side by side. A frame's work is given as a share of a
 video frame (262 lines); over 100% is a late frame. --out writes "frame work-in-lines" (and
-the second ROM's) for every frame.
+the second ROM's) for every frame of game either ROM played, with - where one of them has
+no figure: each ROM plays for the same length of real time, so the one with fewer late
+frames gets further into the game.
 """
 import argparse
 import os
@@ -145,8 +147,8 @@ def main():
         os.remove(rom_b)
     if a.out:
         with open(a.out, 'w') as f:
-            for frame in sorted(work_a):
-                f.write(f'{frame} {work_a[frame]}' + (f' {work_b.get(frame, "")}' if work_b else '') + '\n')
+            for frame in sorted(set(work_a) | set(work_b or ())):
+                f.write(f'{frame} {work_a.get(frame, "-")}' + (f' {work_b.get(frame, "-")}' if work_b else '') + '\n')
     os.remove(rom_a)
     os.remove(state)
 

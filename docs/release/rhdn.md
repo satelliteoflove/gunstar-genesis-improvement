@@ -28,7 +28,7 @@ What it changes:
 - Much less slowdown with two players. It was measured with test scripts that play the same way
   every time, with two players both holding fire with the flame weapon, which is about the
   hardest thing you can ask of the game. Across the whole game, 6.7% of the original's frames
-  ran late, and 0.15% do with the patch. The space shooter stage went from 17.4% to 0.1%, the
+  ran late, and 0.18% do with the patch. The space shooter stage went from 17.4% to 0.3%, the
   airship from 9.1% to 0.2%, and the jungle from 8.8% to 0.1%.
 - The slowdown came in patches, and the worst of them were boss fights. Counting late frames
   out of the 3,600 in a minute: the space shooter's hangars went from 1,056 to 2, the boss rush
@@ -86,7 +86,7 @@ they save between a seventh and a quarter of the work in a frame.
 
 It was measured with test scripts that play the same way every time, with two players both
 holding fire with the flame weapon. Across the whole game, 6.7% of the original's frames ran
-late, and 0.15% do with the patch. The slowdown came in patches, though, and the worst were
+late, and 0.18% do with the patch. The slowdown came in patches, though, and the worst were
 much worse than that. In the original's space shooter stage, 17.4% of the frames were late, and
 in the fight with its boss more than half were. Counting late frames out of the 3,600 in a
 minute, the boss rush went from 851 to 1 and the last boss from 806 to 6. The space shooter's

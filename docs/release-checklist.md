@@ -47,7 +47,10 @@ its frames late with one flame player and 6.7% with two
      half minutes: a title card, six fights on the original and on 1.1 side by side, and an
      end card. The cards' wording is a draft for Chris to edit (it's at the top of the script);
    - the release date in the readme: not set.
-4. **`README.md`.** Its figures and chart are the 1.1 build's (2026-11-29).
+4. **`README.md`.** Its figures and chart are the 1.1 build's (2026-11-29). The whole-game
+   and stage percentages, here and in the release texts, count every frame of game each ROM
+   plays in its minute (0.18% late with the patch, and 0.3% in the space shooter stage);
+   an earlier count of only the frames both ROMs reached gave 0.15% and 0.1%.
 5. **Merge into `main`.** Done 2026-11-29 at Chris's word, for 1.0 and again for 1.1.
 
 ## Chris's decisions

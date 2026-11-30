@@ -8,7 +8,7 @@ slows down, so the patch is mostly an improvement for two.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">
-  <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 50% to 80%, and 0.15% run past 100%.">
+  <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 50% to 80%, and 0.18% run past 100%.">
 </picture>
 
 The game does a frame's work (reading the controllers, moving everything, building the
@@ -17,12 +17,13 @@ than that is late: the old picture stays up for a second video frame, and the ga
 that much slower. That's all the slowdown is. The chart is a minute of play from the start
 of each of the game's 66 sections, every stretch of every stage and every boss, with two
 players both holding fire with flame, which is about the hardest thing you can ask of the
-game. It compares the same 222,000 frames of game in the original and with the patch. In
-the original, 6.7% of them were late; with the patch, 0.15% are, and the usual frame has a
-third of a video frame to spare.
+game. Each game plays for the same minute, and every frame it plays is counted: 222,000
+frames of game for the original and 236,000 with the patch, which gets further because it
+loses fewer. In the original, 6.7% of them were late; with the patch, 0.18% are, and the
+usual frame has a third of a video frame to spare.
 
 The slowdown isn't spread evenly, so the averages hide how bad the worst places were. In
-the original's fight with the space shooter's boss, more than half of those frames were
+the original's fight with the space shooter's boss, more than half of the frames were
 late. It is also mostly a two-player problem. The same test with one player using flame
 has 0.6% of the original's frames late and 0.03% of the patched game's, and the original
 only slows down much in a handful of places.

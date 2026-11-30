@@ -27,7 +27,8 @@ def heaviest(path, window=60):
     work = {}
     for line in open(path):
         fields = line.split()
-        work[int(fields[0])] = int(fields[1])
+        if fields[1] != '-':                       # a frame only the patched ROM reached
+            work[int(fields[0])] = int(fields[1])
     frames = sorted(work)
     best, at = -1, frames[0]
     for i in range(0, len(frames) - window):
