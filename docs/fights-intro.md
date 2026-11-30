@@ -1,5 +1,5 @@
-The earlier measurements used bots that hold fire and move at random. They don't aim at a
-boss or get out of the way of what it throws, so they don't put on the screen what a real
+The earlier measurements used bots that hold right and fire and jump now and then. They
+don't aim at a boss or get out of the way of what it throws, so they don't put on the screen what a real
 fight does. These figures come from a pilot that does both (`tools/harness/pilot.py`).
 
 **How the pilot plays.** Eight times a second it saves the emulator's state, tries each

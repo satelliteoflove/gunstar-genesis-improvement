@@ -92,8 +92,8 @@ in the fight with its boss more than half were. Counting late frames out of the 
 minute, the boss rush went from 851 to 1 and the last boss from 806 to 6. The space shooter's
 boss has the most slowdown left with flame: it went from 1,214 to 116.
 
-Those scripts only hold fire and move at random, so the boss fights were also measured the way
-they're meant to be played. A second kind of script fought each of the game's 27 boss and
+Those scripts only hold right and fire and jump now and then, so the boss fights were also
+measured the way they're meant to be played. A second kind of script fought each of the game's 27 boss and
 mid-boss fights like a player would, aiming at the boss and getting out of the way of its
 attacks, with no cheats. With two players each holding two flame weapons, the heaviest setup
 there is, 10.8% of the frames in those fights ran late in the original, and 0.7% do with the
@@ -162,7 +162,8 @@ That last one is the fight with the most slowdown left, if both players use flam
 Nothing big is left in it to fix; the time is spread thin across everything the game does
 there.
 
-Those scripts just hold fire and move around at random, which isn't how anybody plays a boss.
+Those scripts just hold right and fire and jump now and then, which isn't how anybody plays a
+boss.
 So there's a second kind of script that fights each boss properly, aiming at it and dodging
 what it throws, with no cheats. Across the game's 27 boss and mid-boss fights, with two players
 each holding two flame weapons (the heaviest setup there is), 10.8% of the frames ran late in

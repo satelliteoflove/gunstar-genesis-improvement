@@ -1,7 +1,7 @@
 # Every fight, played properly: the original and the two versions of the patch
 
-The earlier measurements used bots that hold fire and move at random. They don't aim at a
-boss or get out of the way of what it throws, so they don't put on the screen what a real
+The earlier measurements used bots that hold right and fire and jump now and then. They
+don't aim at a boss or get out of the way of what it throws, so they don't put on the screen what a real
 fight does. These figures come from a pilot that does both (`tools/harness/pilot.py`).
 
 **How the pilot plays.** Eight times a second it saves the emulator's state, tries each
@@ -16,7 +16,7 @@ is never topped up. What comes out is a list of the buttons pressed on each fram
 
 **How the ROMs are compared.** That list is played back on the original, on version 1.0
 of the patch (its first thirteen changes, never released) and on version 1.1 (all
-twenty-one), each from the same saved state
+twenty-two), each from the same saved state
 (`tools/harness/fights.py`). The players' and the objects' memory is compared on every
 frame of game, and all three play the same game in every fight below. While the game is
 loading graphics in the background the test holds it still, as `same.py` does, so that a

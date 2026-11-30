@@ -28,8 +28,8 @@ late. It is also mostly a two-player problem. The same test with one player usin
 has 0.6% of the original's frames late and 0.03% of the patched game's, and the original
 only slows down much in a handful of places.
 
-Those figures come from test scripts that hold fire and move at random. `docs/fights.md`
-has the game's 27 boss and mid-boss fights played the way a player would play them, by a
+Those figures come from test scripts that hold right and fire and jump now and then.
+`docs/fights.md` has the game's 27 boss and mid-boss fights played the way a player would play them, by a
 script that aims and dodges, on the original and on the patch: with two players each
 holding two flame weapons, 10.8% of the frames in those fights were late in the original
 and 0.7% are with the patch. What's left is short bursts, about a second at a time, when

@@ -61,13 +61,13 @@ Performance, two players
   is at or near full speed: two players with chaser lost 774 frames a
   minute there in the original, and lose 7 now.
 
-  The test scripts above hold fire and move at random. A second kind of
-  script fought each of the game's 27 boss and mid-boss fights the way a
-  player would, aiming at the boss and getting out of the way of its
+  The test scripts above hold right and fire, and jump now and then. A second
+  kind of script fought each of the game's 27 boss and mid-boss fights the way
+  a player would, aiming at the boss and getting out of the way of its
   attacks, with no cheats. With two players each holding two flame weapons,
-  the heaviest setup there is, 10.8% of the frames in those fights ran late
-  in the original and 0.7% do with the patch. What is left comes in short
-  bursts, about a second at a time, when something big blows up.
+  the heaviest setup there is, 10.8% of the frames in those fights ran late in
+  the original and 0.7% do with the patch. What is left comes in short bursts,
+  about a second at a time, when something big blows up.
 
 Performance, one player
 
