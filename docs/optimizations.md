@@ -737,12 +737,22 @@ older table further down, because a fight's saved state isn't made the same way 
 
 (The two not measured: the harness couldn't start those runs at the shooter's boss.)
 
-The whole game frame by frame (`tools/frame_times.py`, the same frames of game on both
-ROMs, a minute from the start of each of the 66 sections). Two players with flame:
-221,854 frames, 6.71% late in the original, 0.55% with 1.0 and 0.15% with 1.1; the
-middle frame takes 81% of a video frame in the original and 67% with 1.1. One player
-with flame: 235,573 frames, 0.60%, 0.09% and 0.03% (67% and 56%). The README's chart is
-drawn from the two-player figures.
+The whole game frame by frame (`tools/frame_times.py`, a minute of real time from the
+start of each of the 66 sections, every frame of game each ROM plays in its minute
+counted). Two players with flame: the original gets through 221,854 frames of game with
+6.71% of them late, 1.0 through 235,277 with 0.64% late, and 1.1 through 236,377 with
+0.18% late (418 frames); the middle frame takes 81% of a video frame in the original and
+68% with 1.1. One player with flame: 235,573 frames and 0.60% late in the original, 0.09%
+with 1.0 and 0.03% with 1.1 (73 frames; the middle frame 67% and 56%). The README's chart
+is drawn from the two-player figures.
+
+Until 2026-11-29 these figures compared only the frames of game both ROMs reached, which
+gave 0.55% for 1.0 and 0.15% for 1.1 with two players. That left out what the patched game
+goes on to play in its minute, and at the space shooter's boss that is a third of the
+minute and the heavier part of the fight: 36 late frames counted that way, 116 in the
+whole minute. The stage's figure was 0.13% against the 0.34% it is now, and the release
+texts had it beside the boss's 116 late frames a minute, which didn't fit. No other
+stage's figure moved by more than 0.02%, and the one-player figures didn't move.
 
 The fights played properly (`docs/fights.md`), 27 of them, flame and flame: with two
 players 10.8% of video frames late in the original, 2.5% with 1.0 and 0.7% with 1.1;
@@ -893,7 +903,8 @@ to 250) would shift when sampled sounds are fed by a little.
 **The whole game again, with all twenty** (2026-11-29, `tools/frame_times.py` with flame
 and flame; `docs/data/frame-times-2p-flame+flame-new.json` and the one-player file). A
 minute of the bots in each of the 66 sections: with two players 13.6% of the original's
-frames of game were late and 0.44% of the new build's; with one player 1.2% and 0.05%.
+frames of game were late and 0.44% of the new build's; with one player 1.2% and 0.05%
+(counted over the frames of game both ROMs reached, as `frame_times.py` did then).
 With one player no section has as many as 1% of its frames late. With two, twelve
 sections do, and all of them come in bursts of a few seconds:
 

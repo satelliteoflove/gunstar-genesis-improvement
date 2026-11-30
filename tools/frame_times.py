@@ -9,6 +9,13 @@ Runs tools/harness/work.py from the start of each of the 66 sections sections.py
 The time from a frame's vertical blank to the end of its work is known to within a
 scanline, on BlastEm.
 
+Each ROM plays for the same minute of real time, and every frame of game it plays in that
+minute is counted. A ROM with fewer late frames gets further into the game in its minute,
+so the patched ROM's count has more frames in it than the original's. (Until 2026-11-29
+only the frames of game both ROMs reached were counted, which left out what the patched
+game goes on to play: at the space shooter's boss that was a third of its minute, and the
+heavier part of the fight.)
+
 Writes docs/data/frame-times-NAME.json: for each of the two, how many frames took each
 number of scanlines (262 is one video frame; more is a late frame), all sections together
 and section by section. tools/readme_chart.py draws the README's chart from it. The
@@ -64,6 +71,8 @@ def main():
             for line in open(path):
                 fields = line.split()
                 for i, value in enumerate(fields[1:3]):
+                    if value == '-':
+                        continue
                     for counts in (total[i], here[i]):
                         counts[int(value)] = counts.get(int(value), 0) + 1
             by_section[f'{stage}-{section:02d}'] = {'original': here[0], 'patched': here[1]}
@@ -71,7 +80,8 @@ def main():
             late = [sum(c for v, c in h.items() if v > 262) for h in here]
             print(f'stage {stage} section {section}: {n[0]} frames, late {late[0]}; patched {n[1]}, late {late[1]}')
     data = {'what': f'{a.players} player{"s" if a.players > 1 else ""}, {a.weapon}, holding {a.style} and fire: a minute '
-                    f'from the start of each of {len(places)} sections; scanlines from vertical blank to the end of '
+                    f'of real time from the start of each of {len(places)} sections, each ROM counted over all the '
+                    f'frames of game it played; scanlines from vertical blank to the end of '
                     f"a frame's work (262 is one video frame), and how many frames took that long",
             'original': total[0], 'patched': total[1], 'sections': by_section}
     path = os.path.join(ROOT, 'docs', 'data', f'frame-times-{name}.json')

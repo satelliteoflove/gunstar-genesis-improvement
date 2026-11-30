@@ -74,7 +74,7 @@ OUTRO = ('Gunstar Heroes (Genesis) Improvement Patch',
           "It makes the game's own code do the same work in less time,",
           'so the game slows down far less often with two players.',
           'Late frames across the whole game, two players with flame:',
-          '6.7% in the original, 0.15% with the patch.',
+          '6.7% in the original, 0.18% with the patch.',
           "How the game plays isn't changed."],
          ['Each fight was played by a script, with no cheats and the same button presses in both games.',
           'Two players, each with two flame weapons. Sound: the patched game.'])

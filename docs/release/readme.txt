@@ -30,8 +30,9 @@ Performance, two players
   The figures below are the share of frames that ran late, with two players
   both holding fire with the flame weapon, which is about the hardest thing
   you can ask of the game. They were measured with test scripts that play
-  the same way every time: a minute from the start of every part of each
-  stage, bosses included, and the same frames of game compared.
+  the same way every time. Each game was played for a minute from the start
+  of every part of each stage, bosses included, with the same button
+  presses.
 
                                  Original    Patched
     Stage 1 (jungle)                8.8%       0.1%
@@ -39,9 +40,9 @@ Performance, two players
     Stage 3 (airship)               9.1%       0.2%
     Stage 4 (dice palace)           0.9%       under 0.1%
     Stage 5 (Empire's base)         5.3%       0.3%
-    Stage 6 (space shooter)        17.4%       0.1%
+    Stage 6 (space shooter)        17.4%       0.3%
     Stage 7 (final battle)          6.1%       0.3%
-    The whole game                  6.7%       0.15%
+    The whole game                  6.7%       0.18%
 
   The slowdown comes in patches, so a stage's figure hides how bad its worst
   places were. These are the worst of them, as late frames out of the 3,600
