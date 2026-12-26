@@ -68,9 +68,6 @@ repository went public the same day.
   screenshots are in `scratch/rhdn/`, with the title retaken to show the version mark.
 - **The video.** `tools/harness/reel.py` writes `scratch/video/gunstar-reel.mp4`, if
   Chris wants it for the page.
-- **The release readme's "we".** `docs/release/readme.txt` still says "where we couldn't
-  optimize further" about the blue winged form. The RHDN texts no longer use "we".
-  Changing it means uploading the readme to the release again.
 
 ## For a later version
 
