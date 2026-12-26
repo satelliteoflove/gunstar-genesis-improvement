@@ -45,7 +45,9 @@ one of which (a sound glitch) the patch fixes.
 
 The patched ROM is 1,179,648 bytes; the original has only about 2.6 KB free, and the new
 code is about 24 KB. This is version 1.1 of the patch: twenty-two changes to the game's
-code and one bug fix. `docs/release/` has the release's readme.
+code, one bug fix, and a line on the title screen with the patch's version. The patch
+itself, a BPS file, is on the [releases page](https://github.com/satelliteoflove/gunstar-genesis-improvement/releases),
+and `docs/release/` has its readme.
 
 ## The ROM
 
