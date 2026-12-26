@@ -194,11 +194,12 @@ CREDITS
 VERSION HISTORY
 ---------------
 
-  1.1 (date to be set at release)  First public release. Nine more
+  1.1 (2026-12-25)  First public release. Nine more
       changes to the game's code, found by profiling boss fights played
       properly: sprites, collisions, the status bars, the flame weapon,
       the sound driver, the ground tests and the boss rush's sphere
       chain. About a quarter as many late frames as 1.0 with two players.
+      The patch's version is shown on the title screen.
 
   1.0  Thirteen changes to the game's code and the sound fix. Not
       released.
