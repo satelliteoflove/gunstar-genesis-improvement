@@ -33,7 +33,9 @@ its frames late with one flame player and 6.7% with two
 2. **Patchers.** Flips (built from its source, commit ff216a7, `~/.local/bin/flips`)
    applies the 1.1 BPS to the original and gives the tested ROM byte for byte (CRC32
    127AF503), and it refuses a ROM that isn't the original. Checked 2026-11-29. Rom
-   Patcher JS still has to be tried by hand in a browser.
+   Patcher JS (commit 4f17297) does the same through its library, the code its web page
+   runs, with the ROM check on (2026-12-25). Its command-line wrapper's `-v` never
+   reaches the library, so the command line patches any ROM without checking.
 3. **Release notes and package.**
    - the readme: `docs/release/readme.txt`, with the 1.1 build's figures and hashes. If
      the ROM changes, update them;
