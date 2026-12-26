@@ -19,7 +19,9 @@ The comparison video went up on YouTube on 2026-12-26: https://youtu.be/p10LTjgV
 the reel from `tools/harness/reel.py` (six fights, the original and 1.1 side by side), and
 the README, the RHDN texts and the GitHub release's notes link to it.
 
-On RHDN, the hack page was submitted and approved on 2026-12-26:
+On RHDN, the Personal Projects forum post went up first, on 2026-12-26, with its
+formatting redone by Chris in the forum's BBCode. The hack page was submitted and approved
+the same day:
 https://www.romhacking.net/hacks/10841/. The news post was submitted the same day and was
 waiting for review. The texts as posted are in `docs/release/rhdn.md`; the copies in
 the forum's BBCode, one line to a paragraph, are in `scratch/rhdn/`.
