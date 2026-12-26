@@ -15,6 +15,15 @@ release is the same file, byte for byte, as the one built locally. The patched R
 1,179,648 bytes, CRC32 D33AE531, SHA-1 B5D9AFA2AFAD267031ABABBAA9281FB229E64659. The
 repository went public the same day.
 
+The comparison video went up on YouTube on 2026-12-26: https://youtu.be/p10LTjgVOiA. It's
+the reel from `tools/harness/reel.py` (six fights, the original and 1.1 side by side), and
+the README, the RHDN texts and the GitHub release's notes link to it.
+
+On RHDN, the hack page was submitted and approved on 2026-12-26:
+https://www.romhacking.net/hacks/10841/. The news post was submitted the same day and was
+waiting for review. The texts as posted are in `docs/release/rhdn.md`; the copies in
+the forum's BBCode, one line to a paragraph, are in `scratch/rhdn/`.
+
 ## What was checked
 
 - **By script, on the 1.1 build without the version mark** (CRC32 127AF503):
@@ -63,11 +72,7 @@ repository went public the same day.
 
 ## Still to do
 
-- **RHDN.** Chris submits it himself. The texts are in `docs/release/rhdn.md`: the hack
-  page and news in the third person, and the forum post in his own voice. The
-  screenshots are in `scratch/rhdn/`, with the title retaken to show the version mark.
-- **The video.** `tools/harness/reel.py` writes `scratch/video/gunstar-reel.mp4`, if
-  Chris wants it for the page.
+- **The RHDN news post:** check that it was approved.
 
 ## For a later version
 
