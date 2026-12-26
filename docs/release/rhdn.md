@@ -135,8 +135,8 @@ twenty-two smaller ones. Some examples of what was slow:
   writes are slow
 - the space shooter's star field got moved one line at a time, 200 lines a frame
 
-We also fixed one bug in the original, where a note in the music or a sound effect would go
-flat for a moment right as a sampled sound finished.
+The patch also fixes one bug in the original, where a note in the music or a sound effect
+would go flat for a moment right as a sampled sound finished.
 
 Below are some numbers, just because I think they help put the improvement into
 perspective. These are late frames out of the 3,600 in a minute, with two players both
@@ -150,7 +150,7 @@ The last boss: 806 and 6
 The space shooter's boss: 1,214 and 116
 
 That last one has the most slowdown left. When the boss is in its blue winged form, it's one
-of the few remaining places where we couldn't optimize further to get 100% on-time frames,
+of the few remaining places where I couldn't optimize further to get 100% on-time frames,
 so with two players using flame it still slows down briefly there. There are also some
 short bursts of slowness with two players when something big blows up, and honestly I
 think that's a nice effect in situations like that, so I left them alone.
