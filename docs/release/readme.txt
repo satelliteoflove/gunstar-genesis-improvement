@@ -117,7 +117,8 @@ WHAT IT DOESN'T CHANGE
     the original and the patched game side by side with the same button
     presses and comparing the game's memory after every frame: 330 runs of
     a minute each, covering every part of every stage and every boss.
-  - The graphics, music and sounds are the game's own.
+  - The graphics, music and sounds are the game's own, apart from a line on
+    the title screen with the patch's version.
   - The difficulty settings, the weapons and the two shot types.
 
 
@@ -144,8 +145,8 @@ REQUIRED ROM
 
   After patching:
   Size:    1,179,648 bytes
-  CRC32:   127AF503
-  SHA-1:   B70171E241BEB0CCF3B5F32F87F44706534504F2
+  CRC32:   D33AE531
+  SHA-1:   B5D9AFA2AFAD267031ABABBAA9281FB229E64659
 
 
 HOW TO APPLY
