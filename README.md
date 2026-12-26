@@ -6,6 +6,9 @@ project optimizes the game's code for performance, routine by routine.
 Nothing about how the game plays is changed. With one player the original rarely slows down,
 so the patch is mostly an improvement for two.
 
+[A video](https://youtu.be/p10LTjgVOiA) shows six of the heaviest fights, with the original and the patched game
+side by side and the frame rate under each.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">
   <img src="docs/img/frame-times-light.svg" width="760" alt="Chart: the share of frames by how long their work takes, across the whole game with two players using flame. The original's frames are most often 80% to 95% of a video frame, and 6.7% of them run past 100%. The patched game's are most often 50% to 80%, and 0.18% run past 100%.">
