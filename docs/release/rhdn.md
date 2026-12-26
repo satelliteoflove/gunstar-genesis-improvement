@@ -1,132 +1,116 @@
 # RHDN texts: drafts
 
 Three texts for the release: the hack page's description, the news post, and the Personal
-Projects forum post. They are drafts for Chris to edit, with the figures of version 1.1. The first two are in the third
-person, as the Immortal's were. The screenshots are listed at the end.
+Projects forum post. They are drafts for Chris to edit, with the figures of version 1.1.
+The first two are in the third person, as the Immortal's were. The forum doesn't render
+Markdown, so the forum post is plain text. The screenshots are listed at the end.
 
 ## Hack page description
 
-Gunstar Heroes puts more on the screen than most Genesis games, and with two players the
-console can't always keep up with it. The game is meant to update 60 times a second. When a
-frame's work takes too long, that frame is shown twice and everything slows down. Playing alone
-you'll rarely see it. With two players it happens through much of the game, most of all with
-the flame weapon, and in the worst boss fights half of the frames ran late.
+Gunstar Heroes slows down when there's a lot on the screen, mostly in two-player games and
+most of all with the flame weapon. This patch makes the game's own code do the same work in
+less time, so it slows down far less often. How the game plays isn't changed.
 
-This patch makes the game's own code do the same work in less time. It is mostly an improvement
-for two-player games: with one player the original only slows down in a few places, and while
-the patch takes most of that away too, you may not notice the difference. It doesn't change how
-the game plays: enemies, weapons, damage, stages and bosses are all as they were. Because it
-now runs at full speed where it used to slow down, busy scenes are faster than you may
-remember, and harder for it.
+What's been improved:
+
+- The scrolling background is only rebuilt and sent to the video chip when a new row or
+  column comes into view, not on every frame the camera moves.
+- The sound driver no longer writes values to the sound chip that it already holds, and
+  each piece of music takes less time to play.
+- The space shooter's star field and scroll lines are updated eight lines at a time
+  instead of one.
+- The flame weapon: its segments, its animation and its firing.
+- Sprites: the list of things to draw, the sprite layers, the sprite writer, and the
+  players' sprites and the graphics sent for them.
+- Moving objects, keeping track of objects and shots, collisions, and the check for
+  whether something is standing on the ground.
+- The status bars, and the reading of the controllers.
+- Some bosses' own code: Pinky Roader, the space shooter's boss and the core in the boss
+  rush room.
+- One bug in the original's sound: now and then a note would go flat for a moment when a
+  sampled sound, such as a voice or an explosion, finished playing.
+
+Results, measured by test scripts with two players both holding fire with flame:
+
+- Across the whole game, 6.7% of the original's frames ran late, and 0.18% do with the
+  patch. The space shooter stage went from 17.4% to 0.3%, the airship from 9.1% to 0.2%,
+  and the jungle from 8.8% to 0.1%.
+- The worst places, as late frames out of the 3,600 in a minute: the space shooter's
+  hangars went from 1,056 to 2, the boss rush from 851 to 1, the last boss from 806 to 6,
+  Pinky Roader from 765 to 5, and the space shooter's boss from 1,214 to 116.
+- A second script fought all 27 boss and mid-boss fights the way a player would, aiming at
+  the boss and dodging, with two players each holding two flame weapons. 10.8% of the
+  frames in those fights ran late in the original, and 0.7% do with the patch.
+- With one player using flame, the original had 0.6% of its frames late across the whole
+  game, and the patch has 0.03%.
+
+Where it still slows down: the space shooter's boss, in its blue winged form, is one of
+the few remaining places where the patch couldn't optimize further to get 100% on-time
+frames. With two players using flame it slows down briefly there. With two players there
+are also short bursts of slowdown, about a second long, when something big blows up.
+
+Since busy scenes now run at full speed, they come at you faster than they used to.
+
+Every change was checked by running the original and the patched game side by side with
+the same button presses and comparing the game's memory after every frame: 330 runs of a
+minute each, covering every part of every stage and every boss. The sound was checked by
+comparing what the two games send the sound chips through every song and sound effect.
+The author played the game through by hand on the patch's first version with one player,
+and played the space shooter's boss and the boss rush on this version with two players.
+
+The patch is made for the original ROM, so it can't be combined with other hacks that
+change the game's code, such as Gunstar Heroes Plus.
+
+The patched ROM is 128 KB bigger than the original, because the original has almost no
+free space. The game checks its whole ROM when it starts, so it takes about a fifth of a
+second longer to show its first screen.
 
 The patch was made with Claude, Anthropic's AI model, which wrote most of the code and the
-testing tools under the author's direction. The author played the game through on the patch's
-first version; the changes made since then were checked by the test scripts.
-
-What it changes:
-
-- Much less slowdown with two players. It was measured with test scripts that play the same way
-  every time, with two players both holding fire with the flame weapon, which is about the
-  hardest thing you can ask of the game. Across the whole game, 6.7% of the original's frames
-  ran late, and 0.18% do with the patch. The space shooter stage went from 17.4% to 0.3%, the
-  airship from 9.1% to 0.2%, and the jungle from 8.8% to 0.1%.
-- The slowdown came in patches, and the worst of them were boss fights. Counting late frames
-  out of the 3,600 in a minute: the space shooter's hangars went from 1,056 to 2, the boss rush
-  from 851 to 1, the last boss from 806 to 6, and Pinky Roader from 765 to 5.
-- The space shooter's boss has the most slowdown left, when both players use flame, or flame
-  together with a second weapon. That fight went from 1,214 late frames a minute to 116. With
-  other weapons it is at or near full speed.
-- The boss fights were also measured the way they're meant to be played. A second kind of
-  script fought each of the game's 27 boss and mid-boss fights like a player would, aiming at
-  the boss and getting out of the way of its attacks, with no cheats. With two players each
-  holding two flame weapons, the heaviest setup there is, 10.8% of the frames in those fights
-  ran late in the original, and 0.7% do with the patch. What is left comes in short bursts,
-  about a second at a time, when something big blows up.
-- With one player, less changes, because there was less to fix. With one player using flame,
-  0.6% of the original's frames ran late across the whole game, and 0.03% do with the patch.
-  The original only slows down much in a few places, such as the waves of enemies in stage 5
-  and the space shooter's boss (255 late frames a minute in the original, 2 with the patch).
-  In a full play-through by hand with one player, on the patch's first version, no slowdown
-  stood out anywhere.
-- One bug in the original's sound is fixed. Now and then a note in the music or a sound effect
-  would go flat for a moment when a sampled sound, such as a voice or an explosion, finished
-  playing. Whether it happened depended on very exact timing, so it came and went.
-
-How it was checked: every change was tested by running the original and the patched game side
-by side with the same button presses and comparing the game's memory after every frame. The
-final patch went through 330 such runs of a minute each, covering every part of every stage
-and every boss with five different sets of weapons, about 1.1 million frames in all. The sound
-was checked separately, by comparing what the two games tell the sound chips through every
-song and sound effect.
-
-The patched ROM is 1,179,648 bytes, 128 KB bigger than the original, because the original has
-almost no free space. The game checks its whole ROM when it starts, so it takes about a fifth
-of a second longer to show its first screen.
-
-Tested in the emulators BlastEm, PicoDrive and Genesis Plus GX. It hasn't been tried on a real
-Genesis or a flash cartridge, or at 50 Hz. The source and notes are at
-https://github.com/satelliteoflove/gunstar-genesis-improvement
+testing tools under the author's direction. Tested in BlastEm, PicoDrive and Genesis Plus
+GX. It hasn't been tried on a real Genesis or a flash cartridge, or at 50 Hz. The source
+and notes are at https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 ## News post
 
-Gunstar Heroes is one of the busiest games on the Genesis, and in a two-player game it has
-always paid for that with slowdown. The game is meant to update 60 times a second, and when a
-frame's work takes too long the whole game slows down for it. Playing alone you'll rarely see
-it. With two players, and most of all with the flame weapon, it happens through much of the
-game. The Gunstar Heroes (Genesis) Improvement Patch goes after that slowdown by making the
-game's own code faster, and it leaves the rest of the game alone.
+Gunstar Heroes has always slowed down when there's a lot on the screen, mostly in
+two-player games and most of all with the flame weapon. The Gunstar Heroes (Genesis)
+Improvement Patch makes the game's own code do the same work in less time, so the game
+slows down far less often. How it plays isn't changed.
 
-There turned out to be no single cause. The game rebuilt the edge of its scrolling background
-and sent it to the video chip on every frame the camera was moving, though a new row or column
-only comes into view every 8 or 16 pixels. The sound driver wrote values to the sound chip that
-the chip already held, and each of those writes is slow. On the space shooter stage it moved
-all 200 lines of the star field one line at a time. Each segment of a flame shot ran as a
-string of calls to small routines. The patch has twenty-two changes of that kind, and together
-they save between a seventh and a quarter of the work in a frame.
+The patch has twenty-two changes to the game's code, and together they save between a
+seventh and a quarter of the work in a frame. Among them: the scrolling background is only
+rebuilt when a new row or column comes into view, the sound driver no longer rewrites
+values the sound chip already holds, the space shooter's star field is updated eight lines
+at a time instead of one, and the flame weapon, the sprites, collisions and several bosses
+take less time. One bug in the original's sound is also fixed, where a note would now and
+then go flat for a moment as a sampled sound finished.
 
-It was measured with test scripts that play the same way every time, with two players both
-holding fire with the flame weapon. Across the whole game, 6.7% of the original's frames ran
-late, and 0.18% do with the patch. The slowdown came in patches, though, and the worst were
-much worse than that. In the original's space shooter stage, 17.4% of the frames were late, and
-in the fight with its boss more than half were. Counting late frames out of the 3,600 in a
-minute, the boss rush went from 851 to 1 and the last boss from 806 to 6. The space shooter's
-boss has the most slowdown left with flame: it went from 1,214 to 116.
+Measured by test scripts with two players both holding fire with flame, 6.7% of the
+original's frames ran late across the whole game, and 0.18% do with the patch. Counting
+late frames out of the 3,600 in a minute, the boss rush went from 851 to 1, the last boss
+from 806 to 6, and the space shooter's boss from 1,214 to 116. In its blue winged form,
+that boss is one of the few remaining places where the patch couldn't optimize further to
+get 100% on-time frames, and with two players using flame it still slows down briefly.
+With one player, the original had 0.6% of its frames late and the patch has 0.03%.
 
-Those scripts only hold right and fire and jump now and then, so the boss fights were also
-measured the way they're meant to be played. A second kind of script fought each of the game's 27 boss and
-mid-boss fights like a player would, aiming at the boss and getting out of the way of its
-attacks, with no cheats. With two players each holding two flame weapons, the heaviest setup
-there is, 10.8% of the frames in those fights ran late in the original, and 0.7% do with the
-patch. What is left comes in short bursts, about a second at a time, when something big blows
-up.
-
-With one player there was much less to fix. The original has 0.6% of its frames late across the
-whole game with one player using flame, and the patched game 0.03%. The author played the whole
-game through with one player on the patch's first version and didn't notice any slowdown, but
-a single player may not notice much of it in the original either, outside a few places.
-
-The game itself isn't changed. Every change was checked by running the original and the patched
-game side by side with the same button presses and comparing the game's memory after every
-frame, 330 runs of a minute each across every stage and boss. One thing does follow from the
-speed, though: scenes that used to slow down now run at full speed, so they come at you faster
-than you may remember.
-
-One bug from the original is fixed along the way. Now and then a note in the music or a sound
-effect would go flat for a moment when a sampled sound finished playing, because of a small
-mistake in how the game's two processors share the sound chip.
+Every change was checked by running the original and the patched game side by side with
+the same button presses and comparing the game's memory after every frame, 330 runs of a
+minute each across every stage and boss. The author played the game through on the
+patch's first version, and played the space shooter's boss and the boss rush on this
+version with two players.
 
 The patch was made with Claude, Anthropic's AI model, which wrote most of the code and the
-testing tools under the author's direction, and the author played the game through on the
-patch's first version. It's been tested in the emulators BlastEm, PicoDrive and Genesis Plus GX, but
-not yet on a real console. The source, the testing tools and a lot of notes on how the game
-works are on GitHub: https://github.com/satelliteoflove/gunstar-genesis-improvement
+testing tools under the author's direction. It's been tested in BlastEm, PicoDrive and
+Genesis Plus GX, but not yet on a real console. The source, the testing tools and a lot of
+notes on how the game works are on GitHub:
+https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 ## Personal Projects forum post
 
 **Gunstar Heroes (Genesis) Improvement Patch**
 
 I've just released a patch for Gunstar Heroes on the Genesis that takes out most of its
-slowdown in two-player games, and I wanted to say a bit about how it went.
+slowdown in two-player games.
 
 I know I'm late to the party, but this game is *fantastic*. It's also very, very difficult...you
 have to get seriously good to beat it properly. The one thing that holds it back is that the
@@ -135,17 +119,23 @@ on it, especially with the flame weapon, and when that happens the whole game sl
 
 I want to be up front that I built this with Claude, Anthropic's AI model. It wrote most of the
 code and the testing tools, working under my direction, and I set the goals and made final
-decisions as needed. I also played the whole game through on the first version of the patch.
+decisions as needed.
 
-The idea was simple: don't change the game at all, just make its code get the same work done in
-less time. That meant reading a lot of the game's code and measuring where each frame's time
-went. There was no one big thing. The game rebuilt the edge of the scrolling background and
-sent it to the video chip on every frame the camera moved, when a new row or column only comes
-into view every 8 or 16 pixels. The sound driver kept writing values to the sound chip that the
-chip already had, and every one of those writes is slow. The space shooter stage moved its star
-field one line at a time, 200 lines a frame. Flame shots ran through a string of little
-routines for every segment. There are twenty-two changes like that in the patch, and together
-they save between a seventh and a quarter of each frame's work.
+The idea was to not change the game at all, just make its code get the same work done in less
+time. There was no one big thing, so the patch is twenty-two smaller changes. Here's what got
+faster:
+
+- the scrolling background, which was rebuilt on every frame the camera moved instead of only
+  when a new row or column came into view
+- the sound driver, which kept writing values to the sound chip that it already had
+- the space shooter's star field, which was moved one line at a time, 200 lines a frame
+- the flame weapon
+- sprites, moving objects, collisions and the status bars
+- some bosses' own code, like Pinky Roader, the space shooter's boss and the boss rush
+
+Together those save between a seventh and a quarter of each frame's work. We also fixed one
+bug in the original, where a note in the music or a sound effect would go flat for a moment
+right as a sampled sound finished.
 
 Below are some numbers, just because I think they help put the improvement into perspective.
 These are frames that ran late out of the 3,600 in a minute, with two players both holding fire
@@ -158,42 +148,37 @@ The boss rush: 851 and 1
 The last boss: 806 and 6
 The space shooter's boss: 1,214 and 116
 
-That last one is the fight with the most slowdown left, if both players use flame.
-Nothing big is left in it to fix; the time is spread thin across everything the game does
-there.
+That last one is the fight with the most slowdown left. When the boss is in its blue winged
+form, it's one of the few remaining places where we couldn't optimize further to get 100%
+on-time frames, so with two players using flame it still slows down briefly there.
 
-Those scripts just hold right and fire and jump now and then, which isn't how anybody plays a
-boss.
-So there's a second kind of script that fights each boss properly, aiming at it and dodging
-what it throws, with no cheats. Across the game's 27 boss and mid-boss fights, with two players
-each holding two flame weapons (the heaviest setup there is), 10.8% of the frames ran late in
-the original and 0.7% do with the patch. What's left is mostly a second or so of slowdown when
-something big blows up, and honestly I think that's a nice effect in a spot like that.
+There's also a second kind of script that fights each boss properly, aiming at it and dodging
+what it throws. Across the game's 27 boss and mid-boss fights, with two players each holding
+two flame weapons, 10.8% of the frames ran late in the original and 0.7% do with the patch.
+What's left is mostly a second or so of slowdown when something big blows up, and honestly I
+think that's a nice effect in a spot like that.
 
-One thing the testing made clear is that this is mostly a two-player patch. With one player
-using flame, the original only slows down much in a few places, like the waves of enemies in
-stage 5 and the space shooter's boss. Across the whole game it's 0.6% of the frames with one
-player and 6.7% with two. I played it through with one player, in BlastEm, and didn't notice
-any slowdown, but if you only ever play alone, I'm not sure how much of a difference you'll
-see. If you play it with a friend, you should.
+This is mostly a two-player patch. With one player using flame, the original only slows down
+much in a few places, like the waves of enemies in stage 5 and the space shooter's boss. Across
+the whole game it's 0.6% of the frames with one player and 6.7% with two.
 
 Since the whole point was to leave the game alone, most of the work went into proving that.
 Every change was checked by running the original and the patched game side by side with the
-same button presses and comparing the game's memory after every frame. The finished patch went
-through 330 of those runs, a minute each, from every part of every stage and every boss, about
-1.1 million frames. The one thing that does change is a consequence of the speed: scenes that
-used to slow down now run at full speed, so they're harder than they were.
+same button presses and comparing the game's memory after every frame, 330 runs of a minute
+each, from every part of every stage and every boss. The one thing that does change is that
+scenes that used to slow down now run at full speed, so they're harder than they were.
 
-We did fix one bug in the original. Every so often a note in the music or a sound effect would
-go flat for a moment right as a sampled sound finished. The game's two processors share the
-sound chip, and there was one spot where they could step on each other.
+I played the whole game through on the first version of the patch with one player and a
+vitality cheat, and played the space shooter's boss and the boss rush on this version with two
+players. It's been tested in BlastEm, PicoDrive and Genesis Plus GX. I haven't been able to try
+it on real hardware, so if anyone runs it on a console or a flash cart, or just plays it
+through with a friend, I'd really like to hear how it goes.
 
-I should say that I played it through with a vitality cheat on, since I was testing the patch
-and not my own skill. It's been tested in BlastEm, PicoDrive and Genesis Plus GX. I haven't been
-able to try it on real hardware, and I haven't played it two-player by hand, so if anyone runs
-it on a console or a flash cart, or just plays it through with a friend, I'd really like to
-hear how it goes. The source, the testing tools and a lot of notes on how the game works are on
-GitHub: https://github.com/satelliteoflove/gunstar-genesis-improvement
+It's made for the original ROM, so it won't work together with other hacks like Gunstar Heroes
+Plus.
+
+The source, the testing tools and a lot of notes on how the game works are on GitHub:
+https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 If you run into anything odd, feel free to post here or open an issue there.
 

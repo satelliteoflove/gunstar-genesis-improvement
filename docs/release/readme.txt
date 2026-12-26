@@ -22,6 +22,26 @@ It doesn't change how the game plays. Enemies, weapons, damage, the stages
 and the bosses are all as they were.
 
 
+WHAT'S BEEN IMPROVED
+--------------------
+
+  - The scrolling background is only rebuilt and sent to the video chip when
+    a new row or column comes into view, not on every frame the camera moves.
+  - The sound driver no longer writes values to the sound chip that it
+    already holds, and each piece of music takes less time to play.
+  - The space shooter's star field and scroll lines are updated eight lines
+    at a time instead of one.
+  - The flame weapon: its segments, its animation and its firing.
+  - Sprites: the list of things to draw, the sprite layers, the sprite
+    writer, and the players' sprites and the graphics sent for them.
+  - Moving objects, keeping track of objects and shots, collisions, and the
+    check for whether something is standing on the ground.
+  - The status bars, and the reading of the controllers.
+  - Some bosses' own code: Pinky Roader, the space shooter's boss and the
+    core in the boss rush room.
+  - A sound bug (below).
+
+
 WHAT THE PATCH CHANGES
 ----------------------
 
@@ -57,7 +77,10 @@ Performance, two players
     The last boss                           806          6
 
   The space shooter's boss has the most slowdown left, when both players
-  use flame, or flame together with a second weapon. With other weapons it
+  use flame, or flame together with a second weapon. In its blue winged
+  form, it's one of the few remaining places where we couldn't optimize
+  further to get 100% on-time frames, and it still slows down briefly
+  there. With other weapons it
   is at or near full speed: two players with chaser lost 774 frames a
   minute there in the original, and lose 7 now.
 
@@ -74,9 +97,7 @@ Performance, one player
   With one player using flame, 0.6% of the original's frames ran late across
   the whole game, and 0.03% do with the patch. The original only slows down
   much in a few places: the waves of enemies in stage 5, and the space
-  shooter's boss, where 255 frames a minute were late and 2 are now. In a
-  full play-through by hand with one player, on version 1.0 of the patch, no
-  slowdown stood out anywhere.
+  shooter's boss, where 255 frames a minute were late and 2 are now.
 
   Because the game now runs at full speed where it used to slow down, busy
   scenes move faster than you may remember, and they're harder for it.
@@ -136,15 +157,17 @@ HOW TO APPLY
   them the right ROM.
 
   Keep a copy of your original ROM. The patch is applied to the original, not
-  to an already patched copy.
+  to an already patched copy. That also means it can't be combined with other
+  hacks that change the game's code, such as Gunstar Heroes Plus.
 
 
 EMULATORS AND HARDWARE
 ----------------------
 
   The patch has been tested in BlastEm, PicoDrive and Genesis Plus GX. The
-  play-through by hand was in BlastEm, on version 1.0; what 1.1 adds was
-  checked by the test scripts. It hasn't been tried on a real console or a
+  game was played through by hand in BlastEm with one player on version
+  1.0, and the space shooter's boss and the boss rush were played by hand
+  on 1.1 with two players. It hasn't been tried on a real console or a
   flash cartridge, and it hasn't been tried at 50 Hz (PAL).
 
   Game Genie codes for the original may not work with the patched game,
