@@ -1,9 +1,9 @@
 # RHDN texts: drafts
 
 Three texts for the release: the hack page's description, the news post, and the Personal
-Projects forum post. They are drafts for Chris to edit, with the figures of version 1.1.
-The first two are in the third person, as the Immortal's were. The forum doesn't render
-Markdown, so the forum post is plain text. The screenshots are listed at the end.
+Projects forum post, with the figures of version 1.1. The first two are in the third
+person, as the Immortal's were; the forum post is in Chris's own voice. The screenshots are
+listed at the end.
 
 ## Hack page description
 
@@ -49,7 +49,8 @@ the few remaining places where the patch couldn't optimize further to get 100% o
 frames. With two players using flame it slows down briefly there. With two players there
 are also short bursts of slowdown, about a second long, when something big blows up.
 
-Since busy scenes now run at full speed, they come at you faster than they used to.
+Since busy scenes now run at full speed, they come at you faster than they used to. The
+patch's version is shown on the title screen, under the copyright line.
 
 Every change was checked by running the original and the patched game side by side with
 the same button presses and comparing the game's memory after every frame: 330 runs of a
@@ -83,7 +84,8 @@ rebuilt when a new row or column comes into view, the sound driver no longer rew
 values the sound chip already holds, the space shooter's star field is updated eight lines
 at a time instead of one, and the flame weapon, the sprites, collisions and several bosses
 take less time. One bug in the original's sound is also fixed, where a note would now and
-then go flat for a moment as a sampled sound finished.
+then go flat for a moment as a sampled sound finished. Apart from a line on the title
+screen with the patch's version, the graphics, music and sound are the game's own.
 
 Measured by test scripts with two players both holding fire with flame, 6.7% of the
 original's frames ran late across the whole game, and 0.18% do with the patch. Counting
@@ -107,39 +109,38 @@ https://github.com/satelliteoflove/gunstar-genesis-improvement
 
 ## Personal Projects forum post
 
-**Gunstar Heroes (Genesis) Improvement Patch**
+Plain text: the forum doesn't render Markdown.
 
-I've just released a patch for Gunstar Heroes on the Genesis that takes out most of its
-slowdown in two-player games.
+Gunstar Heroes (Genesis) Improvement Patch
 
-I know I'm late to the party, but this game is *fantastic*. It's also very, very difficult...you
-have to get seriously good to beat it properly. The one thing that holds it back is that the
-Genesis can't always keep up with everything it throws on the screen once there are two players
-on it, especially with the flame weapon, and when that happens the whole game slows down.
+I've just released a patch for Gunstar Heroes on the Genesis that takes out most of the
+slowdown, especially in two-player games.
 
-I want to be up front that I built this with Claude, Anthropic's AI model. It wrote most of the
-code and the testing tools, working under my direction, and I set the goals and made final
-decisions as needed.
+I know I'm late to the party, but this game is *fantastic*. It's an ambitious game by any
+reasoning, and it throws a lot on the screen. The one thing that holds it back is that the
+Genesis can't always keep up once there are two players going, especially with the flame
+weapon, and when that happens the whole game slows down.
 
-The idea was to not change the game at all, just make its code get the same work done in less
-time. There was no one big thing, so the patch is twenty-two smaller changes. Here's what got
-faster:
+I want to be up front that I built this with Claude, Anthropic's AI model. It wrote most of
+the code and the testing tools, working under my direction, and I set the goals and made
+final decisions as needed.
 
-- the scrolling background, which was rebuilt on every frame the camera moved instead of only
-  when a new row or column came into view
-- the sound driver, which kept writing values to the sound chip that it already had
-- the space shooter's star field, which was moved one line at a time, 200 lines a frame
-- the flame weapon
-- sprites, moving objects, collisions and the status bars
-- some bosses' own code, like Pinky Roader, the space shooter's boss and the boss rush
+The patch is utterly "vanilla". There are no gameplay changes at all; it just makes the
+game's own code get the same work done in less time. There wasn't one big fix, so it's
+twenty-two smaller ones. Some examples of what was slow:
 
-Together those save between a seventh and a quarter of each frame's work. We also fixed one
-bug in the original, where a note in the music or a sound effect would go flat for a moment
-right as a sampled sound finished.
+- the scrolling background got rebuilt on every frame the camera moved, instead of only
+  when a new row or column of tiles came into view
+- the sound driver kept writing values to the sound chip that it already had, and those
+  writes are slow
+- the space shooter's star field got moved one line at a time, 200 lines a frame
 
-Below are some numbers, just because I think they help put the improvement into perspective.
-These are frames that ran late out of the 3,600 in a minute, with two players both holding fire
-with flame, measured by scripts that play the same way every time:
+We also fixed one bug in the original, where a note in the music or a sound effect would go
+flat for a moment right as a sampled sound finished.
+
+Below are some numbers, just because I think they help put the improvement into
+perspective. These are late frames out of the 3,600 in a minute, with two players both
+holding fire with flame:
 
 Stage 3 (the airship), first minute: 473 in the original, 2 with the patch
 Space shooter stage, first minute: 427 and 2
@@ -148,34 +149,32 @@ The boss rush: 851 and 1
 The last boss: 806 and 6
 The space shooter's boss: 1,214 and 116
 
-That last one is the fight with the most slowdown left. When the boss is in its blue winged
-form, it's one of the few remaining places where we couldn't optimize further to get 100%
-on-time frames, so with two players using flame it still slows down briefly there.
+That last one has the most slowdown left. When the boss is in its blue winged form, it's one
+of the few remaining places where we couldn't optimize further to get 100% on-time frames,
+so with two players using flame it still slows down briefly there. There are also some
+short bursts of slowness with two players when something big blows up, and honestly I
+think that's a nice effect in situations like that, so I left them alone.
 
-There's also a second kind of script that fights each boss properly, aiming at it and dodging
-what it throws. Across the game's 27 boss and mid-boss fights, with two players each holding
-two flame weapons, 10.8% of the frames ran late in the original and 0.7% do with the patch.
-What's left is mostly a second or so of slowdown when something big blows up, and honestly I
-think that's a nice effect in a spot like that.
+With one player the original only slows down in a few places, so if you only ever play
+alone you might not notice much of a difference. If you play with a friend, you should.
 
-This is mostly a two-player patch. With one player using flame, the original only slows down
-much in a few places, like the waves of enemies in stage 5 and the space shooter's boss. Across
-the whole game it's 0.6% of the frames with one player and 6.7% with two.
+Since the whole point was to leave the game alone, a lot of the work went into proving it.
+Every change was checked by running the original and the patched game side by side with
+the same button presses and comparing the game's memory after every frame, across every
+stage and every boss. The one thing that does change is that busy scenes now run at full
+speed, so they're a bit harder than you might remember.
 
-Since the whole point was to leave the game alone, most of the work went into proving that.
-Every change was checked by running the original and the patched game side by side with the
-same button presses and comparing the game's memory after every frame, 330 runs of a minute
-each, from every part of every stage and every boss. The one thing that does change is that
-scenes that used to slow down now run at full speed, so they're harder than they were.
+I played the whole game through with one player (with a vitality cheat, since I was
+testing the patch and not my own skill), and I played the space shooter's boss and the
+boss rush with two players by having one controller drive both. It's been tested in
+BlastEm, PicoDrive and Genesis Plus GX, but I haven't been able to try it on real hardware,
+so if anyone runs it on a console or a flash cart, or plays it through with a friend, I'd
+really like to hear how it goes.
 
-I played the whole game through on the first version of the patch with one player and a
-vitality cheat, and played the space shooter's boss and the boss rush on this version with two
-players. It's been tested in BlastEm, PicoDrive and Genesis Plus GX. I haven't been able to try
-it on real hardware, so if anyone runs it on a console or a flash cart, or just plays it
-through with a friend, I'd really like to hear how it goes.
-
-It's made for the original ROM, so it won't work together with other hacks like Gunstar Heroes
-Plus.
+One more thing: since the patch is made for the original ROM, it won't work together with
+hacks that change the game's code, like XeroShinobi's Gunstar Heroes Plus. I think adding
+or changing features and optimizing for performance are both perfectly valid ways to hack a
+game, and Plus is worth a look if you want the new features.
 
 The source, the testing tools and a lot of notes on how the game works are on GitHub:
 https://github.com/satelliteoflove/gunstar-genesis-improvement
@@ -185,7 +184,7 @@ If you run into anything odd, feel free to post here or open an issue there.
 ## Screenshots
 
 Taken on 2026-11-29 from the patched ROM (the 1.0 build; 1.1 shows the same pictures at the
-same frames of game) at the game's own 320 by 224, in `scratch/rhdn/` (kept
+same frames of game, and the title was taken again on 2026-12-25 to show the version mark) at the game's own 320 by 224, in `scratch/rhdn/` (kept
 out of git, since they're the game's graphics). Apart from the title, each is two players with
 flame at the heaviest second of that part of the game in the original, found from the frame
 measurements by `tools/harness/heavy_shots.py`. The figure is how long the original's frames
