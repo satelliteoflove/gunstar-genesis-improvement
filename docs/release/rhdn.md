@@ -102,8 +102,9 @@ Results, measured by test scripts with two players both holding fire with flame:
 - With one player using flame, the original had 0.6% of its frames late across the whole
   game, and the patch has 0.03%.
 
-There are a few places where it still slows down: the space shooter's boss, in its blue winged form, is one of
-the few remaining places where it just wasn't possible to optimize further to get 100% on-time
+There are a few places where it still slows down: the space shooter's boss (specifically in
+its blue winged form) is one of the few remaining places where, after consideration, it was decided
+it wasn't practical to optimize/modify the code enough to get 100% on-time
 frames. With two players using flame it slows down briefly there. With two players there
 are also short bursts of slowdown (maybe a second long) when something big blows up.
 
@@ -135,8 +136,8 @@ and notes are at https://github.com/satelliteoflove/gunstar-genesis-improvement
 ## News post
 
 Gunstar Heroes is an incredibly ambitious game for the Genesis/Mega Drive, and it sometimes
-slowed down when there's a lot on the screen, mostly in two-player games and most of all
-when both players used "busy" weapons. The Gunstar Heroes (Genesis) Improvement Patch
+slows down when there's a lot on the screen, mostly in two-player games and most of all
+when both players use "busy" weapons like the flame. The Gunstar Heroes (Genesis) Improvement Patch
 optimizes multiple routines throughout the game, doing the same work in less time, so the game
 slows down far less often. How the game plays isn't changed.
 
@@ -199,9 +200,9 @@ twenty-two smaller ones. Some examples of what was slow:
 - the scrolling background got rebuilt on every frame the camera moved, instead of only
   when a new row or column of tiles came into view
 - the sound driver kept writing values to the sound chip that it already had, and those
-  writes are slow since the main CPU has to wait on the sound processor
-- the space shooter's star field got moved one line at a time, 200 lines a frame, and so there
-  were a bunch of wasted cycles cosntantly going into and out of that routine
+  writes are slow since the main CPU has to wait on the YM2612
+- the space shooter's star field got moved one line at a time, 200 lines a frame, and so a lot
+  of time went to the steps around each line's small sum
 
 The patch also fixes one bug in the original, where a note in the music or a sound effect
 would go flat for a moment right as a sampled sound finished. It's almost unnoticeable, but
@@ -225,7 +226,7 @@ https://youtu.be/p10LTjgVOiA
 That last one has the most slowdown left. When the boss is in its blue winged form, it's one
 of the few remaining places where I couldn't optimize further to get 100% on-time frames,
 so with two players using flame it still slows down briefly there. The rest of that boss
-fight is solid, but in the blue winged form the boss goes from 15 to 29 sprites, and there's
+fight is solid, but in the blue winged form the boss goes from 15 to 29 pieces, and there's
 a bunch of math that has to get processed. There are also some short bursts of slowness with
 two players when something big blows up, and honestly I think that's a nice effect in situations
 like that, so I left them alone.
@@ -238,7 +239,7 @@ Since the whole point was to leave the game alone, a lot of the work went into p
 Every change was checked by running the original and the patched game side by side with
 the same button presses and comparing the game's memory after every frame, across every
 stage and every boss. The one thing that does change is that busy scenes now run at full
-speed, so they're a bit harder in two player than you might remember. But, I think it's fine
+speed, so maybe they're a bit harder in two-player than you might remember. But, I think it's fine
 because it's the same speed you'd have experienced if you were to play solo.
 
 I played the whole game through with one player (with a vitality cheat, since I was
