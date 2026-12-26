@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Save states for playing the patched ROM by hand, a section at a time, in RetroArch.
 
-    tools/harness/handtest.py [--rom ROM] [--only SLOT ...]
+    tools/harness/handtest.py [--rom ROM] [--players 2] [--only SLOT ...]
 
 Each state is made on RetroArch's own BlastEm core (so RetroArch can load it) by walking the
 patched ROM from power-on to the start of a section, as sections.py does, with one player
@@ -13,6 +13,10 @@ RetroArch with:
     retroarch -L ~/.config/retroarch/cores/blastem_libretro.so \\
         "scratch/play/Gunstar Heroes (USA) (improvement patch v1.1).md" \\
         --appendconfig scratch/play/retroarch.cfg
+
+With --players 2 both players hold flame and flame, the game is named NAME (2P) so its
+slots are its own, both players' vitality is held, and the config (retroarch-2p.cfg) gives
+port 2 the same controller as port 1, so one person drives both players with one pad.
 
 The walk keeps the player's vitality up and, when stuck, kills enemies early, so a section
 may start a little emptier than it would in play. The fights themselves start fresh.
@@ -46,7 +50,7 @@ SLOTS = {
     9: (6, 7),      # final battle: the last boss
 }
 
-CHEAT = '''cheats = "1"
+CHEAT = '''cheats = "{count}"
 cheat0_desc = "Player 1 vitality 999"
 cheat0_code = ""
 cheat0_enable = "true"
@@ -70,49 +74,73 @@ cheat0_repeat_add_to_address = "1"
 '''
 
 
-def slot_path(slot):
-    return os.path.join(PLAY, 'states', NAME + ('.state' if slot == 0 else f'.state{slot}'))
+def cheats(players):
+    text = CHEAT.replace('{count}', str(players))
+    if players == 2:
+        text += CHEAT.split('\n', 1)[1].replace('cheat0_', 'cheat1_').replace(
+            'Player 1', 'Player 2').replace('"42020"', '"42532"')
+    return text
 
 
-def make(slot, rom):
+def game_name(players):
+    return NAME + (' (2P)' if players == 2 else '')
+
+
+def slot_path(slot, players=1):
+    return os.path.join(PLAY, 'states', game_name(players) + ('.state' if slot == 0 else f'.state{slot}'))
+
+
+def make(slot, rom, players=1):
     import sections
     from gunstar import Gunstar
     stage, section = SLOTS[slot]
     step, after_checkpoint, what = sections.SECTIONS[stage][section]
-    g = Gunstar(rom=rom, core=CORE)
+    g = Gunstar(rom=rom, core=CORE, pad2=players == 2)
     # Walked on the patched ROM itself, from power-on, so the Z80 has the sample fix loaded.
-    g.start(stage, FLAME, 1, checkpoint=after_checkpoint)
+    g.start(stage, FLAME, players, checkpoint=after_checkpoint)
     walk = sections.Walk(g)
     walk.square = step[1] if isinstance(step, tuple) else None
     if not sections.reached(g, walk, step):
         if not walk.until(lambda gg: sections.reached(gg, walk, step)):
             raise RuntimeError(f'never reached stage {stage} section {section}')
-    record = 0xA400                     # player 1: both slots flame, both in use
-    for address in (0x6E, 0x70):
-        g.poke(record + address, 0)
-        g.poke(record + address + 1, 4 * FLAME + 4)
-    g.poke(record + 0x72, 3)
-    g.poke(record + 0x81, g.byte(record + 0x81) | 1)    # redraw the weapon icons
-    g.poke(0xA424, 999 >> 8)
-    g.poke(0xA425, 999 & 0xFF)
+    for record in (0xA400, 0xA600)[:players]:   # both slots flame, both in use
+        for address in (0x6E, 0x70):
+            g.poke(record + address, 0)
+            g.poke(record + address + 1, 4 * FLAME + 4)
+        g.poke(record + 0x72, 3)
+        g.poke(record + 0x81, g.byte(record + 0x81) | 1)    # redraw the weapon icons
+        g.poke(record + 0x24, 999 >> 8)
+        g.poke(record + 0x25, 999 & 0xFF)
     g.step(2)
-    g.save(slot_path(slot))
-    g.shot(os.path.join(PLAY, f'slot{slot}.png'))
+    g.save(slot_path(slot, players))
+    g.shot(os.path.join(PLAY, f'slot{slot}-{players}p.png'))
     g.close()
     return f'slot {slot}: {stage}-{section} {what}'
+
+
+def pad1_index():
+    """Which controller RetroArch gives port 1, from its own config."""
+    with open(os.path.expanduser('~/.config/retroarch/retroarch.cfg')) as f:
+        for line in f:
+            if line.startswith('input_player1_joypad_index'):
+                return line.split('"')[1]
+    return '0'
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--rom', default=os.path.join(ROOT, 'build', 'gunstar-patched.md'))
+    ap.add_argument('--players', type=int, default=1, choices=(1, 2))
     ap.add_argument('--only', type=int, nargs='*')
     a = ap.parse_args()
+    name = game_name(a.players)
     os.makedirs(os.path.join(PLAY, 'states'), exist_ok=True)
     os.makedirs(os.path.join(PLAY, 'cheats', 'BlastEm'), exist_ok=True)
-    shutil.copyfile(a.rom, os.path.join(PLAY, NAME + '.md'))
-    with open(os.path.join(PLAY, 'cheats', 'BlastEm', NAME + '.cht'), 'w') as f:
-        f.write(CHEAT)
-    with open(os.path.join(PLAY, 'retroarch.cfg'), 'w') as f:
+    shutil.copyfile(a.rom, os.path.join(PLAY, name + '.md'))
+    with open(os.path.join(PLAY, 'cheats', 'BlastEm', name + '.cht'), 'w') as f:
+        f.write(cheats(a.players))
+    config = 'retroarch.cfg' if a.players == 1 else 'retroarch-2p.cfg'
+    with open(os.path.join(PLAY, config), 'w') as f:
         f.write(f'savestate_directory = "{os.path.join(PLAY, "states")}"\n'
                 f'savefile_directory = "{os.path.join(PLAY, "saves")}"\n'
                 'sort_savestates_enable = "false"\n'
@@ -122,10 +150,12 @@ def main():
                 'savestate_auto_save = "false"\n'
                 f'cheat_database_path = "{os.path.join(PLAY, "cheats")}"\n'
                 'apply_cheats_after_load = "true"\n')
+        if a.players == 2:
+            f.write(f'input_player2_joypad_index = "{pad1_index()}"\n')
     slots = a.only if a.only is not None else sorted(SLOTS)
     rom = os.path.abspath(a.rom)
     with ProcessPoolExecutor(max_workers=5) as pool:
-        for line in pool.map(make, slots, [rom] * len(slots)):
+        for line in pool.map(make, slots, [rom] * len(slots), [a.players] * len(slots)):
             print(line, flush=True)
 
 
