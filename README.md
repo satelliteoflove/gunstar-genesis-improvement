@@ -1,10 +1,10 @@
 # Gunstar Heroes: a Genesis performance patch
 
-Gunstar Heroes is known for slowing down when the screen fills with enemies and explosions,
-and it does so mostly in two-player games. This project worked out why, routine by routine,
-and patches the game's code so that it gets the same work done in less time on a stock
-Genesis. Nothing about how the game plays is changed. With one player the original rarely
-slows down, so the patch is mostly an improvement for two.
+Gunstar Heroes, an ambitious project by any reasoning, sometimes slows down when the screen
+fills with enemies and explosions, and the slowdowns are stronger in two-player games. This
+project optimizes the game's code for performance, routine by routine.
+Nothing about how the game plays is changed. With one player the original rarely slows down,
+so the patch is mostly an improvement for two.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/frame-times-dark.svg">
@@ -26,9 +26,9 @@ The slowdown isn't spread evenly, so the averages hide how bad the worst places 
 the original's fight with the space shooter's boss, more than half of the frames were
 late. It is also mostly a two-player problem. The same test with one player using flame
 has 0.6% of the original's frames late and 0.03% of the patched game's, and the original
-only slows down much in a handful of places.
+only slows down much in a handful of places. 
 
-Those figures come from test scripts that hold right and fire and jump now and then.
+Those figures come from fairly simple test scripts, so YMMV.
 `docs/fights.md` has the game's 27 boss and mid-boss fights played the way a player would play them, by a
 script that aims and dodges, on the original and on the patch: with two players each
 holding two flame weapons, 10.8% of the frames in those fights were late in the original
@@ -40,12 +40,18 @@ and how it was shown to leave the game the same; `docs/how-the-game-works.md` ha
 learned about the game; `docs/bugs.md` has the bugs found in the original along the way,
 one of which (a sound glitch) the patch fixes.
 
-    tools/build_rom.py          # build/gunstar-patched.md, from your own copy of the ROM
-    tools/make_bps.py           # build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps
+This is version 1.1 of the patch: twenty-two changes to the game's code, one bug fix, and
+a line on the title screen with the patch's version. The patch itself is a BPS file on the
+[releases page](https://github.com/satelliteoflove/gunstar-genesis-improvement/releases),
+and `docs/release/` has its readme.
 
-The patched ROM is 1,179,648 bytes; the original has only about 2.6 KB free, and the new
-code is about 24 KB. This is version 1.1 of the patch: twenty-two changes to the game's
-code and one bug fix. `docs/release/` has the release's readme.
+The original ROM is almost completely full, so the patch makes the ROM 128 KB bigger to
+make room for its new code. The patched ROM is 1,179,648 bytes.
+
+To build the patched ROM and the BPS yourself, from your own copy of the game:
+
+    tools/build_rom.py          # build/gunstar-patched.md
+    tools/make_bps.py           # build/Gunstar-Heroes-Genesis-Improvement-v1.1.bps
 
 ## The ROM
 
@@ -60,13 +66,6 @@ The work is on one dump, Gunstar Heroes (USA):
 Put your own copy in the top folder as `Gunstar Heroes (USA).md` and check it:
 
     tools/romcheck.py
-
-## What's kept in the repository
-
-Everything we write is tracked: tools, notes and the patch's source (`patch/`). The game isn't,
-and neither is anything made from it. `.gitignore` keeps out the ROM, disassembly listings,
-saved states, screenshots and recordings. Addresses, hashes and our own descriptions of how
-the game works are fine to track; stretches of the game's code or data are not.
 
 ## The test harness
 

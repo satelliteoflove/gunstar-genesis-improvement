@@ -33,7 +33,10 @@ its frames late with one flame player and 6.7% with two
 2. **Patchers.** Flips (built from its source, commit ff216a7, `~/.local/bin/flips`)
    applies the 1.1 BPS to the original and gives the tested ROM byte for byte (CRC32
    127AF503), and it refuses a ROM that isn't the original. Checked 2026-11-29. Rom
-   Patcher JS still has to be tried by hand in a browser.
+   Patcher JS (commit 4f17297) does the same through its library, the code its web page
+   runs, with the ROM check on (2026-12-25). With the version mark the ROM's CRC32 is
+   D33AE531, and Flips gives it byte for byte from the new BPS (2026-12-25). Its command-line wrapper's `-v` never
+   reaches the library, so the command line patches any ROM without checking.
 3. **Release notes and package.**
    - the readme: `docs/release/readme.txt`, with the 1.1 build's figures and hashes. If
      the ROM changes, update them;
@@ -55,13 +58,21 @@ its frames late with one flame player and 6.7% with two
 
 ## Chris's decisions
 
-- **The ROM's size.** It grew by 128 KB for 24 KB of code. Trimming it to 24 KB would cut
-  the extra fifth of a second at start-up (the game checksums the whole ROM) to almost
-  nothing, and would mean running the whole-game test again. Recommended: leave it.
+- **The ROM's size.** Left as it is (Chris, 2026-12-25).
 - **The other bugs in `docs/bugs.md`.** One is fixed (the sample-end sound bug). The rest
   are written up and untouched.
-- **Whether the repository goes public at release**, as the Immortal's did.
-- **A version mark in the game.** The Immortal's release went without one.
+- **The repository goes public at release** (Chris, 2026-12-25). Its history was checked:
+  no ROM, build, state or screenshot was ever committed.
+- **A version mark: yes** (Chris, 2026-12-25). `patch/version.s` writes "IMPROVEMENT
+  PATCH V1.1" under the title's copyright line. Against the build without it, from
+  power-on: RAM differs only in the title's sprite lists and in load timing, which comes
+  back into step by itself, both reach play on the same video frame, and 1,800 frames of
+  two-player play in each of two stages are identical. The ROMs differ only in the
+  header's checksum, the 24 bytes at `01B8F0` and the new code after the rest.
+- **Gunstar Heroes Plus** (XeroShinobi, 1.2, source at `Mike790/Gunstar-Heroes-Plus` on
+  GitHub). Not compatible: both put their new code at `100000`, and its "MOD BY
+  XEROSHINOBI" line is where the version mark is. In the original megabyte the two only
+  meet in the header. Chris is getting in touch with its author.
 
 ## Worth doing first, if time allows
 
