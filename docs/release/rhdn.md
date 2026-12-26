@@ -144,8 +144,8 @@ slows down far less often. How the game plays isn't changed.
 The patch has twenty-two changes to the game's code, and together they save between a
 seventh and a quarter of the work in a frame. Among them: the scrolling background is only
 rebuilt when a new row or column comes into view, the sound driver no longer rewrites
-values the sound chip already holds, the space shooter's star field is updated eight lines
-at a time instead of one, and the flame weapon, the sprites, collisions and several bosses
+values the sound chip already holds, the space shooter's star field (200 lines, each scrolled by its own amount) is updated eight
+lines at a time, so the steps around each line's small sum happen an eighth as often, and the flame weapon, the sprites, collisions and several bosses
 take less time. One bug in the original's sound is also fixed, where a note would now and
 then go flat for a moment as a sampled sound finished. Apart from a line on the title
 screen with the patch's version, the graphics, music and sound are the game's own.
@@ -154,8 +154,8 @@ Measured by test scripts with two players both holding fire with flame, 6.7% of 
 original's frames ran late across the whole game, and 0.18% do with the patch. Counting
 late frames out of the 3,600 in a minute, the boss rush went from 851 to 1, the last boss
 from 806 to 6, and the space shooter's boss from 1,214 to 116. The space shooter boss sequence
-no longer slows down as much, but that boss is one of the few remaining places where the patch
-couldn't optimize further to get 100% on-time frames, and with two players using flame it still
+no longer slows down as much, but that boss is one of the few remaining places where it wasn't practical to optimize further to get
+100% on-time frames, and with two players using flame it still
 slows down briefly. With one player, the original had 0.6% of its frames late and the patch has 0.03%.
 
 Every change was checked by running the original and the patched game side by side with
