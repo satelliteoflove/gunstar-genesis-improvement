@@ -78,11 +78,11 @@ Performance, two players
 
   The space shooter's boss has the most slowdown left, when both players
   use flame, or flame together with a second weapon. In its blue winged
-  form, it's one of the few remaining places where we couldn't optimize
-  further to get 100% on-time frames, and it still slows down briefly
-  there. With other weapons it
-  is at or near full speed: two players with chaser lost 774 frames a
-  minute there in the original, and lose 7 now.
+  form, it's one of the few remaining places where the game couldn't be
+  optimized further to get 100% on-time frames, and it still slows down
+  briefly there. With other weapons it is at or near full speed: two
+  players with chaser lost 774 frames a minute there in the original, and
+  lose 7 now.
 
   The test scripts above hold right and fire, and jump now and then. A second
   kind of script fought each of the game's 27 boss and mid-boss fights the way
