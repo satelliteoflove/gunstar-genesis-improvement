@@ -3,7 +3,7 @@
 Three texts for the release: the hack page's description, the news post, and the Personal
 Projects forum post, with the figures of version 1.1. The first two are in the third
 person, as the Immortal's were; the forum post is in Chris's own voice. The screenshots are
-listed at the end.
+listed at the end. The comparison video, for the hack page's video link, is https://youtu.be/p10LTjgVOiA.
 
 ## Hack page description
 
@@ -66,6 +66,9 @@ The patched ROM is 128 KB bigger than the original, because the original has alm
 free space. The game checks its whole ROM when it starts, so it takes about a fifth of a
 second longer to show its first screen.
 
+A video of six of the heaviest fights, with the original and the patched game side by
+side: https://youtu.be/p10LTjgVOiA
+
 The patch was made with Claude, Anthropic's AI model, which wrote most of the code and the
 testing tools under the author's direction. Tested in BlastEm, PicoDrive and Genesis Plus
 GX. It hasn't been tried on a real Genesis or a flash cartridge, or at 50 Hz. The source
@@ -100,6 +103,9 @@ the same button presses and comparing the game's memory after every frame, 330 r
 minute each across every stage and boss. The author played the game through on the
 patch's first version, and played the space shooter's boss and the boss rush on this
 version with two players.
+
+A video of six of the heaviest fights, with the original and the patched game side by
+side: https://youtu.be/p10LTjgVOiA
 
 The patch was made with Claude, Anthropic's AI model, which wrote most of the code and the
 testing tools under the author's direction. It's been tested in BlastEm, PicoDrive and
@@ -148,6 +154,10 @@ The space shooter's hangars: 1,056 and 2
 The boss rush: 851 and 1
 The last boss: 806 and 6
 The space shooter's boss: 1,214 and 116
+
+If you'd rather see it than read numbers, here's a video of six of the heaviest fights,
+the original and the patched game side by side, with the frame rate under each:
+https://youtu.be/p10LTjgVOiA
 
 That last one has the most slowdown left. When the boss is in its blue winged form, it's one
 of the few remaining places where I couldn't optimize further to get 100% on-time frames,
