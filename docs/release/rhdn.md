@@ -7,9 +7,12 @@ listed at the end. The comparison video, for the hack page's video link, is http
 
 ## Hack page description
 
-Gunstar Heroes slows down when there's a lot on the screen, mostly in two-player games and
-most of all with the flame weapon. This patch makes the game's own code do the same work in
-less time, so it slows down far less often. How the game plays isn't changed.
+Gunstar Heroes sometimes slows down when there's a lot on the screen, most notably in two-player games.
+Slowdowns are even more obvious when the players are using "busy" weapons, like the flame weapon.
+This patch optimizes various routines for performance, so the game can do the same work in
+less time, slowing down far less often. The ROM is slightly bigger, and that takes it over the original
+1Mbit ROM size. Multiple functions grew in size as the code was specifically optimized for speed. Importantly,
+how the game plays isn't changed.
 
 What's been improved:
 
